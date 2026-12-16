@@ -30,6 +30,8 @@ export interface LiveOptions {
 
 export class Live {
   mode: LiveMode = "idle";
+  /** Why CometD isn't in use, when polling. For diagnostics only. */
+  cometdFailure: Error | null = null;
   private cometd: Cometd | null = null;
   private playerId = "";
   private timers: ReturnType<typeof setInterval>[] = [];
@@ -97,9 +99,10 @@ export class Live {
     const cometd = new Cometd({
       base: this.rpc.base,
       headers: () => this.rpc.authHeaders(),
-      onDisconnect: (err) => {
+      // Losing CometD isn't an error to show: the mode change to "polling"
+      // says it, and updates keep coming.
+      onDisconnect: () => {
         if (this.cometd !== cometd || this.stopped) return;
-        this.handlers.error?.(err);
         this.cometd = null;
         this.startPolling();
       },
@@ -111,11 +114,12 @@ export class Live {
       this.cometd = cometd;
       await this.subscribeAll(cometd);
       this.stopPolling();
+      this.cometdFailure = null;
       this.setMode("live");
     } catch (err) {
       cometd.stop();
       if (this.cometd === cometd) this.cometd = null;
-      this.handlers.error?.(err as Error);
+      this.cometdFailure = err as Error;
       this.startPolling();
     }
   }
@@ -169,7 +173,10 @@ export class Live {
 
   private async pollServer(): Promise<void> {
     try {
-      this.handlers.server?.(await this.library.serverStatus());
+      // Fetch first: handlers.server?.(await ...) would skip the request
+      // itself when no server handler is set.
+      const status = await this.library.serverStatus();
+      this.handlers.server?.(status);
     } catch (err) {
       this.handlers.error?.(err as Error);
     }
@@ -180,7 +187,8 @@ export class Live {
     if (!id) return;
     try {
       const r = await this.rpc.request(id, "status", "-", 1, STATUS_TAGS);
-      if (id === this.playerId) this.handlers.player?.(parsePlayerStatus(r, id, this.library));
+      const status = parsePlayerStatus(r, id, this.library);
+      if (id === this.playerId) this.handlers.player?.(status);
     } catch (err) {
       this.handlers.error?.(err as Error);
     }

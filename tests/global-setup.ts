@@ -1,5 +1,5 @@
-// Starts two mock LMS servers for the test run: one with CometD, and one
-// without it, to test the polling fallback. Needs python3 on the PATH.
+// Starts three mock LMS servers for the test run: one with CometD, one
+// without it (to test the polling fallback) and one that needs a password. Needs python3 on the PATH.
 
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:net";
@@ -9,6 +9,7 @@ declare module "vitest" {
   export interface ProvidedContext {
     lmsBase: string;
     lmsBaseNoCometd: string;
+    lmsBaseAuth: string;
   }
 }
 
@@ -44,10 +45,13 @@ async function startMock(extra: string[]): Promise<{ proc: ChildProcess; base: s
 export default async function setup(project: TestProject) {
   const live = await startMock([]);
   const polling = await startMock(["--no-cometd"]);
+  const auth = await startMock(["--auth", "kora:s3cret"]);
   project.provide("lmsBase", live.base);
   project.provide("lmsBaseNoCometd", polling.base);
+  project.provide("lmsBaseAuth", auth.base);
   return () => {
     live.proc.kill();
     polling.proc.kill();
+    auth.proc.kill();
   };
 }
