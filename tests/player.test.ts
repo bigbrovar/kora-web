@@ -84,6 +84,27 @@ describe("Player transport and queue", () => {
     expect(s.title).toBe(station.title);
     expect(s.mode).toBe("play");
   });
+
+  it("plays a saved playlist from a chosen song", async () => {
+    const pl = (await lms.library.playlists(0, 10)).items[0];
+    const songs = await lms.library.playlistTracks(pl.id, 0, 100);
+    await p.playItem(pl, "load", 4);
+    const s = await p.status();
+    expect(s.count).toBe(songs.count);
+    expect(s.index).toBe(4);
+    expect(s.trackId).toBe(songs.items[4].id);
+  });
+
+  it("plays every song of a genre and of a year", async () => {
+    const genre = (await lms.library.genres(0, 1)).items[0];
+    await p.playItem(genre, "load");
+    const inGenre = await lms.library.tracks(0, 1, { genreId: genre.id });
+    expect((await p.status()).count).toBe(inGenre.count);
+    const year = (await lms.library.years(0, 1)).items[0];
+    await p.playItem(year, "load");
+    const inYear = await lms.library.tracks(0, 1, { year: year.id });
+    expect((await p.status()).count).toBe(inYear.count);
+  });
 });
 
 describe("Power and sync", () => {

@@ -41,7 +41,8 @@ squeezelite and so on). Playing in the browser is a later nice-to-have. It is
 
 ```
 npm run mock          # mock LMS on :9000 (mock/mock_lms.py)
-npm run dev           # Vite on :5173, proxies LMS paths to LMS_URL (default 127.0.0.1:9000)
+npm run dev           # Vite on :5173, proxies LMS paths to LMS_URL, or to the
+                      # server LMS discovery finds (dev/discover.ts), else 127.0.0.1:9000
 npm run check         # svelte-check, must be 0 errors and 0 warnings
 npm test              # vitest; tests/global-setup.ts starts three mocks
 npm run build
@@ -76,6 +77,19 @@ album (id 3), composer and track-artist roles, and artist portraits.
 - Artist portraits: `/contributor/<portraitid>/image_<W>x<H>_o` (tag `4` on
   artists and albums). They only exist with LMS 9's picture scan and images
   in the music folders; the app falls back to a cover mosaic.
+- Discovery (Slim/Networking/Discovery.pm): send `e` plus tags (4 letters and
+  a 0 length byte each, `IPAD NAME JSON VERS`) to UDP 3483; the answer is `E`
+  plus tag, length byte, value. `JSON` is the web port as text. The reply
+  goes to the sender's address and port.
+- `genres` takes `genre_id`. `playlists` has no `playlist_id` filter, but
+  `playlists tracks playlist_id:N` returns the name as `__playlistTitle`.
+- `years` never returns year 0 and always sorts newest first; `hasAlbums:1`
+  counts album years rather than track years.
+- `albums sort:random` gives a new order on every request and caps the count
+  at the itemsPerPage pref (50 by default), so it can't be paged. The Albums
+  page doesn't offer it; Random albums asks for 50 at once.
+- `playlistcontrol` honours `play_index` with `playlist_id`, `genre_id` and
+  `year` (load only).
 - Credits only cover the roles LMS reports with tag `A` (artist, composer,
   conductor, band, album artist, track artist).
 
@@ -100,26 +114,25 @@ dark.
 5. Artists and the artist page (portraits, appears on, credits).
 6. Queue panel (jump, remove, clear, drag and keyboard reorder, live) and
    search as you type, phone bottom tabs.
+7. Rest of the library: New music, Random albums, Genres and genre pages,
+   Years (by decade) and year pages, Playlists and playlist pages. LMS
+   discovery for `npm run dev`.
 
 Tested against his real LMS on 16 Dec 2026: it plays and the UI looks right.
 Not yet tested in Safari or Firefox.
 
 ## Still to build, in order
 
-1. **Rest of the library**: New music, Random albums, Genres, Years,
-   Playlists (they show placeholder text now). Also: `npm run dev` should find
-   LMS by itself when `LMS_URL` is unset, using LMS discovery (UDP broadcast to
-   port 3483, as Kora does), since the browser can't.
-2. **Players and playback modes**: sync and unsync players in the player
+1. **Players and playback modes**: sync and unsync players in the player
    picker; a repeat button that cycles off, repeat song, repeat queue,
    Don't Stop The Music, off, with a distinct icon for each; a Don't Stop The
    Music provider picker per player.
-3. **Favorites, Radio and Apps**: browse any LMS plugin menu, including its
+2. **Favorites, Radio and Apps**: browse any LMS plugin menu, including its
    search entries.
-4. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
+3. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
    on Now Playing, a full accessibility and clipped-text pass, Safari and
    Firefox checks.
-5. **Deploy**:
+4. **Deploy**:
    - A multi-arch image on GHCR built by GitHub Actions.
    - A PR to his `kraken-config` repo (GitOps): Deployment, Service and
      Traefik Ingress for `kora.homelab.org.ng` (wildcard cert). Start with
@@ -129,7 +142,7 @@ Not yet tested in Safari or Firefox.
      split DNS.
    - A "Run without Docker" section in the README: Caddy from the distro
      packages, `dist/` copied to a folder, a systemd unit.
-6. **Later**: play in this browser, with Media Session controls.
+5. **Later**: play in this browser, with Media Session controls.
 
 ## Testing notes
 

@@ -48,7 +48,13 @@ export const ROUTES: { id: Route; label: string; icon: string }[] = [
 ];
 
 /** Pages that aren't in the sidebar, and the section each belongs to. */
-const DETAIL_PAGES: Record<string, Route> = { album: "albums", artist: "artists" };
+const DETAIL_PAGES: Record<string, Route> = {
+  album: "albums",
+  artist: "artists",
+  genre: "genres",
+  year: "years",
+  playlist: "playlists",
+};
 
 /** Pages of their own, outside the sidebar: their titles. */
 export const OWN_PAGES: Record<string, string> = { search: "Search", queue: "Queue" };
@@ -257,6 +263,21 @@ class App {
       this.status = { ...this.status, shuffle: 1 };
       await this.p.playItem(it, "load");
       this.toast(`Shuffling ${it.title}`);
+      if (this.mode !== "live") await this.live.refresh();
+    } catch (e) {
+      this.onError(e as Error);
+    }
+  }
+
+  /** A random mix of songs from the whole library. */
+  async randomMix(): Promise<void> {
+    if (!this.playerId) {
+      this.toast("Choose a player first");
+      return;
+    }
+    try {
+      await this.p.randomMix();
+      this.toast("Playing a random mix");
       if (this.mode !== "live") await this.live.refresh();
     } catch (e) {
       this.onError(e as Error);

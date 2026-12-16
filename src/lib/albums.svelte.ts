@@ -13,17 +13,22 @@ export const SORT_LABELS: Record<AlbumSort, string> = {
   random: "Random",
 };
 
+/** Sorts the Albums page offers. Not random: LMS shuffles again for every
+ *  page it sends, so a long random list repeats and skips albums. Random
+ *  albums has its own page instead. */
+export const PAGED_SORTS: readonly AlbumSort[] = ALBUM_SORTS.filter((s) => s !== "random");
+
 export type AlbumView = "grid" | "list";
 
 class AlbumBrowser {
-  sort = $state<AlbumSort>(ALBUM_SORTS.includes(load("kora.albumSort") as AlbumSort) ? (load("kora.albumSort") as AlbumSort) : "album");
+  sort = $state<AlbumSort>(PAGED_SORTS.includes(load("kora.albumSort") as AlbumSort) ? (load("kora.albumSort") as AlbumSort) : "album");
   view = $state<AlbumView>(load("kora.albumView") === "list" ? "list" : "grid");
   readonly list = new Paged((start, count) => app.lms.library.albums(start, count, { sort: this.sort }));
   recent = $state<Item[] | null>(null);
   recentError = $state("");
 
   setSort(sort: AlbumSort): void {
-    if (sort === this.sort && sort !== "random") return;
+    if (sort === this.sort) return;
     this.sort = sort;
     save("kora.albumSort", sort);
     this.list.reset();
@@ -48,3 +53,10 @@ export const albums = new AlbumBrowser();
 
 /** Every artist, a page at a time. */
 export const artistList = new Paged((start, count) => app.lms.library.artists(start, count));
+
+/** Newest albums first, for New music. */
+export const newList = new Paged((start, count) => app.lms.library.albums(start, count, { sort: "new" }));
+
+/** Every genre, and every saved playlist. */
+export const genreList = new Paged((start, count) => app.lms.library.genres(start, count));
+export const playlistList = new Paged((start, count) => app.lms.library.playlists(start, count));
