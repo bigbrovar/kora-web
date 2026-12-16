@@ -15,6 +15,14 @@
   import ArtistsView from "./lib/views/ArtistsView.svelte";
   import ArtistView from "./lib/views/ArtistView.svelte";
   import SearchView from "./lib/views/SearchView.svelte";
+  import NewView from "./lib/views/NewView.svelte";
+  import RandomView from "./lib/views/RandomView.svelte";
+  import GenresView from "./lib/views/GenresView.svelte";
+  import GenreView from "./lib/views/GenreView.svelte";
+  import YearsView from "./lib/views/YearsView.svelte";
+  import YearView from "./lib/views/YearView.svelte";
+  import PlaylistsView from "./lib/views/PlaylistsView.svelte";
+  import PlaylistView from "./lib/views/PlaylistView.svelte";
 
   app.start();
   onDestroy(() => app.stop());
@@ -94,10 +102,26 @@
         {#key app.where.params[0]}<AlbumView id={app.where.params[0]} />{/key}
       {:else if app.where.page === "artist"}
         {#key app.where.params[0]}<ArtistView id={app.where.params[0]} />{/key}
+      {:else if app.where.page === "genre"}
+        {#key app.where.params[0]}<GenreView id={app.where.params[0]} />{/key}
+      {:else if app.where.page === "year"}
+        {#key app.where.params[0]}<YearView id={app.where.params[0]} />{/key}
+      {:else if app.where.page === "playlist"}
+        {#key app.where.params[0]}<PlaylistView id={app.where.params[0]} />{/key}
       {:else if app.where.page === "albums"}
         <AlbumsView />
       {:else if app.where.page === "artists"}
         <ArtistsView />
+      {:else if app.where.page === "new"}
+        <NewView />
+      {:else if app.where.page === "random"}
+        <RandomView />
+      {:else if app.where.page === "genres"}
+        <GenresView />
+      {:else if app.where.page === "years"}
+        <YearsView />
+      {:else if app.where.page === "playlists"}
+        <PlaylistsView />
       {:else if app.where.page === "search"}
         <SearchView />
       {:else if app.where.page === "queue"}

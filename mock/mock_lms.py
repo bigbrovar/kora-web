@@ -183,7 +183,11 @@ def handle(pid, cmd):
         if sort == "new":
             res = sorted(res, key=lambda a: a["added"])
         elif sort == "random":
+            # A new order on every request, at most itemsPerPage (50) albums,
+            # as in albumsQuery.
             res = random.sample(res, len(res))
+            if len(args) > 1 and str(args[1]).isdigit() and int(args[1]) > 50:
+                args = [args[0], "50"] + args[2:]
         elif sort == "yearalbum":
             res = sorted(res, key=lambda a: (a["year"], a["album"]))
         elif sort == "artistalbum":
@@ -201,14 +205,21 @@ def handle(pid, cmd):
         loop = [{k: v} for k, v in (track or {}).items()]
         return {"count": len(loop), "songinfo_loop": loop}
     if name == "genres":
-        return {"count": len(genres), "genres_loop": page(genres, args)}
+        res = [g for g in genres if "genre_id" not in p or str(g["id"]) in p["genre_id"].split(",")]
+        return {"count": len(res), "genres_loop": page(res, args)}
     if name == "years":
-        ys = [{"year": y} for y in sorted({a["year"] for a in albums})]
+        # Like LMS: newest first, never year 0 (yearsQuery in Queries.pm).
+        source = albums if p.get("hasAlbums") else tracks
+        ys = [{"year": y} for y in sorted({x["year"] for x in source if x["year"]}, reverse=True)]
         return {"count": len(ys), "years_loop": page(ys, args)}
     if name == "playlists":
         if args and args[0] == "tracks":
             res = select_tracks(p)
-            return {"count": len(res), "playlisttracks_loop": page(res, args[1:])}
+            out = {"count": len(res), "playlisttracks_loop": page(res, args[1:])}
+            title = next((x["playlist"] for x in playlists if str(x["id"]) == p.get("playlist_id")), "")
+            if title:
+                out["__playlistTitle"] = title
+            return out
         res = [{"id": x["id"], "playlist": x["playlist"]} for x in playlists]
         return {"count": len(res), "playlists_loop": page(res, args)}
     if name == "radios":
@@ -584,8 +595,9 @@ def discovery(port):
     while True:
         data, addr = sock.recvfrom(1024)
         if data.startswith(b"e"):
-            name, js = b"Mock LMS", str(port).encode()
-            sock.sendto(b"ENAME" + bytes([len(name)]) + name + b"JSON" + bytes([len(js)]) + js, addr)
+            name, js, vers = b"Mock LMS", str(port).encode(), b"9.1.0-mock"
+            sock.sendto(b"ENAME" + bytes([len(name)]) + name + b"JSON" + bytes([len(js)]) + js
+                        + b"VERS" + bytes([len(vers)]) + vers, addr)
 
 
 def serve(port=9000):

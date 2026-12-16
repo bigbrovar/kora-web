@@ -252,20 +252,37 @@ export class Library {
     return { items: loop(r, "titles_loop").map((t) => this.track(t)), count: int(r.count) };
   }
 
+  private genreItem(g: Result): Item {
+    return item("genre", g.id, str(g.genre) || "Unknown genre", { playable: true, browsable: true });
+  }
+
   async genres(start: number, count: number): Promise<Page> {
     const r = await this.rpc.request("", "genres", start, count);
-    const items = loop(r, "genres_loop").map((g) =>
-      item("genre", g.id, str(g.genre) || "Unknown", { playable: true, browsable: true }),
+    return { items: loop(r, "genres_loop").map((g) => this.genreItem(g)), count: int(r.count) };
+  }
+
+  /** One genre by id, or null if the server has no such genre. */
+  async genre(id: string): Promise<Item | null> {
+    const r = await this.rpc.request("", "genres", 0, 1, `genre_id:${id}`);
+    const g = loop(r, "genres_loop")[0];
+    return g ? this.genreItem(g) : null;
+  }
+
+  /** Years that have albums, newest first (LMS sorts them so and leaves out
+   *  albums with no year). */
+  async years(start: number, count: number): Promise<Page> {
+    const r = await this.rpc.request("", "years", start, count, "hasAlbums:1");
+    const items = loop(r, "years_loop").map((y) =>
+      item("year", y.year, str(y.year), { playable: true, browsable: true }),
     );
     return { items, count: int(r.count) };
   }
 
-  async years(start: number, count: number): Promise<Page> {
-    const r = await this.rpc.request("", "years", start, count);
-    const items = loop(r, "years_loop")
-      .map((y) => item("year", y.year, str(y.year) || "Unknown", { playable: true, browsable: true }))
-      .sort((a, b) => b.id.localeCompare(a.id));
-    return { items, count: int(r.count) };
+  /** A fresh handful of random albums. LMS picks a new random order on every
+   *  request, so these can't be paged: ask for them all at once. LMS caps
+   *  the count at its items-per-page setting (50 unless changed). */
+  async randomAlbums(count = 50): Promise<Item[]> {
+    return (await this.albums(0, count, { sort: "random" })).items;
   }
 
   async playlists(start: number, count: number, opts: { search?: string } = {}): Promise<Page> {
@@ -276,11 +293,19 @@ export class Library {
     return { items, count: int(r.count) };
   }
 
-  async playlistTracks(playlistId: string, start: number, count: number): Promise<Page> {
+  /** A saved playlist's songs, and its name ("" when there's no such
+   *  playlist: "playlists" can't look one up by id, "playlists tracks" says
+   *  its name). Each song knows its place in the playlist (extra.index). */
+  async playlistTracks(playlistId: string, start: number, count: number): Promise<Page & { title: string }> {
     const r = await this.rpc.request(
-      "", "playlists", "tracks", start, count, `playlist_id:${playlistId}`, "tags:adlcKtyu",
+      "", "playlists", "tracks", start, count, `playlist_id:${playlistId}`, "tags:adelcKtyu",
     );
-    return { items: loop(r, "playlisttracks_loop").map((t) => this.track(t)), count: int(r.count) };
+    const items = loop(r, "playlisttracks_loop").map((t, i) => {
+      const it = this.track(t);
+      it.extra.index = start + i;
+      return it;
+    });
+    return { items, count: int(r.count), title: str(r.__playlistTitle) };
   }
 
   /** Artists, albums and songs matching a term, in that order. */

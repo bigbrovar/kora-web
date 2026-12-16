@@ -139,6 +139,42 @@ describe("Library", () => {
     expect(tracks.items).toHaveLength(14);
   });
 
+  it("finds one genre by id, and its albums", async () => {
+    const all = (await lib.genres(0, 50)).items;
+    const jazz = all.find((g) => g.title === "Jazz")!;
+    expect(await lib.genre(jazz.id)).toMatchObject({ kind: "genre", id: jazz.id, title: "Jazz", playable: true });
+    expect(await lib.genre("99999")).toBeNull();
+    const albums = await lib.albums(0, 500, { genreId: jazz.id, sort: "artistalbum" });
+    expect(albums.count).toBeGreaterThan(0);
+    const artists = albums.items.map((a) => a.subtitle);
+    expect(artists).toEqual([...artists].sort());
+  });
+
+  it("lists only years that have albums, and a year's albums", async () => {
+    const years = (await lib.years(0, 1000)).items;
+    expect(years.every((y) => Number(y.id) > 0)).toBe(true);
+    const albums = await lib.albums(0, 500, { year: years[0].id });
+    expect(albums.count).toBeGreaterThan(0);
+    expect(albums.items.every((a) => String(a.extra.year) === years[0].id)).toBe(true);
+  });
+
+  it("picks random albums in one request", async () => {
+    const picks = await lib.randomAlbums(20);
+    expect(picks).toHaveLength(20);
+    expect(new Set(picks.map((a) => a.id)).size).toBe(20);
+  });
+
+  it("names a playlist from its songs, and numbers them in playlist order", async () => {
+    const pl = (await lib.playlists(0, 50)).items[1];
+    const second = await lib.playlistTracks(pl.id, 5, 5);
+    expect(second.title).toBe("Focus");
+    expect(second.count).toBe(22);
+    expect(second.items.map((t) => t.extra.index)).toEqual([5, 6, 7, 8, 9]);
+    expect(second.items[0].extra.albumId).not.toBe("");
+    const missing = await lib.playlistTracks("123456", 0, 10);
+    expect(missing).toMatchObject({ title: "", count: 0 });
+  });
+
   it("searches artists, albums and songs", async () => {
     const r = await lib.search("fela");
     expect(r.artists.map((a) => a.title)).toEqual(["Fela Kuti"]);
