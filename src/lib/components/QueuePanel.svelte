@@ -286,6 +286,12 @@
     overflow-y: auto;
     padding: 0 0.5rem 1rem;
     overscroll-behavior: contain;
+    /* No scrollbar: it scrolls by wheel, touchpad or finger (with momentum
+       where the device gives it), and keyboard. */
+    scrollbar-width: none;
+  }
+  .list::-webkit-scrollbar {
+    display: none;
   }
   .empty {
     margin: 0.5rem 0.75rem;
