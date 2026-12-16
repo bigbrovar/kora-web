@@ -144,6 +144,12 @@ describe("Library", () => {
     expect(r.artists.map((a) => a.title)).toEqual(["Fela Kuti"]);
     const any = await lib.search("night");
     expect(any.albums.length + any.tracks.length).toBeGreaterThan(0);
+    // Songs found by search know their album, for "Go to album".
+    const song = any.tracks[0];
+    expect(song.extra.albumId).toBeTruthy();
+    const album = await lib.album(String(song.extra.albumId));
+    expect(album).not.toBeNull();
+    expect((await lib.albumTracks(album!.id)).map((t) => t.id)).toContain(song.id);
   });
 
   it("reads song details", async () => {

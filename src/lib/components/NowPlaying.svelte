@@ -7,6 +7,7 @@
 <script lang="ts">
   import { app } from "../app.svelte";
   import Icon from "./Icon.svelte";
+  import QueuePanel from "./QueuePanel.svelte";
   import Seek from "./Seek.svelte";
   import Transport from "./Transport.svelte";
   import Volume from "./Volume.svelte";
@@ -67,6 +68,9 @@
       <p class="from">
         {#if s.album}Playing from <strong>{s.album}</strong>{:else}Now Playing{/if}
       </p>
+      <button class="icon phone-queue" aria-label="Queue" onclick={() => { dialog.close(); location.hash = "#/queue"; }}>
+        <Icon name="queue" size={22} />
+      </button>
       <p class="player">
         <span class="glyph"><Icon name="speaker" size={16} /></span>
         {app.player?.name ?? ""}{#if synced.length}<span class="plus"> + {synced.join(", ")}</span>{/if}
@@ -97,6 +101,10 @@
         <div class="transport"><Transport size="lg" /></div>
         <div class="vol"><Volume /></div>
       </div>
+
+      {#if app.nowPlayingOpen}
+        <aside class="up-next"><QueuePanel variant="nowplaying" /></aside>
+      {/if}
     </div>
   </div>
 </dialog>
@@ -207,6 +215,25 @@
     height: 100%;
     object-fit: cover;
   }
+  .up-next {
+    flex: none;
+    width: 22rem;
+    align-self: stretch;
+    max-height: calc(100dvh - 7rem);
+    min-height: 0;
+    display: flex;
+  }
+  .up-next :global(.queue) {
+    flex: 1;
+  }
+  .phone-queue {
+    display: none;
+  }
+  @media (max-width: 1100px) {
+    .up-next {
+      display: none;
+    }
+  }
   .info {
     flex: 1;
     min-width: 0;
@@ -261,9 +288,11 @@
     .player {
       display: none;
     }
+    .phone-queue {
+      display: grid;
+    }
     .from {
       text-align: center;
-      margin-right: 2.75rem;
     }
     .body {
       flex-direction: column;

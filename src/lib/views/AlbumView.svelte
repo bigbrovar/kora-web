@@ -8,6 +8,7 @@
   import AlbumCard from "../components/AlbumCard.svelte";
   import Cover from "../components/Cover.svelte";
   import Icon from "../components/Icon.svelte";
+  import SongMenu from "../components/SongMenu.svelte";
   import { albumCredits, type Item, type Roles, type TrackDetails } from "../lms";
 
   let { id }: { id: string } = $props();
@@ -73,38 +74,14 @@
     return r?.length ? `with ${r.join(", ")}` : "";
   }
 
-  // ------------------------------------------------ the song menu (one, shared)
-  let menu: HTMLElement;
-  let menuFor = $state<{ t: Item; index: number } | null>(null);
-  let menuPos = $state({ top: 0, left: 0 });
+  let menu: SongMenu;
 
   function openMenu(e: MouseEvent, t: Item, index: number) {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    menuFor = { t, index };
-    const width = 220;
-    menuPos = {
-      left: Math.max(8, Math.min(r.right - width, innerWidth - width - 8)),
-      top: r.bottom + 4 + 160 > innerHeight ? r.top - 4 - 156 : r.bottom + 4,
-    };
-    menu.showPopover();
-    requestAnimationFrame(() => menu.querySelector("button")?.focus());
-  }
-
-  function menuAction(kind: "from" | "insert" | "add") {
-    const m = menuFor;
-    menu.hidePopover();
-    if (!m || !album) return;
-    if (kind === "from") void app.play(album, "load", m.index, m.t.title);
-    else void app.play(m.t, kind);
-  }
-
-  function menuKeys(e: KeyboardEvent) {
-    const items = [...menu.querySelectorAll("button")];
-    const i = items.indexOf(document.activeElement as HTMLButtonElement);
-    if (e.key === "ArrowDown") items[(i + 1) % items.length].focus();
-    else if (e.key === "ArrowUp") items[(i - 1 + items.length) % items.length].focus();
-    else return;
-    e.preventDefault();
+    menu.open(e.currentTarget as HTMLElement, t.title, [
+      { label: "Play from here", icon: "play", run: () => album && app.play(album, "load", index, t.title) },
+      { label: "Play next", icon: "next", run: () => app.play(t, "insert") },
+      { label: "Add to queue", icon: "list", run: () => app.play(t, "add") },
+    ]);
   }
 </script>
 
@@ -211,20 +188,7 @@
   {/if}
 </div>
 
-<div
-  bind:this={menu}
-  popover
-  role="menu"
-  aria-label={menuFor ? `Actions for ${menuFor.t.title}` : "Song actions"}
-  class="song-menu"
-  style="top: {menuPos.top}px; left: {menuPos.left}px"
-  tabindex="-1"
-  onkeydown={menuKeys}
->
-  <button role="menuitem" onclick={() => menuAction("from")}><Icon name="play" size={16} />Play from here</button>
-  <button role="menuitem" onclick={() => menuAction("insert")}><Icon name="next" size={16} />Play next</button>
-  <button role="menuitem" onclick={() => menuAction("add")}><Icon name="list" size={16} />Add to queue</button>
-</div>
+<SongMenu bind:this={menu} />
 
 <style>
   /* The blurred cover behind the top of the page. */
@@ -542,35 +506,6 @@
     /* The play button needs to know the cover's size: a third of the row. */
     container-type: inline-size;
     --cover-size: 100cqw;
-  }
-
-  .song-menu {
-    position: fixed;
-    margin: 0;
-    width: 13.75rem;
-    padding: 0.375rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow);
-  }
-  .song-menu button {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    border: none;
-    border-radius: 8px;
-    background: none;
-    text-align: left;
-  }
-  .song-menu button:hover,
-  .song-menu button:focus-visible {
-    background: var(--hover);
-    box-shadow: none;
   }
 
   .skeleton {

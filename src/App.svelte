@@ -1,28 +1,43 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import { app, ROUTES } from "./lib/app.svelte";
+  import { app, OWN_PAGES, ROUTES } from "./lib/app.svelte";
   import Icon from "./lib/components/Icon.svelte";
   import Nav from "./lib/components/Nav.svelte";
   import NowPlaying from "./lib/components/NowPlaying.svelte";
   import PlayerBar from "./lib/components/PlayerBar.svelte";
+  import PhoneTabs from "./lib/components/PhoneTabs.svelte";
   import PlayerPicker from "./lib/components/PlayerPicker.svelte";
+  import QueuePanel from "./lib/components/QueuePanel.svelte";
+  import SearchBox from "./lib/components/SearchBox.svelte";
   import Toasts from "./lib/components/Toasts.svelte";
   import AlbumsView from "./lib/views/AlbumsView.svelte";
   import AlbumView from "./lib/views/AlbumView.svelte";
   import ArtistsView from "./lib/views/ArtistsView.svelte";
   import ArtistView from "./lib/views/ArtistView.svelte";
+  import SearchView from "./lib/views/SearchView.svelte";
 
   app.start();
   onDestroy(() => app.stop());
 
-  const section = $derived(ROUTES.find((r) => r.id === app.route)!);
-  const detail = $derived(app.where.page !== app.where.section);
+  const section = $derived(ROUTES.find((r) => r.id === app.route) ?? ROUTES[0]);
+  const ownTitle = $derived(OWN_PAGES[app.where.page] ?? "");
+  const detail = $derived(!ownTitle && app.where.page !== app.where.section);
 
-  // Space plays or pauses, unless you're typing or on a control that uses it.
+  // Space plays or pauses and "/" goes to search, unless you're typing or
+  // on a control that uses the key.
   function onKey(e: KeyboardEvent) {
-    if (e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target as HTMLElement;
-    if (t.closest("input, textarea, select, button, a, [contenteditable], dialog, [popover]")) return;
+    if (t.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "/") {
+      const box = [...document.querySelectorAll<HTMLInputElement>("[data-search]")].find((b) => b.offsetParent);
+      if (box) {
+        e.preventDefault();
+        box.focus();
+      }
+      return;
+    }
+    if (e.code !== "Space" || t.closest("button, a, dialog, [popover]")) return;
     e.preventDefault();
     void app.togglePlay();
   }
@@ -38,20 +53,20 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="shell">
+<div class="shell" class:with-queue={app.queueOpen && app.where.page !== "queue"}>
   <Nav variant="sidebar" />
 
   <main id="main">
     <div class="topbar">
       {#if detail}
         <a class="back" class:on-photo={app.where.page === "artist"} href="#/{section.id}" onclick={back}><Icon name="back" size={18} />{section.label}</a>
-        <div class="spacer"></div>
       {:else}
-        <h1 class="page-title">{section.label}</h1>
+        <h1 class="page-title">{ownTitle || section.label}</h1>
       {/if}
+      <div class="top-search"><SearchBox /></div>
       <PlayerPicker />
     </div>
-    {#if !detail}<Nav variant="chips" />{/if}
+    {#if !detail && !ownTitle}<Nav variant="chips" />{/if}
 
     {#if app.needsSignIn}
       <div class="notice" role="alert">
@@ -83,6 +98,10 @@
         <AlbumsView />
       {:else if app.where.page === "artists"}
         <ArtistsView />
+      {:else if app.where.page === "search"}
+        <SearchView />
+      {:else if app.where.page === "queue"}
+        <div class="queue-page"><QueuePanel variant="page" /></div>
       {:else}
         <p class="muted">
           {section.label} arrive in a later pull request. Your server has {app.server.albums.toLocaleString()} albums,
@@ -92,7 +111,12 @@
     {/if}
   </main>
 
+  {#if app.queueOpen && app.where.page !== "queue"}
+    <aside class="queue-col" aria-label="Queue"><QueuePanel /></aside>
+  {/if}
+
   <PlayerBar />
+  <PhoneTabs />
 </div>
 
 <NowPlaying />
@@ -121,6 +145,36 @@
   .shell > :global(footer) {
     grid-area: bar;
   }
+  .shell > :global(nav.tabs) {
+    grid-area: tabs;
+  }
+  .shell.with-queue {
+    grid-template-columns: 14.5rem minmax(0, 1fr) 22rem;
+    grid-template-areas:
+      "nav main queue"
+      "bar bar bar";
+  }
+  .queue-col {
+    grid-area: queue;
+    min-height: 0;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .top-search {
+    display: contents;
+  }
+  /* The queue page: the panel fills the space and scrolls by itself. */
+  main:has(> .queue-page) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .queue-page {
+    flex: 1;
+    min-height: 0;
+    margin-top: 1rem;
+    max-width: 48rem;
+  }
   .topbar {
     position: relative;
     z-index: 2;
@@ -129,17 +183,16 @@
     gap: 1rem;
     flex-wrap: wrap;
   }
-  .spacer {
-    flex: 1;
-  }
   .page-title {
-    flex: 1;
+    flex: 0 1 auto;
+    margin-right: auto !important;
     min-width: 0;
     margin: 0;
     font-size: 1.875rem;
     line-height: 1.2;
   }
   .back {
+    margin-right: auto;
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
@@ -208,10 +261,28 @@
     background: var(--hover);
   }
 
+  /* Not enough room for the queue column: it stays on its own page. */
+  @media (max-width: 1100px) {
+    .shell.with-queue {
+      grid-template-columns: 14.5rem minmax(0, 1fr);
+      grid-template-areas:
+        "nav main"
+        "bar bar";
+    }
+    .queue-col {
+      display: none;
+    }
+  }
+
   @media (max-width: 720px) {
-    .shell {
+    .shell,
+    .shell.with-queue {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "main" "bar";
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      grid-template-areas: "main" "bar" "tabs";
+    }
+    .top-search {
+      display: none;
     }
     main {
       padding: 1rem 1.125rem 1.5rem;
@@ -219,6 +290,10 @@
     }
     .page-title {
       font-size: 1.75rem;
+    }
+    /* On a phone the queue page fills the screen above the player. */
+    .queue-page {
+      margin-top: 0.5rem;
     }
   }
 </style>

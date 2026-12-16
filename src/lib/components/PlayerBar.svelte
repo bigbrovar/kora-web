@@ -14,6 +14,12 @@
   const s = $derived(app.status);
   const progress = $derived(s.duration > 0 ? Math.min(100, (app.position / s.duration) * 100) : 0);
   const playing = $derived(s.mode === "play");
+
+  // A column beside the page when there's room for it, else its own page.
+  function openQueue() {
+    if (matchMedia("(max-width: 1100px)").matches) location.hash = "#/queue";
+    else app.toggleQueue();
+  }
 </script>
 
 <footer class="bar" aria-label="Player">
@@ -40,6 +46,15 @@
   </div>
 
   <div class="right">
+    <button
+      class="icon queue-toggle"
+      aria-label="Queue"
+      aria-pressed={app.queueOpen}
+      title={app.queueOpen ? "Hide the queue" : "Show the queue"}
+      onclick={openQueue}
+    >
+      <Icon name="queue" size={20} />
+    </button>
     <Volume />
   </div>
 
@@ -134,7 +149,17 @@
   }
   .right {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    gap: 0.75rem;
+  }
+  .queue-toggle {
+    flex: none;
+    color: var(--text-2);
+  }
+  .queue-toggle[aria-pressed="true"] {
+    color: var(--accent-text);
+    background: var(--selected);
   }
   .right :global(.volume) {
     width: min(11rem, 100%);
