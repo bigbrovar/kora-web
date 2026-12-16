@@ -93,6 +93,129 @@ STATIONS = [("NTS 1", "https://stream-relay-geo.ntslive.net/stream"),
             ("SomaFM Groove Salad", "https://ice1.somafm.com/groovesalad-128-mp3")]
 
 
+# ------------------------------------------------------- plugin menus
+#
+# Radio, apps and Favorites are XMLBrowser menus, as in LMS: "<cmd> items
+# <start> <count> item_id:<id>" lists one level. Ids grow with each level
+# ("1", "1.0", "1.0.2"); an entry of type "search" takes search:<words>,
+# and its results' ids carry the words ("2_fela.0"). Shaped like a real
+# server's answers (TuneIn, TIDAL, Favorites).
+
+
+def audio(name, url, image=None):
+    return {"name": name, "type": "audio", "url": url, "image": image}
+
+
+def folder(name, children, kind="link", image=None):
+    return {"name": name, "type": kind, "children": children, "image": image}
+
+
+STATION_NODES = [audio(n, u, f"/imageproxy/station{i}/image.png") for i, (n, u) in enumerate(STATIONS)]
+LIBRARY_PICKS = tracks[:3]
+
+
+def album_node(a):
+    songs = [t for t in tracks if t["album_id"] == a["id"]]
+    return folder(a["album"], [audio(t["title"], f"stream://track/{t['id']}", f"music/{a['artwork_track_id']}/cover.png")
+                               for t in songs], kind="playlist", image=f"music/{a['artwork_track_id']}/cover.png")
+
+
+def stream_box_search(term):
+    hits = [a for a in albums if term.lower() in a["album"].lower() or term.lower() in a["artist"].lower()]
+    return [folder("Albums", [album_node(a) for a in hits]),
+            folder("Songs", [audio(t["title"], f"stream://track/{t['id']}") for t in tracks
+                             if term.lower() in t["title"].lower()][:50])]
+
+
+MENUS = {
+    "favorites": {"title": "Favorites", "items": [
+        audio(t["title"], f"file:///music/{t['id']}.flac", f"music/{t['coverid']}/cover.png") for t in LIBRARY_PICKS
+    ] + [STATION_NODES[0], folder("Evening", STATION_NODES[1:])]},
+    "local": {"title": "Local Radio", "items": [folder("Stations", STATION_NODES)]},
+    "search": {"title": "Search Radio", "search": lambda term: [n for n in STATION_NODES if term.lower() in n["name"].lower()]},
+    "streambox": {"items": [
+        folder("Home", [album_node(a) for a in albums[:6]]),
+        folder("My Mix", [audio(t["title"], f"stream://track/{t['id']}") for t in tracks[10:20]], kind="playlist"),
+        {"name": "Search", "type": "search", "search": stream_box_search},
+        {"name": "Sign in on the server to see your playlists.", "type": "text"},
+    ]},
+}
+RADIOS = [{"cmd": "local", "name": "Local Radio", "icon": "/plugins/TuneIn/html/images/radiolocal.png", "weight": 20},
+          {"cmd": "search", "name": "Search Radio", "icon": "/plugins/TuneIn/html/images/radiosearch.png",
+           "weight": 110, "type": "xmlbrowser_search"}]
+APPS = [{"cmd": "streambox", "name": "Stream Box", "icon": "plugins/StreamBox/html/icon.png", "weight": 10}]
+
+
+def level(menu, item_id):
+    """The node an item id names, and the id of each child, or (None, None)."""
+    if not item_id:
+        if "search" in menu:
+            return None, None
+        return {"children": menu["items"], "title": menu.get("title")}, ""
+    head, _, rest = item_id.partition(".")
+    nodes = menu["items"] if "items" in menu else []
+    node = None
+    if "_" in head:                     # a search result: "<index>_<words>"
+        idx, words = head.split("_", 1)
+        from urllib.parse import unquote
+        words = unquote(words)
+        source = menu.get("search") if idx == "" else nodes[int(idx)].get("search")
+        node = {"children": source(words) if source else [], "title": "Search Results: " + words}
+    elif head.isdigit() and int(head) < len(nodes):
+        node = nodes[int(head)]
+    for part in [x for x in rest.split(".") if x] if node else []:
+        kids = node.get("children") or []
+        node = kids[int(part)] if part.isdigit() and int(part) < len(kids) else None
+        if node is None:
+            break
+    return node, item_id
+
+
+def find_node(cmd, item_id):
+    node, _ = level(MENUS[cmd], item_id)
+    return node
+
+
+def audio_leaves(node):
+    if node.get("type") == "audio":
+        return [node]
+    return [leaf for child in node.get("children") or [] for leaf in audio_leaves(child)]
+
+
+def stream_entry(node):
+    return {"id": -abs(hash(node["url"])) % 10 ** 9, "title": node["name"], "artist": "", "album": "",
+            "duration": 0.0 if node["url"].startswith("http") else 240.0, "remote": 1, "url": node["url"],
+            "coverid": "5", "artwork_url": node.get("image") or "/html/images/radio.png"}
+
+
+def menu_items(cmd, p, args):
+    menu = MENUS[cmd]
+    item_id, term = p.get("item_id", ""), p.get("search")
+    if term is not None:
+        from urllib.parse import quote
+        # Search: the results' parent id carries the words, as TIDAL's do.
+        item_id = (item_id or "") + "_" + quote(term)
+    node, base = level(menu, item_id)
+    if node is None:
+        return {"count": 0, "loop_loop": []}
+    loop = []
+    for i, child in enumerate(node.get("children") or []):
+        kind = child.get("type", "link")
+        entry = {"id": f"{base}.{i}" if base else str(i), "name": child["name"], "type": kind,
+                 "isaudio": 1 if kind in ("audio", "playlist") else 0,
+                 "hasitems": 1 if child.get("children") is not None or kind == "search" else 0}
+        if child.get("image"):
+            entry["image"] = child["image"]
+        if child.get("url"):
+            entry["url"] = child["url"]
+        loop.append(entry)
+    out = {"count": len(loop), "loop_loop": page(loop, args)}
+    title = node.get("title") or (node.get("name") if base else menu.get("title"))
+    if title:
+        out["title"] = title
+    return out
+
+
 class Player:
     def __init__(self, pid, name, model):
         self.id, self.name, self.model = pid, name, model
@@ -104,7 +227,8 @@ class Player:
         if self.mode == "play" and self.queue:
             p = self._pos + time.time() - self._since
             dur = self.queue[self.index]["duration"]
-            while self.queue and p >= dur:
+            # A duration of 0 is a live stream: it never ends by itself.
+            while self.queue and 0 < dur <= p:
                 p -= dur
                 if self.index + 1 < len(self.queue):
                     self.index += 1
@@ -264,30 +388,24 @@ def handle(pid, cmd):
         res = [{"id": x["id"], "playlist": x["playlist"]} for x in playlists]
         return {"count": len(res), "playlists_loop": page(res, args)}
     if name == "radios":
-        return {"count": 1, "radioss_loop": [{"cmd": "local", "name": "Internet Radio",
-                                              "type": "xmlbrowser", "icon": "music/1/cover_100x100_o"}]}
+        loop = [dict(r, type=r.get("type", "xmlbrowser")) for r in RADIOS]
+        return {"count": len(loop), "radioss_loop": page(loop, args)}
     if name == "apps":
-        return {"count": 1, "appss_loop": [{"cmd": "podcasts", "name": "Podcasts",
-                                            "type": "xmlbrowser", "icon": "music/30/cover_100x100_o"}]}
-    if name in ("favorites", "local", "podcasts"):
+        loop = [dict(a, type="xmlbrowser") for a in APPS]
+        return {"count": len(loop), "appss_loop": page(loop, args)}
+    if name in MENUS:
         if args and args[0] == "items":
-            if name == "podcasts" and "item_id" not in p and "search" not in p:
-                loop = [{"id": "0", "name": "Search podcasts", "type": "search", "hasitems": 1},
-                        {"id": "1", "name": "No subscriptions yet", "type": "text", "hasitems": 0}]
-            else:
-                loop = [{"id": str(i), "name": n, "type": "audio", "isaudio": 1, "hasitems": 0,
-                         "url": u, "image": f"music/{i * 9 + 3}/cover_100x100_o"}
-                        for i, (n, u) in enumerate(STATIONS)]
-            return {"count": len(loop), "loop_loop": page(loop, args[1:])}
+            return menu_items(name, p, args[1:])
         if args and args[0] == "playlist" and pl:
-            n, _u = STATIONS[int(p.get("item_id", 0)) % len(STATIONS)]
-            entry = {"id": -1, "title": n, "artist": "Radio", "album": "", "duration": 0.0 or 3600.0,
-                     "coverid": "5"}
+            node = find_node(name, p.get("item_id", ""))
+            entries = [stream_entry(n) for n in audio_leaves(node)] if node else []
             if args[1] == "play":
-                pl.queue = [entry]
+                pl.queue = entries
                 pl.start(0)
+            elif args[1] == "insert":
+                pl.queue[pl.index + 1:pl.index + 1] = entries
             else:
-                pl.queue.append(entry)
+                pl.queue.extend(entries)
             pl.stamp = time.time()
         return {}
     if name == "rescan":
@@ -609,6 +727,10 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts) >= 3 and parts[0] == "contributor":
             seed = int(parts[1][1:], 16) * 97 if parts[1][1:] else 0
             self._send(png(seed), "image/png")
+            return
+        if parts[0] in ("imageproxy", "plugins") or self.path.startswith("/html/images/"):
+            # Station logos and app icons: any picture will do.
+            self._send(png(zlib.crc32(self.path.encode()) % 997), "image/png")
             return
         if len(parts) >= 3 and parts[0] == "music":
             ident = parts[1]

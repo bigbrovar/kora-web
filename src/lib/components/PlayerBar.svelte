@@ -12,6 +12,9 @@
   import Volume from "./Volume.svelte";
 
   const s = $derived(app.status);
+  /** A picture that failed to load (a 404 from the server): the
+   *  placeholder shows instead of a broken image. */
+  let brokenArt = $state("");
   const progress = $derived(s.duration > 0 ? Math.min(100, (app.position / s.duration) * 100) : 0);
   const playing = $derived(s.mode === "play");
 
@@ -32,7 +35,9 @@
     title="Open Now Playing"
   >
     <span class="art">
-      {#if s.art}<img src={s.art} alt="" width="60" height="60" />{:else}<Icon name="disc" size={24} />{/if}
+      {#if s.art && brokenArt !== s.art}
+        <img src={s.art} alt="" width="60" height="60" onerror={() => (brokenArt = s.art)} />
+      {:else}<Icon name="disc" size={24} />{/if}
     </span>
     <span class="meta">
       <span class="title">{s.title || (s.count ? "" : "Nothing playing")}</span>

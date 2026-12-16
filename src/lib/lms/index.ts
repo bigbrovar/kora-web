@@ -8,7 +8,7 @@ import { Rpc, type RpcOptions } from "./rpc";
 
 export * from "./types";
 export { LmsError, Rpc } from "./rpc";
-export { Library, ALBUM_SORTS, type AlbumSort, trackDetails, albumCredits, roles, ROLES, type Roles } from "./library";
+export { Library, ALBUM_SORTS, type AlbumSort, trackDetails, albumCredits, roles, ROLES, type Roles, streamName } from "./library";
 export {
   Player,
   parsePlayerStatus,

@@ -14,6 +14,9 @@
 
   let dialog: HTMLDialogElement;
   const s = $derived(app.status);
+  /** A picture that failed to load (a 404 from the server): the
+   *  placeholder shows instead of a broken image. */
+  let brokenArt = $state("");
   const chips = $derived(s.details ? [...s.details.genres.slice(0, 2), s.details.quality].filter(Boolean) : []);
   const albumLine = $derived([s.album, s.details?.year ? String(s.details.year) : ""].filter(Boolean).join(" · "));
   const synced = $derived(
@@ -79,8 +82,13 @@
 
     <div class="body">
       <div class="art">
-        {#if s.art}
-          <img src={bigArt} alt={s.album ? `Cover of ${s.album}` : "Album cover"} onload={takeTint} />
+        {#if s.art && brokenArt !== bigArt}
+          <img
+            src={bigArt}
+            alt={s.album ? `Cover of ${s.album}` : "Album cover"}
+            onload={takeTint}
+            onerror={() => (brokenArt = bigArt)}
+          />
         {:else}
           <Icon name="disc" size={72} />
         {/if}

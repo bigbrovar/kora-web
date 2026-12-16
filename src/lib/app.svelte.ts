@@ -62,6 +62,9 @@ const DETAIL_PAGES: Record<string, Route> = {
   playlist: "playlists",
 };
 
+/** Sections whose addresses go on down into the server's menus. */
+const MENU_SECTIONS: Route[] = ["favorites", "radio", "apps"];
+
 /** Pages of their own, outside the sidebar: their titles. */
 export const OWN_PAGES: Record<string, string> = { search: "Search", queue: "Queue" };
 
@@ -88,6 +91,10 @@ function locationFromHash(): Location {
     return { page, params: parts.slice(1), section: "", key: page };
   }
   const section = (ROUTES.find((r) => r.id === page)?.id ?? "albums") as Route;
+  // Inside Favorites, Radio or Apps: a menu level (see plugins.svelte.ts).
+  if (MENU_SECTIONS.includes(section) && parts.length > 1) {
+    return { page: "browse", params: parts.slice(1), section, key: parts.join("/") };
+  }
   return { page: section, params: [], section, key: section };
 }
 

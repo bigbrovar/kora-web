@@ -98,6 +98,19 @@ album (id 3), composer and track-artist roles, and artist portraits.
   `cmd` is `playerpref plugin.dontstopthemusic:provider <token>`. Changing it
   sends no status event, so the app re-reads it on window focus and when
   the "When the queue ends" list opens.
+- Plugin menus (XMLBrowser), checked on his server: `radios`/`apps` give
+  `cmd`, `name`, `icon`, `weight` (sort by it) and `type` (`xmlbrowser`, or
+  `xmlbrowser_search` for a search root like Search TuneIn). `<cmd> items
+  <start> <count> want_url:1 item_id:<id>` lists a level; ids grow per level
+  ("7", "7.3", "7.3.0"); most levels have a `title`. `type: search` entries
+  take `search:<words>` with their id, and the results' ids carry the words
+  (`7_fela%20kuti.3`). Albums in apps are `type: playlist` with `isaudio:1`
+  and `hasitems:1`. TuneIn ids start with a session hash, so saved links
+  into TuneIn can expire. Play with `<cmd> playlist play|add|insert item_id:<id>`.
+- Streams: `/music/current/cover` can 404 (a SpotOn Spotify Connect item);
+  use the queue entry's `artwork_url`, and treat `/html/images/cover.png`
+  and `radio.png` as no picture. Untitled streams are named after the app
+  (`spoton://` is SpotOn) or the website.
 - `playlistcontrol` honours `play_index` with `playlist_id`, `genre_id` and
   `year` (load only).
 - Credits only cover the roles LMS reports with tag `A` (artist, composer,
@@ -131,18 +144,19 @@ dark.
    button (off, this song, the queue, Don't Stop The Music, each with its
    own icon), and "When the queue ends" under the queue to pick the Don't
    Stop The Music mix per player.
+9. Favorites, Radio and Apps: browse any LMS plugin menu, including its
+   search entries; each level has its own address. Streams show their own
+   artwork and a name when untitled.
 
 Tested against his real LMS on 16 Dec 2026: it plays and the UI looks right.
 Not yet tested in Safari or Firefox.
 
 ## Still to build, in order
 
-1. **Favorites, Radio and Apps**: browse any LMS plugin menu, including its
-   search entries.
-2. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
+1. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
    on Now Playing, a full accessibility and clipped-text pass, Safari and
    Firefox checks.
-3. **Deploy**:
+2. **Deploy**:
    - A multi-arch image on GHCR built by GitHub Actions.
    - A PR to his `kraken-config` repo (GitOps): Deployment, Service and
      Traefik Ingress for `kora.homelab.org.ng` (wildcard cert). Start with
@@ -152,7 +166,7 @@ Not yet tested in Safari or Firefox.
      split DNS.
    - A "Run without Docker" section in the README: Caddy from the distro
      packages, `dist/` copied to a folder, a systemd unit.
-4. **Later**: play in this browser, with Media Session controls.
+3. **Later**: play in this browser, with Media Session controls.
 
 ## Testing notes
 

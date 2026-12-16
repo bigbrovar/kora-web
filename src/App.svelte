@@ -23,9 +23,16 @@
   import YearView from "./lib/views/YearView.svelte";
   import PlaylistsView from "./lib/views/PlaylistsView.svelte";
   import PlaylistView from "./lib/views/PlaylistView.svelte";
+  import BrowseView from "./lib/views/BrowseView.svelte";
+  import MenuRootsView from "./lib/views/MenuRootsView.svelte";
+  import { menuPlace, roots, type MenuSection } from "./lib/plugins.svelte";
 
   app.start();
   onDestroy(() => app.stop());
+  // The radio services' and apps' names also name untitled streams
+  // ("SpotOn" for spoton://...), so learn them at once.
+  void roots.load("apps");
+  void roots.load("radio");
 
   const section = $derived(ROUTES.find((r) => r.id === app.route) ?? ROUTES[0]);
   const ownTitle = $derived(OWN_PAGES[app.where.page] ?? "");
@@ -108,6 +115,14 @@
         {#key app.where.params[0]}<YearView id={app.where.params[0]} />{/key}
       {:else if app.where.page === "playlist"}
         {#key app.where.params[0]}<PlaylistView id={app.where.params[0]} />{/key}
+      {:else if app.where.page === "browse"}
+        {#key app.where.key}
+          <BrowseView place={menuPlace(app.where.section as MenuSection, app.where.params)} />
+        {/key}
+      {:else if app.where.page === "favorites"}
+        <BrowseView place={menuPlace("favorites", [])} heading={false} />
+      {:else if app.where.page === "radio" || app.where.page === "apps"}
+        <MenuRootsView which={app.where.page} />
       {:else if app.where.page === "albums"}
         <AlbumsView />
       {:else if app.where.page === "artists"}
