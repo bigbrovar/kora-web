@@ -86,7 +86,7 @@ class Player:
         self.id, self.name, self.model = pid, name, model
         self.queue, self.index, self.mode = [], 0, "stop"
         self.volume, self.shuffle, self.repeat, self.power = 55, 0, 0, 1
-        self.stamp, self.sync, self._pos, self._since = time.time(), set(), 0.0, time.time()
+        self.stamp, self._pos, self._since = time.time(), 0.0, time.time()
 
     def pos(self):
         if self.mode == "play" and self.queue:
@@ -117,6 +117,35 @@ class Player:
 players = {p.id: p for p in (Player("aa:bb:cc:00:00:01", "Living Room", "Squeezebox Touch"),
                              Player("aa:bb:cc:00:00:02", "Kitchen", "piCorePlayer"),
                              Player("aa:bb:cc:00:00:03", "Study", "SqueezeLite"))}
+
+
+# Sync groups, master first. As in Slim/Player/StreamingController.pm:
+# "A sync B" moves B out of any group it's in and into A's; "B sync -"
+# takes B out of its group; every member's status names the whole group.
+groups = []
+
+
+def group_of(pid):
+    return next((g for g in groups if pid in g), None)
+
+
+def leave_group(pid):
+    g = group_of(pid)
+    if g:
+        g.remove(pid)
+        if len(g) < 2:
+            groups.remove(g)
+
+
+def join_group(master, other):
+    if other == master or other not in players:
+        return
+    leave_group(other)
+    g = group_of(master)
+    if g is None:
+        groups.append([master, other])
+    else:
+        g.append(other)
 
 
 def params_of(args):
@@ -259,9 +288,10 @@ def handle(pid, cmd):
                "time": pos, "mixer volume": pl.volume, "playlist shuffle": pl.shuffle,
                "playlist repeat": pl.repeat, "playlist_cur_index": pl.index,
                "playlist_timestamp": pl.stamp, "playlist_tracks": len(pl.queue)}
-        if pl.sync:
-            res["sync_master"] = pl.id
-            res["sync_slaves"] = ",".join(sorted(pl.sync))
+        g = group_of(pl.id)
+        if g:
+            res["sync_master"] = g[0]
+            res["sync_slaves"] = ",".join(g[1:])
         if pl.queue:
             res["duration"] = pl.queue[pl.index]["duration"]
             if args and args[0] == "-":
@@ -310,11 +340,9 @@ def handle(pid, cmd):
         pl.power = int(args[0])
     elif name == "sync":
         if args[0] == "-":
-            for other in players.values():
-                other.sync.discard(pl.id)
-            pl.sync.clear()
+            leave_group(pl.id)
         else:
-            pl.sync.add(args[0])
+            join_group(pl.id, args[0])
     elif name == "randomplay":
         pl.queue = random.sample(tracks, 25)
         pl.stamp = time.time()

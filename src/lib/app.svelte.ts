@@ -3,7 +3,13 @@
 // then the live status from the server confirms or corrects it.
 
 import {
+  dstmCurrent,
+  dstmToken,
   emptyStatus,
+  nextRepeatMode,
+  repeatMode,
+  type DstmOption,
+  type RepeatMode,
   Lms,
   LmsError,
   type Item,
@@ -114,6 +120,10 @@ class App {
   nowPlayingOpen = $state(false);
   /** Ticks while playing so the position moves between status updates. */
   now = $state(Date.now());
+  /** Don't Stop The Music providers for the chosen player, "Disabled"
+   *  first. Empty when the plugin isn't enabled on the server. */
+  dstm = $state<DstmOption[]>([]);
+  private dstmFor = "";
 
   private live = this.lms.live({
     server: (s) => this.onServer(s),
@@ -139,7 +149,13 @@ class App {
 
   start(): void {
     addEventListener("hashchange", () => this.onNavigate());
-    void this.live.start().then(() => this.live.follow(this.playerId));
+    // The provider can be changed in another app, and LMS doesn't announce
+    // it: check again whenever this tab comes back into view.
+    addEventListener("focus", () => void this.loadDstm());
+    void this.live.start().then(() => {
+      void this.live.follow(this.playerId);
+      void this.loadDstm();
+    });
     this.ticker = setInterval(() => {
       if (this.status.mode === "play") this.now = Date.now();
     }, 250);
@@ -155,7 +171,9 @@ class App {
     this.playerId = id;
     this.status = emptyStatus(id);
     save(PLAYER_KEY, id);
+    this.dstm = [];
     void this.live.follow(id);
+    void this.loadDstm();
   }
 
   // ---------------------------------------------------------- commands
@@ -217,6 +235,106 @@ class App {
   toggleShuffle(): Promise<void> {
     const next = this.status.shuffle ? 0 : 1;
     return this.command({ shuffle: next }, () => this.p.setShuffle(next));
+  }
+
+  /** What the repeat button shows. */
+  get repeatMode(): RepeatMode {
+    return repeatMode(this.status.repeat, dstmCurrent(this.dstm) !== null);
+  }
+
+  /** The provider Don't Stop The Music uses now, or "". */
+  get dstmName(): string {
+    return dstmCurrent(this.dstm)?.text ?? "";
+  }
+
+  /** Read the chosen player's Don't Stop The Music providers. */
+  async loadDstm(): Promise<void> {
+    const id = this.playerId;
+    if (!id) return;
+    try {
+      const options = await this.lms.player(id).dstmOptions();
+      if (id !== this.playerId) return;
+      this.dstm = options;
+      this.dstmFor = id;
+      this.rememberDstm();
+    } catch {
+      // The plugin is off on this server: the repeat button skips it.
+      if (id === this.playerId) this.dstm = [];
+    }
+  }
+
+  /** Keep the provider in use, so the repeat button can bring it back. */
+  private rememberDstm(): void {
+    const on = dstmCurrent(this.dstm);
+    if (on) save(`kora.dstm.${this.dstmFor}`, dstmToken(on));
+  }
+
+  /** Mark one option as selected on screen, before the server confirms. */
+  private showDstm(option: DstmOption | null): void {
+    const chosen = option ?? this.dstm[0];
+    if (!chosen) return;
+    // "Disabled" is token 0; providers have names, so tokens tell them apart.
+    this.dstm = this.dstm.map((o) => ({ ...o, selected: dstmToken(o) === dstmToken(chosen) }));
+  }
+
+  /** The repeat button: off, song, queue, Don't Stop The Music, off. */
+  async cycleRepeat(): Promise<void> {
+    if (!this.playerId) return;
+    const target = nextRepeatMode(this.repeatMode, this.dstm.length > 1);
+    const options = this.dstm;
+    const before = { status: this.status, dstm: this.dstm };
+    this.status = { ...this.status, repeat: target === "song" ? 1 : target === "queue" ? 2 : 0 };
+    if (target === "dstm") this.showDstm(options[1] ?? null);
+    else if (target === "off") this.showDstm(null);
+    try {
+      const on = await this.p.setRepeatMode(target, options, load(`kora.dstm.${this.playerId}`));
+      if (on) this.showDstm(on);
+      // Says what the press did, out loud too (toasts are a live region).
+      this.toast(
+        { off: "Repeat off", song: "Repeating this song", queue: "Repeating the queue", dstm: "Don't Stop The Music" }[target] +
+          (on ? `: ${on.text}` : ""),
+      );
+      this.error = "";
+      if (this.mode !== "live") await this.live.refresh();
+      await this.loadDstm();
+    } catch (e) {
+      this.status = before.status;
+      this.dstm = before.dstm;
+      this.onError(e as Error);
+    }
+  }
+
+  /** Pick a Don't Stop The Music provider ("Disabled" turns it off). */
+  async chooseDstm(option: DstmOption): Promise<void> {
+    if (!this.playerId) return;
+    const before = this.dstm;
+    this.showDstm(option === this.dstm[0] ? null : option);
+    try {
+      if (option === before[0] && dstmCurrent(before)) await this.p.dstmSave();
+      await this.p.dstmSelect(option);
+      this.error = "";
+      await this.loadDstm();
+    } catch (e) {
+      this.dstm = before;
+      this.onError(e as Error);
+    }
+  }
+
+  /** Join another player to the chosen one's group, or take it out. */
+  async setSync(otherId: string, on: boolean): Promise<void> {
+    if (!this.playerId || otherId === this.playerId) return;
+    const before = this.status;
+    const sync = this.status.sync.filter((id) => id !== otherId);
+    this.status = { ...this.status, sync: on ? [...sync, otherId] : sync };
+    try {
+      if (on) await this.p.syncWith(otherId);
+      else await this.lms.player(otherId).unsync();
+      this.error = "";
+      await this.live.refresh();
+    } catch (e) {
+      this.status = before;
+      this.onError(e as Error);
+    }
   }
 
   async setPower(id: string, on: boolean): Promise<void> {
