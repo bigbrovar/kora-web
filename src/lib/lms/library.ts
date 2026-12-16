@@ -231,6 +231,7 @@ export class Library {
         duration: num(t.duration),
         tracknum: int(t.tracknum),
         url: str(t.url),
+        albumId: str(t.album_id),
       },
     });
   }
@@ -242,7 +243,7 @@ export class Library {
   ): Promise<Page> {
     const sort = opts.sort ?? (opts.albumId ? "tracknum" : opts.artistId ? "albumtrack" : "title");
     const r = await this.rpc.request(
-      "", "titles", start, count, "tags:adlcty", `sort:${sort}`,
+      "", "titles", start, count, "tags:adelcty", `sort:${sort}`,
       ...filters({
         album_id: opts.albumId, artist_id: opts.artistId, genre_id: opts.genreId,
         year: opts.year, search: opts.search,

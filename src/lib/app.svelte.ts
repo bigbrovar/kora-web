@@ -50,13 +50,17 @@ export const ROUTES: { id: Route; label: string; icon: string }[] = [
 /** Pages that aren't in the sidebar, and the section each belongs to. */
 const DETAIL_PAGES: Record<string, Route> = { album: "albums", artist: "artists" };
 
+/** Pages of their own, outside the sidebar: their titles. */
+export const OWN_PAGES: Record<string, string> = { search: "Search", queue: "Queue" };
+
 export interface Location {
-  /** The page: a sidebar section, or a detail page such as "album". */
+  /** The page: a sidebar section, a detail page such as "album", or one of
+   *  OWN_PAGES. */
   page: string;
   /** What follows the page in the address: an album's id, for instance. */
   params: string[];
-  /** The sidebar section to highlight. */
-  section: Route;
+  /** The sidebar section to highlight, or "" for none. */
+  section: Route | "";
   /** The whole address, to tell pages apart (scroll positions). */
   key: string;
 }
@@ -66,6 +70,10 @@ function locationFromHash(): Location {
   const page = parts[0] ?? "";
   if (DETAIL_PAGES[page] && parts[1]) {
     return { page, params: parts.slice(1), section: DETAIL_PAGES[page], key: parts.join("/") };
+  }
+  if (OWN_PAGES[page]) {
+    // Search keeps one scroll position whatever the words.
+    return { page, params: parts.slice(1), section: "", key: page };
   }
   const section = (ROUTES.find((r) => r.id === page)?.id ?? "albums") as Route;
   return { page: section, params: [], section, key: section };
@@ -87,10 +95,12 @@ class App {
   /** The server wants a username and password the browser hasn't given. */
   needsSignIn = $state(false);
   where = $state<Location>(locationFromHash());
-  /** The sidebar section to highlight. */
-  get route(): Route {
+  /** The sidebar section to highlight, or "" for none. */
+  get route(): Route | "" {
     return this.where.section;
   }
+  /** The queue column on wide screens; remembered. */
+  queueOpen = $state(load("kora.queueOpen") === "1");
   toasts = $state<Toast[]>([]);
   private toastId = 0;
   /** Scroll position of each page, so Back returns to the same place. */
@@ -251,6 +261,23 @@ class App {
     } catch (e) {
       this.onError(e as Error);
     }
+  }
+
+  /** Search as you type: the first letter opens the search page (a step
+   *  Back can undo); later ones just update its address. */
+  setSearch(term: string): void {
+    const hash = `#/search/${encodeURIComponent(term)}`;
+    if (this.where.page !== "search") {
+      location.hash = hash;
+      return;
+    }
+    history.replaceState(history.state, "", hash);
+    this.where = locationFromHash();
+  }
+
+  toggleQueue(): void {
+    this.queueOpen = !this.queueOpen;
+    save("kora.queueOpen", this.queueOpen ? "1" : "0");
   }
 
   /** A short message at the bottom of the screen. */
