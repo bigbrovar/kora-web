@@ -1,0 +1,114 @@
+import { describe, expect, inject, it } from "vitest";
+import { Lms, LmsError, Rpc } from "../src/lib/lms";
+
+const lms = new Lms({ base: inject("lmsBase") });
+const lib = lms.library;
+
+describe("Rpc", () => {
+  it("sends slim.request and returns the result", async () => {
+    const r = await lms.rpc.request("", "serverstatus", 0, 10);
+    expect(r.version).toBe("9.1.0-mock");
+  });
+
+  it("builds Basic auth only when a user is set", () => {
+    expect(new Rpc().authHeaders()).toEqual({});
+    const h = new Rpc({ credentials: { user: "bïg", password: "p:w" } }).authHeaders();
+    expect(h.Authorization).toBe("Basic " + Buffer.from("bïg:p:w", "utf8").toString("base64"));
+  });
+
+  it("makes server paths absolute and leaves full URLs alone", () => {
+    const rpc = new Rpc({ base: "http://lms:9000/" });
+    expect(rpc.url("music/1/cover_300x300_o")).toBe("http://lms:9000/music/1/cover_300x300_o");
+    expect(rpc.url("/html/images/radio.png")).toBe("http://lms:9000/html/images/radio.png");
+    expect(rpc.url("https://cdn.example/a.jpg")).toBe("https://cdn.example/a.jpg");
+    expect(rpc.url("")).toBe("");
+    expect(new Rpc().url("music/1/x")).toBe("/music/1/x");
+  });
+
+  it("reports a server that can't be reached as an LmsError", async () => {
+    const dead = new Rpc({ base: "http://127.0.0.1:1", timeout: 2000 });
+    await expect(dead.request("", "serverstatus")).rejects.toBeInstanceOf(LmsError);
+  });
+});
+
+describe("Library", () => {
+  it("reads the server status and its players", async () => {
+    const s = await lib.serverStatus();
+    expect(s.albums).toBeGreaterThan(10);
+    expect(s.players.map((p) => p.name)).toEqual(["Living Room", "Kitchen", "Study"]);
+    expect(s.players[0]).toMatchObject({ id: "aa:bb:cc:00:00:01", connected: true, model: "Squeezebox Touch" });
+  });
+
+  it("pages albums with artwork and a total count", async () => {
+    const first = await lib.albums(0, 5);
+    const next = await lib.albums(5, 5);
+    expect(first.items).toHaveLength(5);
+    expect(first.count).toBeGreaterThan(10);
+    expect(next.items[0].id).not.toBe(first.items[0].id);
+    const a = first.items[0];
+    expect(a).toMatchObject({ kind: "album", playable: true, browsable: true });
+    expect(a.art).toMatch(/\/music\/\d+\/cover_300x300_o$/);
+    expect(a.subtitle).not.toBe("");
+  });
+
+  it("sorts albums by name, and by year then name", async () => {
+    const all = (await lib.albums(0, 500)).items;
+    const names = all.map((a) => a.title);
+    expect(names).toEqual([...names].sort());
+    const byYear = (await lib.albums(0, 500, { sort: "yearalbum" })).items.map((a) => Number(a.extra.year));
+    expect(byYear).toEqual([...byYear].sort((x, y) => x - y));
+  });
+
+  it("filters albums by artist", async () => {
+    const artist = (await lib.artists(0, 1)).items[0];
+    const albums = (await lib.albums(0, 50, { artistId: artist.id })).items;
+    expect(albums.length).toBeGreaterThan(0);
+    expect(albums.every((a) => a.extra.artistId === artist.id)).toBe(true);
+  });
+
+  it("lists an album's tracks in track order", async () => {
+    const album = (await lib.albums(0, 1)).items[0];
+    const tracks = (await lib.tracks(0, 100, { albumId: album.id })).items;
+    expect(tracks.length).toBeGreaterThan(0);
+    expect(tracks.map((t) => t.extra.tracknum)).toEqual(tracks.map((_, i) => i + 1));
+    expect(tracks[0].extra.duration).toBeGreaterThan(0);
+  });
+
+  it("lists genres, years (newest first) and playlists", async () => {
+    expect((await lib.genres(0, 50)).items.map((g) => g.title)).toContain("Afrobeat");
+    const years = (await lib.years(0, 100)).items.map((y) => Number(y.id));
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    const pls = (await lib.playlists(0, 50)).items;
+    expect(pls.map((p) => p.title)).toEqual(["Friday Evening", "Focus"]);
+    const tracks = await lib.playlistTracks(pls[0].id, 0, 100);
+    expect(tracks.items).toHaveLength(14);
+  });
+
+  it("searches artists, albums and songs", async () => {
+    const r = await lib.search("fela");
+    expect(r.artists.map((a) => a.title)).toEqual(["Fela Kuti"]);
+    const any = await lib.search("night");
+    expect(any.albums.length + any.tracks.length).toBeGreaterThan(0);
+  });
+
+  it("reads song details", async () => {
+    const track = (await lib.tracks(0, 1)).items[0];
+    const d = await lib.songInfo(track.id);
+    expect(d.quality).toContain("FLAC");
+    expect(d.quality).toContain("44.1 kHz / 16 bit");
+    expect(d.genres.length).toBe(1);
+  });
+
+  it("browses radio and app menus, including search entries", async () => {
+    const radios = await lib.radios();
+    expect(radios.items[0]).toMatchObject({ title: "Internet Radio", browsable: true, extra: { cmd: "local" } });
+    const stations = await lib.pluginItems("local", 0, 50);
+    expect(stations.items[0]).toMatchObject({ playable: true });
+    const apps = await lib.apps();
+    const podcasts = await lib.pluginItems(String(apps.items[0].extra.cmd), 0, 50);
+    const search = podcasts.items.find((i) => i.extra.type === "search");
+    expect(search?.browsable).toBe(true);
+    const favs = await lib.favorites(0, 50);
+    expect(favs.items.length).toBeGreaterThan(0);
+  });
+});
