@@ -84,7 +84,9 @@ describe("Live polling fallback", () => {
     );
     await live.start();
     expect(live.mode).toBe("polling");
-    expect(errors.length).toBe(1);
+    // Falling back isn't reported as an error, but the reason is kept.
+    expect(errors).toEqual([]);
+    expect(live.cometdFailure?.message).toContain("404");
     await live.follow(KITCHEN);
     await server.done;
     await player.done;

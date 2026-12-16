@@ -8,9 +8,13 @@ Mac, a phone or a Linux laptop.
 It's a remote for your players, not an LMS admin page: there are no plugin,
 settings or rescan screens.
 
-> Work in progress. This first version has the LMS client layer and a
-> placeholder page that shows live player status. The full interface arrives
-> in the next pull requests.
+> Work in progress. So far: the LMS client layer, the app layout, the player
+> picker (with power), the now-playing bar and the Now Playing sheet. The
+> library screens arrive in the next pull requests.
+
+If your LMS has password protection on, your browser asks for the username
+and password the first time. Letting the browser handle it means artwork
+loads too, which a password kept inside the app couldn't do.
 
 ## How it works
 
@@ -50,7 +54,7 @@ LMS_URL=http://192.168.1.20:9000 npm run dev
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs the client-layer tests against two mock servers (with and without CometD) |
+| `npm test` | Runs the client-layer tests against three mock servers (with CometD, without it, and with a password) |
 | `npm run check` | Type-checks the TypeScript and Svelte code |
 | `npm run build` | Builds the static app into `dist/` |
 

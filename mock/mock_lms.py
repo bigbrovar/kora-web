@@ -349,6 +349,7 @@ class CometClient:
 
 
 COMETD = True
+AUTH = ""                # "user:pass" with --auth
 comet_clients = {}
 comet_lock = threading.Lock()
 
@@ -478,7 +479,28 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _authorised(self):
+        """With --auth user:pass, everything needs HTTP Basic auth, like LMS
+        with password protection on. Answers 401 and returns False if not."""
+        if not AUTH:
+            return True
+        import base64
+        expected = "Basic " + base64.b64encode(AUTH.encode()).decode()
+        if self.headers.get("Authorization") == expected:
+            return True
+        self.rfile.read(int(self.headers.get("Content-Length", 0) or 0))
+        body = b"Authorization required"
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="Lyrion Music Server"')
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return False
+
     def do_POST(self):
+        if not self._authorised():
+            return
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         if self.path.split("?")[0].rstrip("/") == "/cometd":
             if not COMETD:
@@ -499,6 +521,8 @@ class Handler(BaseHTTPRequestHandler):
             notify(pid)
 
     def do_GET(self):
+        if not self._authorised():
+            return
         parts = self.path.split("?")[0].strip("/").split("/")
         if len(parts) >= 3 and parts[0] == "music":
             ident = parts[1]
@@ -539,9 +563,15 @@ def serve(port=9000):
 
 if __name__ == "__main__":
     # --no-cometd answers /cometd with 404, to test the polling fallback.
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    # --auth user:pass asks for a username and password, like LMS with
+    # password protection on.
+    argv = sys.argv[1:]
+    if "--auth" in argv:
+        AUTH = argv[argv.index("--auth") + 1]
+        del argv[argv.index("--auth"):argv.index("--auth") + 2]
+    args = [a for a in argv if not a.startswith("--")]
     COMETD = "--no-cometd" not in sys.argv
     port = int(args[0]) if args else 9000
     print(f"Mock LMS on http://localhost:{port} ({len(albums)} albums, {len(tracks)} tracks)"
-          + ("" if COMETD else ", CometD off"), flush=True)
+          + ("" if COMETD else ", CometD off") + (", password on" if AUTH else ""), flush=True)
     serve(port).serve_forever()

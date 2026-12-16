@@ -5,8 +5,14 @@
   --surface: #ffffff;
   --text: #1b1b1a;
   --text-muted: #5c5c58;
-  --border: rgba(0, 0, 0, 0.12);
+  --border: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.2);
+  --hover: rgba(0, 0, 0, 0.06);
+  --selected: rgba(47, 111, 219, 0.12);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
   --accent: #2f6fdb;
+  --accent-ring: rgba(47, 111, 219, 0.35);
+  --warn: #b26a00;
   --accent-text: #ffffff;
   --danger: #b3261e;
   --ok: #2e7d32;
@@ -25,8 +31,14 @@
     --surface: #202020;
     --text: #ececea;
     --text-muted: #a8a8a3;
-    --border: rgba(255, 255, 255, 0.14);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --hover: rgba(255, 255, 255, 0.08);
+    --selected: rgba(122, 167, 245, 0.16);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
     --accent: #7aa7f5;
+    --accent-ring: rgba(122, 167, 245, 0.4);
+    --warn: #f0b860;
     --accent-text: #0d1b33;
     --danger: #f2a7a1;
     --ok: #8fd694;
@@ -54,6 +66,17 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 :focus-visible {
