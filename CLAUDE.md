@@ -50,7 +50,8 @@ npm run build
 
 Mock switches: `--no-cometd`, `--auth user:pass`, `--albums N` (use 5000 to
 test big libraries), `--many-mixes` (a long Don't Stop The Music list, like
-his server's 22). It has 40 albums and 12 artists by default, a two-disc
+his server's 22), `--long-names` (8 players named like his, and a very long
+album, artist and song name, to find clipped text). It has 40 albums and 12 artists by default, a two-disc
 album (id 3), composer and track-artist roles, and artist portraits.
 
 ## Layout
@@ -147,15 +148,21 @@ dark.
 9. Favorites, Radio and Apps: browse any LMS plugin menu, including its
    search entries; each level has its own address. Streams show their own
    artwork and a name when untitled.
+10. Accessibility pass: skip link, window title and page-change
+    announcement from each page's h1, focus kept on page changes, one Tab
+    stop per album or row, contrast of the light amber text, player bar
+    button named by what it shows.
 
 Tested against his real LMS on 16 Dec 2026: it plays and the UI looks right.
 Not yet tested in Safari or Firefox.
 
 ## Still to build, in order
 
-1. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
-   on Now Playing, a full accessibility and clipped-text pass, Safari and
-   Firefox checks.
+1. **Polish**, as small PRs in this order: keyboard shortcuts (with one to
+   play the focused album, since card play buttons are out of the Tab
+   order), installable as a PWA, a short artist intro on Now Playing,
+   Safari and Firefox checks (Safari needs his Mac or iPhone: give him a
+   checklist).
 2. **Deploy**:
    - A multi-arch image on GHCR built by GitHub Actions.
    - A PR to his `kraken-config` repo (GitOps): Deployment, Service and
@@ -170,6 +177,12 @@ Not yet tested in Safari or Firefox.
 
 ## Testing notes
 
+- Accessibility audit (Dec 2026): axe-core installed in the scratchpad (not
+  the repo), loaded into the page with a script tag, run on 22 pages in
+  dark and light at 1400px and 390px, plus a check for text whose box hides
+  it without an ellipsis and tooltip. Fraunces headings overflow their line
+  box by a few pixels; that is not clipping. Then a keyboard walk: Tab
+  order, focus rings, Esc returning focus, Enter on a card.
 - Browser checks so far were ad-hoc Playwright scripts run against the mock;
   they are not in the repo. Adding a Playwright suite to the repo and CI would
   be worth doing.

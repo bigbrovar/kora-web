@@ -28,12 +28,10 @@
 <footer class="bar" aria-label="Player">
   <div class="progress" style="--p: {progress}%" aria-hidden="true"></div>
 
-  <button
-    class="track"
-    onclick={() => (app.nowPlayingOpen = true)}
-    aria-label={s.title ? `Now playing: ${s.title}. Open details` : "Open Now Playing"}
-    title="Open Now Playing"
-  >
+  <!-- Named by what it shows, after "Open Now Playing:", so speech
+       control users can say any word they see on it. -->
+  <button class="track" onclick={() => (app.nowPlayingOpen = true)} title="Open Now Playing">
+    <span class="sr-only">Open Now Playing:</span>
     <span class="art">
       {#if s.art && brokenArt !== s.art}
         <img src={s.art} alt="" width="60" height="60" onerror={() => (brokenArt = s.art)} />

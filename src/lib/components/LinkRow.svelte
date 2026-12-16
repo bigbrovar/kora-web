@@ -14,7 +14,9 @@
     <span class="title" title={item.title}>{item.title}</span>
     <Icon name="back" size={16} />
   </a>
-  <button class="play" aria-label="Play {item.title}" title="Play" onclick={() => app.play(item)}>
+  <!-- Out of the Tab order: one stop per item (Enter opens it, and Play is
+       the first button there). Mouse, touch and screen readers still reach it. -->
+  <button class="play" tabindex="-1" aria-label="Play {item.title}" title="Play" onclick={() => app.play(item)}>
     <Icon name="play" size={18} />
   </button>
 </div>
