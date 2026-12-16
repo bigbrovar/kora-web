@@ -118,6 +118,13 @@
 </dialog>
 
 <style>
+  /* Scrolls (on small screens) without a scrollbar, like the queue. */
+  dialog {
+    scrollbar-width: none;
+  }
+  dialog::-webkit-scrollbar {
+    display: none;
+  }
   dialog {
     /* Always the dark look, whatever the system theme: it sits on the tint. */
     --text: #f2eee8;
