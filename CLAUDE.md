@@ -36,6 +36,9 @@ squeezelite and so on). Playing in the browser is a later nice-to-have. It is
   :8080, works with all capabilities dropped.
 - CI (`.github/workflows/ci.yml`): type check, tests, build, bundle size, then
   builds the image and checks it end to end against the mock LMS.
+- Publish (`.github/workflows/publish.yml`): on push to main, tests then a
+  linux/amd64 + linux/arm64 image to `ghcr.io/bigbrovar/kora-web` (`latest`,
+  `sha-<commit>`). Actions pinned to commits, copied from the rana repo.
 
 ## Commands
 
@@ -166,7 +169,8 @@ Not yet tested in Safari or Firefox.
    Safari and Firefox checks (Safari needs his Mac or iPhone: give him a
    checklist).
 2. **Deploy**:
-   - A multi-arch image on GHCR built by GitHub Actions.
+   - A multi-arch image on GHCR built by GitHub Actions (publish.yml; check
+     the package is public after the first push).
    - A PR to his `kraken-config` repo (GitOps): Deployment, Service and
      Traefik Ingress for `kora.homelab.org.ng` (wildcard cert). Start with
      requests of 10m CPU and 32Mi memory, limit 128Mi. Ask him for the LMS
