@@ -36,6 +36,16 @@ cd deploy && LMS_URL=http://192.168.1.20:9000 docker compose up -d --build
 Then open `http://<this host>:8080`. `LMS_URL` is the address of your LMS web
 port.
 
+A ready-made image for Intel/AMD and ARM64 (Raspberry Pi) is published on every
+push to `main`, by `.github/workflows/publish.yml`:
+
+```bash
+docker run -p 8080:8080 -e LMS_URL=http://192.168.1.20:9000 ghcr.io/bigbrovar/kora-web:latest
+```
+
+Tags: `latest` (main), `sha-<commit>` (each build), and a version for tags like
+`v1.2.0`.
+
 ## Develop
 
 You need Node 22 and Python 3.
