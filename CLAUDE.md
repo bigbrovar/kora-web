@@ -1,0 +1,143 @@
+# Kora Web: notes for Claude
+
+A web client for Lyrion Music Server (LMS), the web version of the GTK desktop
+app Kora (github.com/bigbrovar/Kora). Built for bigbrovar's home network only:
+it runs on his k3s homelab (or a Proxmox pod) at `kora.homelab.org.ng`. It is
+**not** public and has **no Cloudflare deployment or preview**.
+
+Its job is to play music on the players LMS already knows about (piCorePlayer,
+squeezelite and so on). Playing in the browser is a later nice-to-have. It is
+**not** an LMS admin tool: no plugin installs, no server settings, no scans.
+
+## How bigbrovar works (follow these)
+
+- Never push to `main`. Every change goes on a branch with a pull request.
+- Small PRs, most important features first. CI must be green before you hand
+  over a PR.
+- When you hand over a PR: give the optional pre-merge check first (steps to
+  try it on his machine), and only then the link to merge.
+- Commands for him to run: one at a time, each starting with a `cd` to the
+  right folder, and explain what each command does. He treats this as a
+  teaching exercise. His checkout is `~/repo/bigbrovar@gmail.com/kora-web` on
+  flosspad (Fedora).
+- Before giving any guide or set of steps, check it against current
+  documentation instead of going from memory.
+- No em dashes in anything you write for him (PR bodies, messages, docs). Use
+  commas, colons or shorter sentences.
+- Say plainly what was tested and what wasn't.
+
+## Stack
+
+- Svelte 5 (runes) + Vite + TypeScript, plain CSS with custom properties
+  (`src/app.css`). No UI framework. Fonts are self-hosted (Inter, Fraunces).
+- No backend. Caddy serves the built files and reverse-proxies the LMS paths
+  (`deploy/Caddyfile`); the LMS address comes from the `LMS_URL` env var.
+- Dockerfile: node:22-alpine build, then caddy:2-alpine, runs as user 65534 on
+  :8080, works with all capabilities dropped.
+- CI (`.github/workflows/ci.yml`): type check, tests, build, bundle size, then
+  builds the image and checks it end to end against the mock LMS.
+
+## Commands
+
+```
+npm run mock          # mock LMS on :9000 (mock/mock_lms.py)
+npm run dev           # Vite on :5173, proxies LMS paths to LMS_URL (default 127.0.0.1:9000)
+npm run check         # svelte-check, must be 0 errors and 0 warnings
+npm test              # vitest; tests/global-setup.ts starts three mocks
+npm run build
+```
+
+Mock switches: `--no-cometd`, `--auth user:pass`, `--albums N` (use 5000 to
+test big libraries). It has 40 albums and 12 artists by default, a two-disc
+album (id 3), composer and track-artist roles, and artist portraits.
+
+## Layout
+
+- `src/lib/lms/`: the LMS client layer, tested against the mock. `rpc.ts`
+  (JSON-RPC), `library.ts` (browse and search), `player.ts` (playback and
+  queue), `cometd.ts` (Bayeux long-polling), `live.ts` (CometD with polling
+  fallback).
+- `src/lib/app.svelte.ts`: the app store: routing (hash URLs), player choice,
+  status, optimistic commands, toasts. `queue.svelte.ts`, `albums.svelte.ts`,
+  `paged.svelte.ts` (paged lists), `virtual.ts` (virtualized grid maths).
+- `src/lib/components/`, `src/lib/views/`: UI.
+
+## LMS facts confirmed in the LMS source and docs
+
+- JSON-RPC: POST `/jsonrpc.js`, `{"id":1,"method":"slim.request","params":[playerId,[cmd...]]}`.
+- CometD at `/cometd`: handshake, then `/meta/subscribe` to `/<clientId>/**`.
+  Subscribe to a query with `/slim/subscribe`, data
+  `{request:[player,[cmd...,"subscribe:N"]], response:"/<clientId>/slim/<name>"}`;
+  unsubscribe with `subscribe:-`.
+- `playlist move <from> <to>` is zero-based. `playlist shuffle` and
+  `playlist repeat` take 0, 1 or 2. `playlistcontrol cmd:load|add|insert`.
+- `albums` with `album_id` ignores all other filters. Sorts: album, new,
+  artistalbum, yearalbum, random, and others.
+- Artist portraits: `/contributor/<portraitid>/image_<W>x<H>_o` (tag `4` on
+  artists and albums). They only exist with LMS 9's picture scan and images
+  in the music folders; the app falls back to a cover mosaic.
+- Credits only cover the roles LMS reports with tag `A` (artist, composer,
+  conductor, band, album artist, track artist).
+
+## Design
+
+Agreed with bigbrovar through a mockup: a warm "listening room" look inspired
+by Roon. Mockup: https://claude.ai/artifact/GGqDjsRxH5ecfteFgHYimi (main,
+album, artist, Now Playing and phone screens). Keep new screens consistent
+with it: Fraunces for headings, warm charcoal dark theme and paper light
+theme, amber accent, artwork-tinted backdrops.
+
+Quality bar: keyboard and screen reader friendly, no clipped text, controls
+that look clickable, works on a phone (390px) as well as desktop, light and
+dark.
+
+## Done (merged)
+
+1. Scaffold and LMS client layer.
+2. Player shell: player bar, player picker, Now Playing.
+3. Restyle to the mockup.
+4. Album grid (virtualized, grid/list, sorts) and album page.
+5. Artists and the artist page (portraits, appears on, credits).
+6. Queue panel (jump, remove, clear, drag and keyboard reorder, live) and
+   search as you type, phone bottom tabs.
+
+Tested against his real LMS on 16 Dec 2026: it plays and the UI looks right.
+Not yet tested in Safari or Firefox.
+
+## Still to build, in order
+
+1. **Rest of the library**: New music, Random albums, Genres, Years,
+   Playlists (they show placeholder text now). Also: `npm run dev` should find
+   LMS by itself when `LMS_URL` is unset, using LMS discovery (UDP broadcast to
+   port 3483, as Kora does), since the browser can't.
+2. **Players and playback modes**: sync and unsync players in the player
+   picker; a repeat button that cycles off, repeat song, repeat queue,
+   Don't Stop The Music, off, with a distinct icon for each; a Don't Stop The
+   Music provider picker per player.
+3. **Favorites, Radio and Apps**: browse any LMS plugin menu, including its
+   search entries.
+4. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
+   on Now Playing, a full accessibility and clipped-text pass, Safari and
+   Firefox checks.
+5. **Deploy**:
+   - A multi-arch image on GHCR built by GitHub Actions.
+   - A PR to his `kraken-config` repo (GitOps): Deployment, Service and
+     Traefik Ingress for `kora.homelab.org.ng` (wildcard cert). Start with
+     requests of 10m CPU and 32Mi memory, limit 128Mi. Ask him for the LMS
+     address.
+   - A PR to his `infra-ansible` repo adding the name to the AdGuard Home
+     split DNS.
+   - A "Run without Docker" section in the README: Caddy from the distro
+     packages, `dist/` copied to a folder, a systemd unit.
+6. **Later**: play in this browser, with Media Session controls.
+
+## Testing notes
+
+- Browser checks so far were ad-hoc Playwright scripts run against the mock;
+  they are not in the repo. Adding a Playwright suite to the repo and CI would
+  be worth doing.
+- Headless Chrome hangs on the HTTP Basic auth prompt, so the sign-in notice
+  can't be tested in a browser.
+- Rows in the queue are keyed by queue position, so a reload rebuilds them;
+  `QueuePanel` keeps focus on a moved song by position. Watch for the same
+  issue elsewhere.
