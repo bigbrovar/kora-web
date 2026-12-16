@@ -73,7 +73,7 @@
 
 <style>
   input {
-    --track: color-mix(in srgb, var(--text) 18%, transparent);
+    --track: color-mix(in srgb, var(--text) 20%, transparent);
     appearance: none;
     -webkit-appearance: none;
     width: 100%;
@@ -107,16 +107,16 @@
     height: 14px;
     margin-top: -5px;
     border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--surface);
+    background: var(--thumb, var(--text));
+    border: none;
     transition: transform 0.1s;
   }
   input::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    background: var(--accent);
-    border: 2px solid var(--surface);
+    background: var(--thumb, var(--text));
+    border: none;
   }
   input:hover::-webkit-slider-thumb {
     transform: scale(1.2);

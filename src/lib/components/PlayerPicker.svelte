@@ -15,11 +15,21 @@
   }
 
   const current = $derived(app.player);
+  // Names of the players synced with this one, for "Living Room + Kitchen".
+  const synced = $derived(
+    app.status.sync
+      .map((id) => app.server?.players.find((p) => p.id === id)?.name)
+      .filter((n): n is string => Boolean(n)),
+  );
+  const label = $derived(
+    `Choose player, now ${current?.name ?? "none"}` + (synced.length ? `, synced with ${synced.join(" and ")}` : ""),
+  );
 </script>
 
-<button class="trigger" popovertarget="player-menu" aria-label="Choose player, now {current?.name ?? 'none'}">
-  <Icon name="speaker" />
+<button class="trigger" popovertarget="player-menu" aria-label={label}>
+  <span class="glyph"><Icon name="speaker" size={18} /></span>
   <span class="name">{current?.name ?? "No player"}</span>
+  {#if synced.length}<span class="plus">+ {synced.length === 1 ? synced[0] : `${synced.length} more`}</span>{/if}
   <Icon name="chevron" size={16} />
 </button>
 
@@ -60,12 +70,20 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     max-width: 100%;
-    padding: 0.375rem 0.625rem 0.375rem 0.75rem;
+    padding: 0 0.875rem 0 1rem;
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
+    border-radius: 999px;
+    background: var(--raised);
+  }
+  .glyph {
+    color: var(--accent-text);
+  }
+  .plus {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
   }
   .trigger:hover {
     background: var(--hover);
@@ -77,7 +95,7 @@
   }
   .menu {
     position: fixed;
-    inset: 3.75rem 0.75rem auto auto;
+    inset: 4.25rem 1.25rem auto auto;
     width: min(22rem, calc(100vw - 1.5rem));
     max-height: calc(100dvh - 5rem);
     overflow: auto;
@@ -127,7 +145,7 @@
   .check {
     width: 18px;
     flex: none;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .text {
     display: flex;
