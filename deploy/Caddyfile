@@ -1,0 +1,39 @@
+# Serves Kora Web and forwards the LMS endpoints to the server in LMS_URL,
+# so the browser only ever talks to one origin (no CORS).
+# Plain HTTP on 8080: TLS is done by the ingress (Traefik) in front.
+
+{
+	admin off
+	# Only log errors; the access log would be one line per status poll.
+	log {
+		level ERROR
+	}
+}
+
+:8080 {
+	encode zstd gzip
+
+	@lms path /jsonrpc.js /cometd /cometd/* /music/* /imageproxy/* /plugins/* /html/*
+	handle @lms {
+		reverse_proxy {$LMS_URL} {
+			# LMS sees its own address as the Host, as it would without a proxy.
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle {
+		root * /srv
+		# Hashed build files never change: let the browser keep them.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		# The page itself must always be checked, so new versions show up.
+		@page path / /index.html
+		header @page Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

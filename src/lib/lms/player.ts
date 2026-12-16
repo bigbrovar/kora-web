@@ -1,0 +1,239 @@
+// Control of one LMS player: transport, volume, queue, power, sync and
+// Don't Stop The Music. Ported from Kora's kora/players.py (LMSPlayer).
+
+import { DETAIL_TAGS, Library, trackDetails } from "./library";
+import { int, LmsError, loop, num, Rpc, str, type Arg, type Result } from "./rpc";
+import type { DstmOption, Item, PlayMode, PlayerStatus, PlayVerb } from "./types";
+
+/** Tags asked for with the one-line status, for the now-playing bar. */
+export const STATUS_TAGS = "tags:adlcKNx" + DETAIL_TAGS;
+/** Tags asked for with queue rows. */
+export const QUEUE_TAGS = "tags:adlcKN";
+
+const ID_KEYS: Partial<Record<Item["kind"], string>> = {
+  album: "album_id", artist: "artist_id", genre: "genre_id",
+  track: "track_id", playlist: "playlist_id", year: "year",
+};
+/** XMLBrowser menus use different verbs for the same three actions. */
+const PLUGIN_VERBS: Record<PlayVerb, string> = { load: "play", add: "add", insert: "insert" };
+
+export function emptyStatus(playerId = ""): PlayerStatus {
+  return {
+    playerId, mode: "stop", time: 0, duration: 0, receivedAt: Date.now(), volume: 0, muted: false,
+    shuffle: 0, repeat: 0, index: 0, count: 0, stamp: "", title: "", artist: "", album: "",
+    trackId: "", art: "", power: true, connected: true, sync: [], details: null,
+  };
+}
+
+/** Turn a "status" answer, from JSON-RPC or from a CometD subscription
+ *  (both carry the same object), into a PlayerStatus. */
+export function parsePlayerStatus(r: Result, playerId: string, library: Library): PlayerStatus {
+  const rows = loop(r, "playlist_loop");
+  // A "status - 1" answer has only the current track; a full queue answer
+  // has every row, so pick the current one by its index.
+  const index = int(r.playlist_cur_index);
+  const cur = rows.find((t) => int(t["playlist index"], -1) === index) ?? rows[0] ?? {};
+  const remote = (r.remoteMeta && typeof r.remoteMeta === "object" ? r.remoteMeta : {}) as Result;
+  const title = str(cur.title) || str(remote.title) || str(r.current_title);
+  const trackId = str(cur.id);
+  const group = [str(r.sync_master), ...str(r.sync_slaves).split(",")].filter(Boolean);
+  const rawVolume = int(r["mixer volume"]);
+  const mode = str(r.mode);
+  return {
+    playerId,
+    mode: (mode === "play" || mode === "pause" ? mode : "stop") as PlayMode,
+    time: num(r.time),
+    duration: num(r.duration) || num(cur.duration),
+    receivedAt: Date.now(),
+    volume: Math.abs(rawVolume),
+    // LMS reports a muted player as a negative volume.
+    muted: rawVolume < 0,
+    shuffle: int(r["playlist shuffle"]),
+    repeat: int(r["playlist repeat"]),
+    index,
+    count: int(r.playlist_tracks),
+    stamp: str(r.playlist_timestamp),
+    title,
+    artist: str(cur.artist) || str(remote.artist),
+    album: str(cur.album) || str(remote.album),
+    trackId,
+    art: rows.length ? library.currentCoverUrl(playerId, `${trackId}-${title}`.slice(0, 80)) : "",
+    power: Boolean(int(r.power, 1)),
+    connected: Boolean(int(r.player_connected, 1)),
+    sync: group.filter((id) => id !== playerId),
+    details: rows.length ? trackDetails({ ...remote, ...cur }) : null,
+  };
+}
+
+export class Player {
+  constructor(
+    readonly id: string,
+    readonly rpc: Rpc,
+    readonly library: Library,
+  ) {}
+
+  private send(...cmd: Arg[]): Promise<Result> {
+    return this.rpc.request(this.id, ...cmd);
+  }
+
+  // ------------------------------------------------------------------ state
+
+  async status(): Promise<PlayerStatus> {
+    return parsePlayerStatus(await this.send("status", "-", 1, STATUS_TAGS), this.id, this.library);
+  }
+
+  /** The play queue; each item's extra.index is its place in the queue. */
+  async queue(start = 0, count = 1000): Promise<Item[]> {
+    const r = await this.send("status", start, count, QUEUE_TAGS);
+    return loop(r, "playlist_loop").map((t) => {
+      const it = this.library.track(t);
+      it.extra.index = int(t["playlist index"]);
+      return it;
+    });
+  }
+
+  // --------------------------------------------------------------- transport
+
+  play(): Promise<Result> {
+    return this.send("play");
+  }
+
+  pause(): Promise<Result> {
+    return this.send("pause", 1);
+  }
+
+  /** Play if paused or stopped, pause if playing. */
+  async toggle(): Promise<void> {
+    const mode = str((await this.send("mode", "?"))._mode);
+    if (mode === "play") await this.send("pause", 1);
+    else if (mode === "pause") await this.send("pause", 0);
+    else await this.send("play");
+  }
+
+  stop(): Promise<Result> {
+    return this.send("stop");
+  }
+
+  next(): Promise<Result> {
+    return this.send("playlist", "index", "+1");
+  }
+
+  previous(): Promise<Result> {
+    return this.send("playlist", "index", "-1");
+  }
+
+  seek(seconds: number): Promise<Result> {
+    return this.send("time", Math.round(seconds * 10) / 10);
+  }
+
+  setVolume(volume: number): Promise<Result> {
+    return this.send("mixer", "volume", Math.max(0, Math.min(100, Math.round(volume))));
+  }
+
+  /** 0 off, 1 by song, 2 by album. */
+  setShuffle(mode: number): Promise<Result> {
+    return this.send("playlist", "shuffle", mode);
+  }
+
+  /** 0 off, 1 song, 2 queue. */
+  setRepeat(mode: number): Promise<Result> {
+    return this.send("playlist", "repeat", mode);
+  }
+
+  setPower(on: boolean): Promise<Result> {
+    return this.send("power", on ? 1 : 0);
+  }
+
+  // ------------------------------------------------------------------- queue
+
+  /** Play an item now (load), after the current track (insert), or at the
+   *  end of the queue (add). index starts a load at that track. */
+  async playItem(it: Item, verb: PlayVerb = "load", index?: number): Promise<void> {
+    const key = ID_KEYS[it.kind];
+    if (key) {
+      const args: Arg[] = ["playlistcontrol", `cmd:${verb}`, `${key}:${it.id}`];
+      if (index !== undefined && verb === "load") args.push(`play_index:${index}`);
+      await this.send(...args);
+    } else if (it.kind === "plugin") {
+      await this.send(str(it.extra.cmd), "playlist", PLUGIN_VERBS[verb], `item_id:${it.id}`);
+    } else {
+      throw new LmsError("This item can't be played");
+    }
+  }
+
+  jumpTo(index: number): Promise<Result> {
+    return this.send("playlist", "index", index);
+  }
+
+  remove(index: number): Promise<Result> {
+    return this.send("playlist", "delete", index);
+  }
+
+  clear(): Promise<Result> {
+    return this.send("playlist", "clear");
+  }
+
+  /** Move a queue entry (zero-based indexes), for drag to reorder. */
+  move(from: number, to: number): Promise<Result> {
+    return this.send("playlist", "move", from, to);
+  }
+
+  /** A random mix of songs, as Kora does. */
+  randomMix(): Promise<Result> {
+    return this.send("randomplay", "tracks");
+  }
+
+  // -------------------------------------------------- Don't Stop The Music
+
+  /** Providers offered by Don't Stop The Music for this player. The first
+   *  is always "Disabled". Throws if the plugin isn't enabled on the server. */
+  async dstmOptions(): Promise<DstmOption[]> {
+    const r = await this.send("dontstopthemusicsetting");
+    const out: DstmOption[] = [];
+    for (const entry of loop(r, "item_loop")) {
+      const actions = (entry.actions ?? {}) as { do?: { cmd?: unknown } };
+      const cmd = actions.do?.cmd;
+      if (Array.isArray(cmd)) {
+        out.push({ text: str(entry.text), selected: Boolean(int(entry.radio)), cmd: cmd as Arg[] });
+      }
+    }
+    return out;
+  }
+
+  async dstmSelect(option: DstmOption): Promise<void> {
+    await this.send(...option.cmd);
+  }
+
+  // Material Skin keeps "the provider to go back to" on the server when it
+  // switches Don't Stop The Music off. Using the same slot keeps this client
+  // and Material in step. Both calls do nothing on servers without it.
+
+  async dstmSaved(): Promise<string> {
+    try {
+      const value = (await this.send("material-skin-client", "get-dstm")).provider;
+      return value === undefined || value === null || value === "" || str(value) === "0" ? "" : str(value);
+    } catch {
+      return "";
+    }
+  }
+
+  async dstmSave(): Promise<void> {
+    try {
+      await this.send("material-skin-client", "save-dstm");
+    } catch {
+      // Material Skin isn't installed: nothing to keep in step with.
+    }
+  }
+
+  // -------------------------------------------------------------------- sync
+
+  /** Make another player join this player's group. */
+  syncWith(otherId: string): Promise<Result> {
+    return this.send("sync", otherId);
+  }
+
+  /** Take this player out of its group. */
+  unsync(): Promise<Result> {
+    return this.send("sync", "-");
+  }
+}

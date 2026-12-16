@@ -1,2 +1,68 @@
-# kora-web
-Web client for Lyrion Music Server
+# Kora Web
+
+A lightweight web client for **Lyrion Music Server** (LMS, formerly Logitech
+Media Server). It's the web version of [Kora](https://github.com/bigbrovar/Kora):
+browse your library and control the players LMS already knows about, from a
+Mac, a phone or a Linux laptop.
+
+It's a remote for your players, not an LMS admin page: there are no plugin,
+settings or rescan screens.
+
+> Work in progress. This first version has the LMS client layer and a
+> placeholder page that shows live player status. The full interface arrives
+> in the next pull requests.
+
+## How it works
+
+- A static Svelte app, served by a small Caddy container.
+- Caddy also forwards the LMS paths (`/jsonrpc.js`, `/cometd`, `/music`,
+  `/imageproxy`, `/plugins`, `/html`) to your server, so the browser only talks
+  to one address and CORS never comes into it.
+- Commands go over LMS JSON-RPC. Player and server status arrive live over
+  CometD; if that fails, the app polls once a second and retries CometD every
+  thirty seconds.
+- No database and no backend of its own. Settings live in the browser.
+
+## Run it with Docker
+
+```bash
+cd deploy && LMS_URL=http://192.168.1.20:9000 docker compose up -d --build
+```
+
+Then open `http://<this host>:8080`. `LMS_URL` is the address of your LMS web
+port.
+
+## Develop
+
+You need Node 22 and Python 3.
+
+```bash
+npm ci
+npm run mock          # a fake LMS on port 9000, in one terminal
+npm run dev           # the app on http://localhost:5173, in another
+```
+
+To use a real server instead of the mock:
+
+```bash
+LMS_URL=http://192.168.1.20:9000 npm run dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runs the client-layer tests against two mock servers (with and without CometD) |
+| `npm run check` | Type-checks the TypeScript and Svelte code |
+| `npm run build` | Builds the static app into `dist/` |
+
+## Layout
+
+| Path | What's there |
+| --- | --- |
+| `src/lib/lms/` | The LMS client: JSON-RPC, CometD, library, player control, live status. No DOM or Svelte, so it's tested on its own. |
+| `src/` | The Svelte app |
+| `mock/mock_lms.py` | Fake LMS for development and tests, from Kora's, with CometD added |
+| `deploy/` | Caddyfile and docker-compose example |
+
+## Licence
+
+GPL-3.0-or-later, the same as Kora.
