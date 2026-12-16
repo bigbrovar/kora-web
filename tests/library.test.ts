@@ -148,7 +148,8 @@ describe("Library", () => {
     const song = any.tracks[0];
     expect(song.extra.albumId).toBeTruthy();
     const album = await lib.album(String(song.extra.albumId));
-    expect((await lib.albumTracks(album.id)).map((t) => t.id)).toContain(song.id);
+    expect(album).not.toBeNull();
+    expect((await lib.albumTracks(album!.id)).map((t) => t.id)).toContain(song.id);
   });
 
   it("reads song details", async () => {
