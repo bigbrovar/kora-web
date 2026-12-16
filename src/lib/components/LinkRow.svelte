@@ -15,8 +15,8 @@
     <Icon name="back" size={16} />
   </a>
   <!-- Out of the Tab order: one stop per item (Enter opens it, and Play is
-       the first button there). Mouse, touch and screen readers still reach it. -->
-  <button class="play" tabindex="-1" aria-label="Play {item.title}" title="Play" onclick={() => app.play(item)}>
+       the first button there). Mouse, touch, screen readers and the P key still reach it. -->
+  <button class="play" tabindex="-1" data-play aria-label="Play {item.title}" title="Play" onclick={() => app.play(item)}>
     <Icon name="play" size={18} />
   </button>
 </div>

@@ -125,6 +125,8 @@ class App {
   /** Scroll position of each page, so Back returns to the same place. */
   private scrollMemory = new Map<string, number>();
   nowPlayingOpen = $state(false);
+  /** The "?" panel listing the keyboard shortcuts. */
+  shortcutsOpen = $state(false);
   /** Ticks while playing so the position moves between status updates. */
   now = $state(Date.now());
   /** Don't Stop The Music providers for the chosen player, "Disabled"
@@ -227,14 +229,18 @@ class App {
   }
 
   private volumeTimer: ReturnType<typeof setTimeout> | null = null;
+  private wantedVolume = 0;
 
-  /** Moves the slider at once; sends at most every 150 ms while dragging. */
+  /** Moves the slider at once; sends at most every 150 ms while dragging.
+   *  Sends the volume asked for, not the one on screen: a status update
+   *  arriving in those 150 ms (a new song) would put the old one back. */
   setVolume(volume: number): void {
+    this.wantedVolume = volume;
     this.status = { ...this.status, volume, muted: false };
     if (this.volumeTimer) return;
     this.volumeTimer = setTimeout(() => {
       this.volumeTimer = null;
-      void this.command({}, () => this.p.setVolume(this.status.volume));
+      void this.command({ volume: this.wantedVolume }, () => this.p.setVolume(this.wantedVolume));
     }, 150);
   }
 

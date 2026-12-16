@@ -42,6 +42,9 @@
         </li>
       {/each}
     </ul>
+    <button class="keys" onclick={() => (app.shortcutsOpen = true)}>
+      <kbd>?</kbd><span>Keyboard shortcuts</span>
+    </button>
   </nav>
 {:else}
   <nav class="chips" aria-label="Library">
@@ -123,6 +126,38 @@
   }
   .sidebar a[aria-current="page"] :global(svg) {
     color: var(--accent-text);
+  }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+  }
+  .keys {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    text-align: left;
+  }
+  .keys:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .keys kbd {
+    min-width: 1.25rem;
+    padding: 0 0.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    font: inherit;
+    font-size: var(--text-xs);
+    text-align: center;
   }
 
   /* ----- chips */

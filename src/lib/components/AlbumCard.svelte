@@ -20,8 +20,8 @@
     <span class="sub" title={sub}>{sub}</span>
   </a>
   <!-- Out of the Tab order: one stop per album (Enter opens it, and Play is
-       the first button there). Mouse, touch and screen readers still reach it. -->
-  <button class="play" tabindex="-1" aria-label="Play {album.title}" title="Play" onclick={() => app.play(album)}>
+       the first button there). Mouse, touch, screen readers and the P key still reach it. -->
+  <button class="play" tabindex="-1" data-play aria-label="Play {album.title}" title="Play" onclick={() => app.play(album)}>
     <Icon name="play" size={20} />
   </button>
 </div>
