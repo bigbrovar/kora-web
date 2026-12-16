@@ -46,11 +46,21 @@ npm run mock          # a fake LMS on port 9000, in one terminal
 npm run dev           # the app on http://localhost:5173, in another
 ```
 
-To use a real server instead of the mock:
+`npm run dev` looks for a music server when it starts, the way players do:
+it sends a discovery packet to UDP port 3483 and waits a second and a half.
+It prints which server it found and uses it. A server on this machine (the
+mock, say) wins over one elsewhere on the network. If nothing answers, it
+uses the mock's address, `http://127.0.0.1:9000`.
+
+To choose a server yourself, set `LMS_URL`. Then nothing is looked up:
 
 ```bash
 LMS_URL=http://192.168.1.20:9000 npm run dev
 ```
+
+If your server isn't found, a firewall may be dropping the answer: it comes
+back from the server's address, not one this machine wrote to. Setting
+`LMS_URL` always works.
 
 | Command | What it does |
 | --- | --- |
@@ -65,6 +75,7 @@ LMS_URL=http://192.168.1.20:9000 npm run dev
 | `src/lib/lms/` | The LMS client: JSON-RPC, CometD, library, player control, live status. No DOM or Svelte, so it's tested on its own. |
 | `src/` | The Svelte app |
 | `mock/mock_lms.py` | Fake LMS for development and tests, from Kora's, with CometD added |
+| `dev/discover.ts` | LMS discovery for `npm run dev` |
 | `deploy/` | Caddyfile and docker-compose example |
 
 ## Licence
