@@ -49,7 +49,8 @@ npm run build
 ```
 
 Mock switches: `--no-cometd`, `--auth user:pass`, `--albums N` (use 5000 to
-test big libraries). It has 40 albums and 12 artists by default, a two-disc
+test big libraries), `--many-mixes` (a long Don't Stop The Music list, like
+his server's 22). It has 40 albums and 12 artists by default, a two-disc
 album (id 3), composer and track-artist roles, and artist portraits.
 
 ## Layout
@@ -95,7 +96,8 @@ album (id 3), composer and track-artist roles, and artist portraits.
   music while `playlist repeat` is 0. `dontstopthemusicsetting` lists
   "Disabled" (provider 0) then each provider, `radio:1` on the current one;
   `cmd` is `playerpref plugin.dontstopthemusic:provider <token>`. Changing it
-  sends no status event, so the app re-reads it on focus and menu open.
+  sends no status event, so the app re-reads it on window focus and when
+  the "When the queue ends" list opens.
 - `playlistcontrol` honours `play_index` with `playlist_id`, `genre_id` and
   `year` (load only).
 - Credits only cover the roles LMS reports with tag `A` (artist, composer,
@@ -127,7 +129,8 @@ dark.
    discovery for `npm run dev`.
 8. Players and playback modes: sync and unsync in the player menu, a repeat
    button (off, this song, the queue, Don't Stop The Music, each with its
-   own icon), and a Don't Stop The Music provider choice per player.
+   own icon), and "When the queue ends" under the queue to pick the Don't
+   Stop The Music mix per player.
 
 Tested against his real LMS on 16 Dec 2026: it plays and the UI looks right.
 Not yet tested in Safari or Firefox.
@@ -158,6 +161,9 @@ Not yet tested in Safari or Firefox.
   be worth doing.
 - Headless Chrome hangs on the HTTP Basic auth prompt, so the sign-in notice
   can't be tested in a browser.
+- His real server has 8 players (bridges for AirPlay and UPnP) and 22 Don't
+  Stop The Music mixes; the mock has 3 players and 3 mixes. Check layouts
+  with long lists: the first version hid the mixes below 8 players.
 - Rows in the queue are keyed by queue position, so a reload rebuilds them;
   `QueuePanel` keeps focus on a moved song by position. Watch for the same
   issue elsewhere.

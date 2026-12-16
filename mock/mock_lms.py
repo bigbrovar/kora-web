@@ -76,6 +76,18 @@ playlists = [{"id": 9001, "playlist": "Friday Evening", "tracks": rng.sample(tra
              {"id": 9002, "playlist": "Focus", "tracks": rng.sample(tracks, 22)}]
 DSTM = [("PLUGIN_RANDOM_TITLES", "Random Mix: Songs"), ("PLUGIN_RANDOM_ALBUM", "Random Mix: Albums"),
         ("PLUGIN_LASTMIX_DSTM", "LastMix: similar artists")]
+# A real server with a few plugins offers many more, some with spaces and
+# quotes in the token: --many-mixes adds a list like that.
+MANY_DSTM = DSTM + [(n, n) for n in ("BBC Sounds Continue Listening", "BBC Sounds Recommendations",
+                                     "BBC Sounds Recommendations Music Mixes only", "Holocene")] + [
+    ("PLUGIN_LASTMIX_DSTM_MYMUSIC_ONLY", 'LastMix ("My Music" only)'),
+    ("PLUGIN_LASTMIX_DSTM_ITEM", "LastMix - Don't Stop The Music support using Last.fm."),
+    ("PLUGIN_RANDOM_ALBUM_MIX_KEEP_GENRES", "Random Album (keep genre selection)"),
+    ("PLUGIN_RANDOM_CONTRIBUTOR_ITEM", "Random Artist"), ("PLUGIN_RANDOM_YEAR_ITEM", "Random Year"),
+    ("Shotgun", "Shotgun"), ("PLUGIN_RANDOM_TRACK", "Song Mix"),
+    ("PLUGIN_RANDOM_TITLEMIX_WITH_GENRES", "Song Mix (limited to current genres)"),
+    ("PLUGIN_SPOTON_RECOMMENDATIONS", "SpotOn Recommendations"),
+    ("PLUGIN_TIDAL_DSTM", "TIDAL radio (based on recent tracks)"), ("Thunder", "Thunder")]
 STATIONS = [("NTS 1", "https://stream-relay-geo.ntslive.net/stream"),
             ("FIP", "https://icecast.radiofrance.fr/fip-midfi.mp3"),
             ("SomaFM Groove Salad", "https://ice1.somafm.com/groovesalad-128-mp3")]
@@ -648,6 +660,8 @@ if __name__ == "__main__":
         big = random.Random(11)
         while len(albums) < want:
             add_album(big.choice(artists), big)
+    if "--many-mixes" in argv:
+        DSTM = MANY_DSTM
     if "--auth" in argv:
         AUTH = argv[argv.index("--auth") + 1]
         del argv[argv.index("--auth"):argv.index("--auth") + 2]

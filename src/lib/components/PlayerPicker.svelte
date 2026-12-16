@@ -1,7 +1,6 @@
 <!--
   The player menu in the header: every player the server knows, pick one to
-  control, play others in sync with it, and switch each on or off. Below,
-  what the chosen player does when its queue ends (Don't Stop The Music).
+  control, play others in sync with it, and switch each on or off.
   Uses the browser's popover: Esc and clicking outside close it.
 -->
 <script lang="ts">
@@ -41,16 +40,7 @@
   <Icon name="chevron" size={16} />
 </button>
 
-<div
-  id="player-menu"
-  popover
-  bind:this={menu}
-  class="menu"
-  ontoggle={(e) => {
-    // Someone may have changed it in another app since we last looked.
-    if ((e as ToggleEvent).newState === "open") void app.loadDstm();
-  }}
->
+<div id="player-menu" popover bind:this={menu} class="menu">
   <h2>Players</h2>
   {#if !app.server?.players.length}
     <p class="empty">The server doesn't know any players yet. Switch one on and it will show up here.</p>
@@ -90,24 +80,6 @@
         </li>
       {/each}
     </ul>
-    {#if current}
-      <fieldset class="dstm">
-        <legend>When the queue ends on {current.name}</legend>
-        {#if app.dstm.length > 1}
-          {#each app.dstm as o, i (i)}
-            <label>
-              <input type="radio" name="dstm" checked={o.selected} onchange={() => app.chooseDstm(o)} />
-              <span>{i === 0 ? "Stop" : o.text}</span>
-            </label>
-          {/each}
-          <p class="hint">Picking a mix keeps similar music playing (Don't Stop The Music).</p>
-        {:else}
-          <p class="hint">
-            The music stops. To keep it going with similar music, enable the Don't Stop The Music plugin in your server's settings.
-          </p>
-        {/if}
-      </fieldset>
-    {/if}
   {/if}
 </div>
 
@@ -239,44 +211,5 @@
   .sync[aria-pressed="true"]:hover {
     background: var(--accent);
     filter: brightness(1.06);
-  }
-  .dstm {
-    margin: 0.5rem 0 0;
-    padding: 0.75rem 0.5rem 0.25rem;
-    border: none;
-    border-top: 1px solid var(--border);
-  }
-  legend {
-    padding: 0.75rem 0 0.25rem;
-    float: left;
-    width: 100%;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-  .dstm label {
-    clear: both;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.5rem;
-    padding: 0 0.25rem;
-    border-radius: var(--radius);
-    cursor: pointer;
-  }
-  .dstm label:hover {
-    background: var(--hover);
-  }
-  input[type="radio"] {
-    width: 1.125rem;
-    height: 1.125rem;
-    margin: 0;
-    accent-color: var(--accent);
-  }
-  .hint {
-    clear: both;
-    margin: 0.375rem 0.25rem 0.5rem;
-    font-size: var(--text-xs);
-    color: var(--text-muted);
   }
 </style>

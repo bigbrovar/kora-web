@@ -3,11 +3,13 @@
   (mouse or touch), or focus the grip and use the arrow keys. Remove one
   song, or clear the lot (asks once more first). Songs already played are
   dimmed. Only the rows near view are drawn, so long queues stay smooth.
+  Underneath, what happens when the queue ends (Don't Stop The Music).
 -->
 <script lang="ts">
   import { tick } from "svelte";
   import { app, clock } from "../app.svelte";
   import { queue } from "../queue.svelte";
+  import DstmChooser from "./DstmChooser.svelte";
   import Icon from "./Icon.svelte";
 
   let { variant = "panel" }: { variant?: "panel" | "page" | "nowplaying" } = $props();
@@ -231,6 +233,8 @@
       {/each}
     </ol>
   </div>
+
+  <DstmChooser />
 </section>
 
 <style>
