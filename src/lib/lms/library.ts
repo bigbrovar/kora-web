@@ -115,14 +115,51 @@ export class Library {
 
   // ----------------------------------------------------------------- library
 
+  /** An artist's portrait, which LMS finds while scanning (a picture named
+   *  after the artist, or artist.jpg, in the music or artwork folders).
+   *  Served at /contributor/<portraitid>/image_<spec> (Slim/Web/Graphics.pm). */
+  portraitUrl(portraitId: unknown, size = 300): string {
+    const id = str(portraitId);
+    return id ? this.rpc.url(`contributor/${encodeURIComponent(id)}/image_${size}x${size}_o`) : "";
+  }
+
+  private artistItem(a: Result): Item {
+    return item("artist", a.id, str(a.artist) || "Unknown artist", {
+      art: this.portraitUrl(a.portraitid),
+      playable: true,
+      browsable: true,
+      extra: { portraitId: str(a.portraitid) },
+    });
+  }
+
   async artists(start: number, count: number, opts: { genreId?: string; search?: string } = {}): Promise<Page> {
     const r = await this.rpc.request(
-      "", "artists", start, count, ...filters({ genre_id: opts.genreId, search: opts.search }),
+      "", "artists", start, count, "tags:4", ...filters({ genre_id: opts.genreId, search: opts.search }),
     );
-    const items = loop(r, "artists_loop").map((a) =>
-      item("artist", a.id, str(a.artist) || "Unknown artist", { playable: true, browsable: true }),
-    );
-    return { items, count: int(r.count) };
+    return { items: loop(r, "artists_loop").map((a) => this.artistItem(a)), count: int(r.count) };
+  }
+
+  /** One artist by id, or null if the server has no such artist. */
+  async artist(id: string): Promise<Item | null> {
+    const r = await this.rpc.request("", "artists", 0, 1, "tags:4", `artist_id:${id}`);
+    const a = loop(r, "artists_loop")[0];
+    return a ? this.artistItem(a) : null;
+  }
+
+  /** Everything an artist page shows: their own albums (where they're the
+   *  album artist), albums they appear on, and how many songs they have. */
+  async artistOverview(id: string): Promise<{ albums: Item[]; appearsOn: Item[]; songs: number }> {
+    const [albums, songs] = await Promise.all([
+      this.albums(0, 500, { artistId: id, sort: "yearalbum" }),
+      this.rpc.request("", "titles", 0, 1, `artist_id:${id}`),
+    ]);
+    // Newest first, as an artist page reads best.
+    const all = albums.items.slice().reverse();
+    return {
+      albums: all.filter((a) => a.extra.artistId === id),
+      appearsOn: all.filter((a) => a.extra.artistId !== id),
+      songs: int(songs.count),
+    };
   }
 
   async albums(

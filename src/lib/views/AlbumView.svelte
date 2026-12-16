@@ -130,7 +130,11 @@
       <div class="info">
         <p class="meta">{meta}</p>
         <h1>{album.title}</h1>
-        {#if album.subtitle}<p class="artist">{album.subtitle}</p>{/if}
+        {#if album.subtitle}
+          {#if album.extra.artistId}
+            <a class="artist" href="#/artist/{album.extra.artistId}">{album.subtitle}</a>
+          {:else}<p class="artist">{album.subtitle}</p>{/if}
+        {/if}
         {#if genres.length || quality}
           <ul class="chips" aria-label="About this album">
             {#each genres as g (g)}<li>{g}</li>{/each}
@@ -196,6 +200,7 @@
         {#if more.length}
           <section aria-labelledby="h-more">
             <h2 id="h-more">More by {album.subtitle}</h2>
+            {#if album.extra.artistId}<a class="all-by" href="#/artist/{album.extra.artistId}">See all</a>{/if}
             <div class="more-grid">
               {#each more as m (m.id)}<div class="mini"><AlbumCard album={m} /></div>{/each}
             </div>
@@ -288,9 +293,16 @@
     overflow-wrap: anywhere;
   }
   .artist {
+    display: inline-block;
     margin: 0;
     font-size: 1.25rem;
     font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+  }
+  a.artist:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .chips {
     list-style: none;
@@ -513,6 +525,12 @@
     margin: 0.75rem 0 0;
     color: var(--text-muted);
     font-size: var(--text-xs);
+  }
+  .all-by {
+    display: inline-block;
+    margin: -0.375rem 0 0.75rem;
+    color: var(--accent-text);
+    font-size: var(--text-sm);
   }
   .more-grid {
     display: grid;

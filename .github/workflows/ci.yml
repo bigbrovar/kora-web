@@ -68,6 +68,7 @@ jobs:
             -d '[{"channel":"/meta/handshake","version":"1.0","supportedConnectionTypes":["long-polling"]}]' $base/cometd | grep -q '"successful": true'
           # GET, not HEAD: the mock server only answers GET.
           echo "Artwork";      curl -fsS -D - -o /dev/null $base/music/3/cover_300x300_o | grep -qi 'content-type: image/png'
+          echo "Portrait";     curl -fsS -D - -o /dev/null $base/contributor/a1/image_300x300_o | grep -qi 'content-type: image/png'
       - name: Logs
         if: always()
         run: |
