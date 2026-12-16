@@ -782,6 +782,25 @@ if __name__ == "__main__":
         big = random.Random(11)
         while len(albums) < want:
             add_album(big.choice(artists), big)
+    # --long-names: names as long as a real setup's, to find clipped text.
+    if "--long-names" in argv:
+        for pid, name, model in [("aa:aa:32:9a:55:3b", "volumio", "RaopBridge"),
+                                 ("aa:aa:ba:d1:92:d0", "Denon-AVR-X1700H", "RaopBridge"),
+                                 ("bb:bb:78:b9:f8:de", "Denon AVR-X1700H", "UPnPBridge"),
+                                 ("aa:aa:1b:e5:3d:9b", "bobolas-MacBook-Pro-104", "RaopBridge"),
+                                 ("bb:bb:be:81:12:64", "[LG] webOS TV OLED77C66LA", "UPnPBridge")]:
+            players[pid] = Player(pid, name, model)
+        longest = {"id": len(artists) + 1,
+                   "artist": "The Royal Philharmonic Orchestra and Chorus of the Academy of St Martin in the Fields"}
+        artists.append(longest)
+        lr = random.Random(5)
+        add_album(longest, lr)
+        albums[-1]["album"] = ("Symphony No. 9 in D minor, Op. 125 'Choral': Ode to Joy (Live at the Royal "
+                               "Albert Hall, Remastered 2024 Deluxe Edition)")
+        for t in tracks:
+            if t["album_id"] == albums[-1]["id"]:
+                t["album"] = albums[-1]["album"]
+        tracks[-1]["title"] = "IV. Presto - Allegro assai - Allegro assai vivace (alla marcia) - Andante maestoso"
     if "--many-mixes" in argv:
         DSTM = MANY_DSTM
     if "--auth" in argv:

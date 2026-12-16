@@ -315,8 +315,11 @@
   li.playing {
     background: var(--selected);
   }
-  li.played .names {
-    opacity: 0.55;
+  /* Dimmed by colour, not opacity: half-transparent muted text fell
+     below 4.5:1 contrast. The muted colour passes in both themes. */
+  li.played .title {
+    color: var(--text-muted);
+    font-weight: 400;
   }
   li.dragging {
     z-index: 2;

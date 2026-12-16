@@ -49,7 +49,8 @@
   {/if}
   {#if item.playable}
     {#if item.browsable}
-      <button class="round play" aria-label="Play {item.title}" title="Play" onclick={() => app.play(item)}>
+      <!-- Out of the Tab order: its page, one Enter away, starts with Play. -->
+      <button class="round play" tabindex="-1" aria-label="Play {item.title}" title="Play" onclick={() => app.play(item)}>
         <Icon name="play" size={18} />
       </button>
     {/if}

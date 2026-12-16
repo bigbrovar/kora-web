@@ -170,6 +170,10 @@
   }
   .search:focus-within {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+  .search input:focus-visible {
+    box-shadow: none;
   }
   .search input {
     flex: 1;

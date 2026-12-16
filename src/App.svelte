@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { app, OWN_PAGES, ROUTES } from "./lib/app.svelte";
   import Icon from "./lib/components/Icon.svelte";
   import Nav from "./lib/components/Nav.svelte";
@@ -57,6 +57,48 @@
     void app.togglePlay();
   }
 
+  // Each page is named after its heading: in the window title (tabs,
+  // history), and read out by screen readers after a page change. Focus
+  // goes to the page when what had it went away (a clicked album card).
+  let main: HTMLElement;
+  let announcement = $state("");
+  onMount(() => {
+    let shown = "";
+    let navigated = false;
+    const update = () => {
+      const h1 = [...main.querySelectorAll("h1")].find((h) => h.offsetParent)?.textContent?.trim() ?? "";
+      if (!h1 || h1 === shown) return;
+      shown = h1;
+      document.title = `${h1} · Kora`;
+      if (navigated) {
+        announcement = h1;
+        navigated = false;
+      }
+    };
+    const watch = new MutationObserver(update);
+    watch.observe(main, { subtree: true, childList: true, characterData: true });
+    const onHash = () => {
+      navigated = true;
+      shown = "";
+      requestAnimationFrame(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body || !a.isConnected) main.focus({ preventScroll: true });
+        update();
+      });
+    };
+    addEventListener("hashchange", onHash);
+    update();
+    return () => {
+      watch.disconnect();
+      removeEventListener("hashchange", onHash);
+    };
+  });
+
+  function skip(e: MouseEvent) {
+    e.preventDefault();
+    main.focus();
+  }
+
   function back(e: MouseEvent) {
     // Return to where you were (same scroll position) when there's history.
     if (history.length > 1) {
@@ -68,10 +110,13 @@
 
 <svelte:window onkeydown={onKey} />
 
+<a class="skip" href="#main" onclick={skip}>Skip to content</a>
+<p class="sr-only" aria-live="polite">{announcement}</p>
+
 <div class="shell" class:with-queue={app.queueOpen && app.where.page !== "queue"}>
   <Nav variant="sidebar" />
 
-  <main id="main">
+  <main id="main" tabindex="-1" bind:this={main}>
     <div class="topbar">
       {#if detail}
         <a class="back" class:on-photo={app.where.page === "artist"} href="#/{section.id}" onclick={back}><Icon name="back" size={18} />{section.label}</a>
@@ -162,6 +207,29 @@
 <Toasts />
 
 <style>
+  /* Hidden until a keyboard user tabs to it: the first stop on the page. */
+  .skip {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip:focus {
+    transform: none;
+  }
+  /* Focus lands on the page itself after Skip or a page change; no ring
+     round the whole page for that. */
+  main:focus {
+    outline: none;
+    box-shadow: none;
+  }
   .shell {
     height: 100dvh;
     display: grid;
