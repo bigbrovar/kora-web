@@ -1,14 +1,14 @@
 // Control of one LMS player: transport, volume, queue, power, sync and
 // Don't Stop The Music. Ported from Kora's kora/players.py (LMSPlayer).
 
-import { DETAIL_TAGS, Library, trackDetails } from "./library";
+import { DETAIL_TAGS, Library, streamName, trackDetails } from "./library";
 import { int, LmsError, loop, num, Rpc, str, type Arg, type Result } from "./rpc";
 import type { DstmOption, Item, PlayMode, PlayerStatus, PlayVerb } from "./types";
 
 /** Tags asked for with the one-line status, for the now-playing bar. */
-export const STATUS_TAGS = "tags:adlcKNx" + DETAIL_TAGS;
-/** Tags asked for with queue rows. */
-export const QUEUE_TAGS = "tags:adlcKN";
+export const STATUS_TAGS = "tags:adlcKNux" + DETAIL_TAGS;
+/** Tags asked for with queue rows (u: the URL, to name untitled streams). */
+export const QUEUE_TAGS = "tags:adlcKNu";
 
 const ID_KEYS: Partial<Record<Item["kind"], string>> = {
   album: "album_id", artist: "artist_id", genre: "genre_id",
@@ -65,7 +65,8 @@ export function parsePlayerStatus(r: Result, playerId: string, library: Library)
   const index = int(r.playlist_cur_index);
   const cur = rows.find((t) => int(t["playlist index"], -1) === index) ?? rows[0] ?? {};
   const remote = (r.remoteMeta && typeof r.remoteMeta === "object" ? r.remoteMeta : {}) as Result;
-  const title = str(cur.title) || str(remote.title) || str(r.current_title);
+  const title =
+    str(cur.title) || str(remote.title) || str(r.current_title) || streamName(str(cur.url), library.appNames);
   const trackId = str(cur.id);
   const group = [str(r.sync_master), ...str(r.sync_slaves).split(",")].filter(Boolean);
   const rawVolume = int(r["mixer volume"]);
@@ -88,7 +89,13 @@ export function parsePlayerStatus(r: Result, playerId: string, library: Library)
     artist: str(cur.artist) || str(remote.artist),
     album: str(cur.album) || str(remote.album),
     trackId,
-    art: rows.length ? library.currentCoverUrl(playerId, `${trackId}-${title}`.slice(0, 80)) : "",
+    // A stream's own picture when it has one: LMS answers 404 for the
+    // "current cover" of some (a Spotify Connect session, for one).
+    art: !rows.length
+      ? ""
+      : (cur.artwork_url ?? remote.artwork_url) !== undefined
+        ? library.artUrl(cur.artwork_url ?? remote.artwork_url)
+        : library.currentCoverUrl(playerId, `${trackId}-${title}`.slice(0, 80)),
     power: Boolean(int(r.power, 1)),
     connected: Boolean(int(r.player_connected, 1)),
     sync: group.filter((id) => id !== playerId),

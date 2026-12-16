@@ -1,5 +1,5 @@
 import { describe, expect, inject, it } from "vitest";
-import { albumCredits, Lms, LmsError, roles, Rpc } from "../src/lib/lms";
+import { albumCredits, Lms, LmsError, roles, Rpc, streamName } from "../src/lib/lms";
 
 const lms = new Lms({ base: inject("lmsBase") });
 const lib = lms.library;
@@ -196,16 +196,58 @@ describe("Library", () => {
     expect(d.genres.length).toBe(1);
   });
 
-  it("browses radio and app menus, including search entries", async () => {
+  it("lists radio services and apps in the server's order, and remembers their names", async () => {
     const radios = await lib.radios();
-    expect(radios.items[0]).toMatchObject({ title: "Internet Radio", browsable: true, extra: { cmd: "local" } });
-    const stations = await lib.pluginItems("local", 0, 50);
-    expect(stations.items[0]).toMatchObject({ playable: true });
+    expect(radios.items.map((r) => [r.title, r.extra.cmd, r.extra.type])).toEqual([
+      ["Local Radio", "local", "link"],
+      ["Search Radio", "search", "search"],
+    ]);
+    expect(radios.items[0].art).toMatch(/\/plugins\/TuneIn\/html\/images\/radiolocal\.png$/);
     const apps = await lib.apps();
-    const podcasts = await lib.pluginItems(String(apps.items[0].extra.cmd), 0, 50);
-    const search = podcasts.items.find((i) => i.extra.type === "search");
-    expect(search?.browsable).toBe(true);
+    expect(apps.items[0]).toMatchObject({ title: "Stream Box", browsable: true, extra: { cmd: "streambox", root: true } });
+    expect(lib.appNames.get("streambox")).toBe("Stream Box");
+  });
+
+  it("goes down a menu level by level, with each level's title", async () => {
+    const top = await lib.pluginItems("local", 0, 50);
+    expect(top.title).toBe("Local Radio");
+    expect(top.items[0]).toMatchObject({ id: "0", title: "Stations", browsable: true, playable: false });
+    const stations = await lib.pluginItems("local", 0, 50, { itemId: top.items[0].id });
+    expect(stations.title).toBe("Stations");
+    expect(stations.items[1]).toMatchObject({ id: "0.1", title: "FIP", playable: true, browsable: false });
+    expect(stations.items[1].art).toMatch(/\/imageproxy\/station1\/image\.png$/);
+  });
+
+  it("searches inside an app, and from a search root", async () => {
+    const app = await lib.pluginItems("streambox", 0, 50);
+    const search = app.items.find((i) => i.extra.type === "search")!;
+    expect(search.browsable).toBe(true);
+    const groups = await lib.pluginItems("streambox", 0, 50, { itemId: search.id, search: "night" });
+    expect(groups.title).toBe("Search Results: night");
+    const albums = await lib.pluginItems("streambox", 0, 50, { itemId: groups.items[0].id });
+    // An album in an app plays as a whole and opens to its songs.
+    expect(albums.items[0]).toMatchObject({ playable: true, browsable: true, extra: { type: "playlist" } });
+    const radio = await lib.pluginItems("search", 0, 50, { search: "fip" });
+    expect(radio.items.map((i) => i.title)).toEqual(["FIP"]);
+    // A text entry is neither: it's just shown.
+    expect(app.items.at(-1)).toMatchObject({ playable: false, browsable: false, extra: { type: "text" } });
+  });
+
+  it("lists favorites, with folders", async () => {
     const favs = await lib.favorites(0, 50);
-    expect(favs.items.length).toBeGreaterThan(0);
+    expect(favs.items.length).toBe(5);
+    expect(favs.items[4]).toMatchObject({ title: "Evening", browsable: true });
+    expect((await lib.favorites(0, 50, favs.items[4].id)).items).toHaveLength(2);
+  });
+
+  it("names a stream without a title after its app or site, and drops stand-in art", () => {
+    const names = new Map([["spoton", "SpotOn"]]);
+    expect(streamName("spoton://connect-1792241179774", names)).toBe("SpotOn");
+    expect(streamName("tidal://403472806.flc")).toBe("Tidal");
+    expect(streamName("https://www.example.org:8000/live.mp3")).toBe("example.org");
+    expect(streamName("file:///mnt/music/a.flac")).toBe("");
+    expect(lib.artUrl("/html/images/cover.png")).toBe("");
+    expect(lib.artUrl("html/images/radio.png")).toBe("");
+    expect(lib.artUrl("/imageproxy/x/image.jpg")).toMatch(/^http:.*\/imageproxy\/x\/image\.jpg$/);
   });
 });

@@ -58,6 +58,20 @@ export function albumCredits(tracks: Item[]): { role: string; names: string[] }[
   return out;
 }
 
+/** LMS's own stand-in pictures: the app shows its placeholder instead. */
+const STAND_IN_ART = /^\/?html\/images\/(cover|radio)\.png$/;
+
+/** A name for a stream that has no title, from its URL: the app it belongs
+ *  to (spoton://... is SpotOn, when appNames knows it) or the website. */
+export function streamName(url: string, appNames: ReadonlyMap<string, string> = new Map()): string {
+  const m = /^([a-z][a-z0-9+.-]*):\/\/([^/?#]*)/i.exec(url);
+  if (!m) return "";
+  const scheme = m[1].toLowerCase();
+  if (scheme === "http" || scheme === "https") return m[2].replace(/^www\./, "").replace(/:\d+$/, "");
+  if (scheme === "file") return "";
+  return appNames.get(scheme) ?? scheme.charAt(0).toUpperCase() + scheme.slice(1);
+}
+
 function item(kind: Item["kind"], id: unknown, title: string, rest: Partial<Item> = {}): Item {
   return { kind, id: str(id), title, subtitle: "", art: "", playable: false, browsable: false, extra: {}, ...rest };
 }
@@ -87,7 +101,18 @@ export function trackDetails(t: Result): TrackDetails {
 }
 
 export class Library {
+  /** Radio and app names by command ("spoton" is "SpotOn"), filled in as
+   *  their menus load; streams with no title are named after them. */
+  readonly appNames = new Map<string, string>();
+
   constructor(readonly rpc: Rpc) {}
+
+  /** A picture's URL from an artwork_url, image or icon field, or "" for
+   *  none and for LMS's stand-in pictures. */
+  artUrl(raw: unknown): string {
+    const path = str(raw);
+    return !path || STAND_IN_ART.test(path) ? "" : this.rpc.url(path);
+  }
 
   coverUrl(artId: unknown, size = 300): string {
     const id = str(artId);
@@ -220,8 +245,9 @@ export class Library {
   }
 
   track(t: Result): Item {
-    const art = this.rpc.url(str(t.artwork_url)) || this.coverUrl(t.coverid, 100);
-    return item("track", t.id, str(t.title) || "Unknown title", {
+    // Streams carry their own picture (or a stand-in); library songs a cover id.
+    const art = t.artwork_url !== undefined ? this.artUrl(t.artwork_url) : this.coverUrl(t.coverid, 100);
+    return item("track", t.id, str(t.title) || streamName(str(t.url), this.appNames) || "Unknown title", {
       subtitle: [str(t.artist), str(t.album)].filter(Boolean).join(" · "),
       art,
       playable: true,
@@ -327,17 +353,25 @@ export class Library {
 
   // ------------------------------------------ radio, apps, favorites (XMLBrowser)
 
+  /** The radio services or apps the server offers, in the server's order
+   *  (weight, then name). Each opens a menu with its command. A root of
+   *  type "xmlbrowser_search" (Search TuneIn) is a search box. */
   private async pluginRoots(command: string, key: string): Promise<Page> {
-    const r = await this.rpc.request("", command, 0, 200);
-    const items = loop(r, key)
+    const r = await this.rpc.request("", command, 0, 500);
+    const roots = loop(r, key)
       .filter((p) => str(p.cmd))
-      .map((p) =>
-        item("plugin", "", str(p.name) || str(p.cmd), {
-          art: this.rpc.url(str(p.icon)),
-          browsable: true,
-          extra: { cmd: str(p.cmd), type: str(p.type), root: true },
-        }),
-      );
+      .sort((a, b) => num(a.weight) - num(b.weight) || str(a.name).localeCompare(str(b.name)));
+    const items = roots.map((p) => {
+      const cmd = str(p.cmd);
+      const name = str(p.name) || cmd;
+      this.appNames.set(cmd.toLowerCase(), name);
+      const search = str(p.type) === "xmlbrowser_search";
+      return item("plugin", "", name, {
+        art: this.artUrl(p.icon),
+        browsable: true,
+        extra: { cmd, type: search ? "search" : "link", root: true },
+      });
+    });
     return { items, count: items.length };
   }
 
@@ -349,34 +383,37 @@ export class Library {
     return this.pluginRoots("apps", "appss_loop");
   }
 
-  /** Browse any XMLBrowser menu: a radio service, an app or Favorites.
-   *  Entries of type "search" need a search term passed back with their id. */
+  /** One level of any XMLBrowser menu: a radio service, an app or
+   *  Favorites. itemId is "" for the top. Each entry's id opens the next
+   *  level (ids grow: "7", "7.3", "7.3.0"). An entry of type "search" asks
+   *  for words: pass them as search with its id. title is the level's
+   *  heading when the server gives one. Ported from Kora. */
   async pluginItems(
     cmd: string,
     start: number,
     count: number,
     opts: { itemId?: string; search?: string; player?: string } = {},
-  ): Promise<Page> {
+  ): Promise<Page & { title: string }> {
     const r = await this.rpc.request(
       opts.player ?? "", cmd, "items", start, count, "want_url:1",
       ...filters({ item_id: opts.itemId, search: opts.search }),
     );
-    const items = loop(r, "loop_loop").map((e) => {
+    const items = loop(r, "loop_loop").map((e, i) => {
       const type = str(e.type);
       const hasItems = Boolean(int(e.hasitems));
-      const audio = Boolean(int(e.isaudio)) || type === "audio" || type === "playlist";
-      return item("plugin", e.id, str(e.name) || str(e.title), {
+      const audio = Boolean(int(e.isaudio)) || type === "audio";
+      return item("plugin", str(e.id), str(e.name) || str(e.title) || streamName(str(e.url), this.appNames), {
         subtitle: str(e.line2) || str(e.subtext),
-        art: this.rpc.url(str(e.image) || str(e.icon)),
+        art: this.artUrl(e.image ?? e.icon),
         playable: audio,
         browsable: hasItems || type === "search",
-        extra: { cmd, type, url: str(e.url) },
+        extra: { cmd, type, url: str(e.url), position: start + i },
       });
     });
-    return { items, count: int(r.count, items.length) };
+    return { items, count: int(r.count, items.length), title: str(r.title) };
   }
 
-  favorites(start: number, count: number, itemId?: string): Promise<Page> {
+  favorites(start: number, count: number, itemId?: string): Promise<Page & { title: string }> {
     return this.pluginItems("favorites", start, count, { itemId });
   }
 }

@@ -5,7 +5,21 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
 
-  let { src, alt = "", round = false }: { src: string; alt?: string; round?: boolean } = $props();
+  let {
+    src,
+    alt = "",
+    round = false,
+    icon = "disc",
+    contain = false,
+  }: {
+    src: string;
+    alt?: string;
+    round?: boolean;
+    /** Shown when there's no picture. */
+    icon?: string;
+    /** Fit the whole picture in (logos), rather than fill the square. */
+    contain?: boolean;
+  } = $props();
   let failed = $state(false);
   let loaded = $state(false);
 
@@ -16,12 +30,12 @@
   });
 </script>
 
-<span class="cover" class:round class:loaded>
+<span class="cover" class:round class:loaded class:contain>
   {#if src && !failed}
     <img {src} {alt} loading="lazy" decoding="async" onload={() => (loaded = true)} onerror={() => (failed = true)} />
   {/if}
   {#if !src || failed}
-    <span class="none"><Icon name="disc" size={28} /></span>
+    <span class="none"><Icon name={icon} size={28} /></span>
   {/if}
 </span>
 
@@ -48,6 +62,10 @@
   }
   .loaded img {
     opacity: 1;
+  }
+  .contain img {
+    object-fit: contain;
+    padding: 12%;
   }
   .none {
     position: absolute;

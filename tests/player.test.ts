@@ -77,12 +77,23 @@ describe("Player transport and queue", () => {
     expect([s.count, s.mode, s.title, s.details]).toEqual([0, "stop", "", null]);
   });
 
-  it("plays a radio station from a plugin menu", async () => {
-    const station = (await lms.library.pluginItems("local", 0, 10)).items[1];
+  it("plays a radio station from a plugin menu, with the station's own logo", async () => {
+    const station = (await lms.library.pluginItems("local", 0, 10, { itemId: "0" })).items[1];
     await p.playItem(station, "load");
     const s = await p.status();
     expect(s.title).toBe(station.title);
     expect(s.mode).toBe("play");
+    expect(s.art).toBe(station.art);
+  });
+
+  it("plays a whole album from an app, and adds one to the queue", async () => {
+    const home = await lms.library.pluginItems("streambox", 0, 10, { itemId: "0" });
+    await p.playItem(home.items[0], "load");
+    const songs = await lms.library.pluginItems("streambox", 0, 100, { itemId: home.items[0].id });
+    expect((await p.status()).count).toBe(songs.count);
+    await p.playItem(home.items[1], "add");
+    const more = await lms.library.pluginItems("streambox", 0, 100, { itemId: home.items[1].id });
+    expect((await p.status()).count).toBe(songs.count + more.count);
   });
 
   it("plays a saved playlist from a chosen song", async () => {
