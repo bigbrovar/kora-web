@@ -1,14 +1,28 @@
 <!--
-  Every album, as a grid or a list, drawing only what's near the screen so
-  a library of thousands of albums scrolls smoothly. It scrolls with the
+  A long list (albums, artists...) as a grid or a list, drawing only what's
+  near the screen so thousands of items scroll smoothly. It scrolls with the
   page (the main area), so sections above it scroll away naturally.
 -->
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { albums } from "../albums.svelte";
+  import { onMount, type Snippet } from "svelte";
+  import type { Item } from "../lms";
+  import type { Paged } from "../paged.svelte";
   import { gridLayout, position, visibleRange } from "../virtual";
-  import AlbumCard from "./AlbumCard.svelte";
-  import AlbumRow from "./AlbumRow.svelte";
+
+  let {
+    source,
+    list = false,
+    label,
+    textHeight = 56,
+    item,
+  }: {
+    source: Paged;
+    list?: boolean;
+    label: string;
+    /** Height of the text under each grid tile. */
+    textHeight?: number;
+    item: Snippet<[Item]>;
+  } = $props();
 
   let el: HTMLDivElement;
   let width = $state(0);
@@ -17,26 +31,26 @@
 
   const narrow = $derived(width < 520);
   const layout = $derived(
-    gridLayout(width, Math.max(albums.count, 0), {
-      list: albums.view === "list",
+    gridLayout(width, Math.max(source.count, 0), {
+      list,
       minColumn: narrow ? 140 : 168,
       gap: narrow ? 14 : 22,
-      textHeight: 56,
+      textHeight,
       listRow: 64,
     }),
   );
-  const range = $derived(visibleRange(layout, albums.count, scrollTop, viewHeight));
+  const range = $derived(visibleRange(layout, source.count, scrollTop, viewHeight));
   const shown = $derived.by(() => {
     if (!range) return [];
     const out = [];
-    for (let i = range.first; i <= range.last; i++) out.push({ i, album: albums.items[i], ...position(layout, i) });
+    for (let i = range.first; i <= range.last; i++) out.push({ i, it: source.items[i], ...position(layout, i) });
     return out;
   });
 
-  // Ask for whatever is on screen; the browser keeps pages already loaded.
+  // Ask for whatever is on screen; pages already loaded are kept.
   $effect(() => {
-    if (albums.count < 0) albums.ensure(0, 0);
-    else if (range) albums.ensure(range.first, range.last);
+    if (source.count < 0) source.ensure(0, 0);
+    else if (range) source.ensure(range.first, range.last);
   });
 
   onMount(() => {
@@ -60,30 +74,19 @@
   });
 </script>
 
-<div
-  class="grid"
-  bind:this={el}
-  style="height: {layout.height}px"
-  role="list"
-  aria-label="Albums"
-  aria-busy={albums.count < 0}
->
+<div class="grid" bind:this={el} style="height: {layout.height}px" role="list" aria-label={label} aria-busy={source.count < 0}>
   {#each shown as s (s.i)}
     <div
       class="cell"
       role="listitem"
-      aria-setsize={albums.count}
+      aria-setsize={source.count}
       aria-posinset={s.i + 1}
       style="transform: translate({s.x}px, {s.y}px); width: {layout.columnWidth}px; height: {layout.rowHeight}px; --cover-size: {layout.columnWidth}px"
     >
-      {#if s.album}
-        {#if albums.view === "list"}
-          <AlbumRow album={s.album} />
-        {:else}
-          <AlbumCard album={s.album} />
-        {/if}
+      {#if s.it}
+        {@render item(s.it)}
       {:else}
-        <div class="placeholder" class:list={albums.view === "list"} aria-hidden="true"></div>
+        <div class="placeholder" class:list aria-hidden="true"></div>
       {/if}
     </div>
   {/each}

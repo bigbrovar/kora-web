@@ -48,7 +48,7 @@ export const ROUTES: { id: Route; label: string; icon: string }[] = [
 ];
 
 /** Pages that aren't in the sidebar, and the section each belongs to. */
-const DETAIL_PAGES: Record<string, Route> = { album: "albums" };
+const DETAIL_PAGES: Record<string, Route> = { album: "albums", artist: "artists" };
 
 export interface Location {
   /** The page: a sidebar section, or a detail page such as "album". */
@@ -230,6 +230,23 @@ class App {
       await this.p.playItem(it, verb, index);
       this.error = "";
       this.toast(verb === "load" ? `Playing ${name}` : verb === "insert" ? `Playing next: ${name}` : `Added to queue: ${name}`);
+      if (this.mode !== "live") await this.live.refresh();
+    } catch (e) {
+      this.onError(e as Error);
+    }
+  }
+
+  /** Shuffle on, then play: an artist's songs in random order. */
+  async shufflePlay(it: Item): Promise<void> {
+    if (!this.playerId) {
+      this.toast("Choose a player first");
+      return;
+    }
+    try {
+      await this.p.setShuffle(1);
+      this.status = { ...this.status, shuffle: 1 };
+      await this.p.playItem(it, "load");
+      this.toast(`Shuffling ${it.title}`);
       if (this.mode !== "live") await this.live.refresh();
     } catch (e) {
       this.onError(e as Error);

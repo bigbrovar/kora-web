@@ -7,7 +7,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 // Point it at a real server with LMS_URL=http://host:9000 npm run dev,
 // or leave it unset and run the mock server (npm run mock).
 const lms = process.env.LMS_URL || "http://127.0.0.1:9000";
-const proxied = ["/jsonrpc.js", "/cometd", "/music", "/imageproxy", "/plugins", "/html"];
+const proxied = ["/jsonrpc.js", "/cometd", "/music", "/contributor", "/imageproxy", "/plugins", "/html"];
 
 export default defineConfig({
   plugins: [svelte()],

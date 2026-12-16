@@ -3,7 +3,8 @@
   import { albums, SORT_LABELS } from "../albums.svelte";
   import { app } from "../app.svelte";
   import AlbumCard from "../components/AlbumCard.svelte";
-  import AlbumGrid from "../components/AlbumGrid.svelte";
+  import AlbumRow from "../components/AlbumRow.svelte";
+  import VirtualGrid from "../components/VirtualGrid.svelte";
   import Icon from "../components/Icon.svelte";
   import { ALBUM_SORTS, type AlbumSort } from "../lms";
 
@@ -14,7 +15,7 @@
   $effect(() => {
     const n = app.server?.albums ?? -1;
     if (seenAlbums >= 0 && n >= 0 && n !== seenAlbums) {
-      albums.reset();
+      albums.list.reset();
       albums.recent = null;
       void albums.loadRecent();
     }
@@ -36,7 +37,7 @@
 <section aria-labelledby="h-all" class="all">
   <div class="toolbar">
     <h2 id="h-all">All albums</h2>
-    {#if albums.count >= 0}<span class="count">{albums.count.toLocaleString()} albums</span>{/if}
+    {#if albums.list.count >= 0}<span class="count">{albums.list.count.toLocaleString()} albums</span>{/if}
     <div class="spacer"></div>
     <label class="sort">
       <span class="sr-only">Sort albums by</span>
@@ -55,16 +56,20 @@
     </div>
   </div>
 
-  {#if albums.error}
+  {#if albums.list.error}
     <p class="error" role="alert">
-      Couldn't load albums: {albums.error}
-      <button class="retry" onclick={() => albums.reset()}>Try again</button>
+      Couldn't load albums: {albums.list.error}
+      <button class="retry" onclick={() => albums.list.reset()}>Try again</button>
     </p>
-  {:else if albums.count === 0}
+  {:else if albums.list.count === 0}
     <p class="empty">Your library has no albums yet. Once your music server has scanned your music, it shows up here.</p>
   {/if}
 
-  <AlbumGrid />
+  <VirtualGrid source={albums.list} list={albums.view === "list"} label="Albums">
+    {#snippet item(a)}
+      {#if albums.view === "list"}<AlbumRow album={a} />{:else}<AlbumCard album={a} />{/if}
+    {/snippet}
+  </VirtualGrid>
 </section>
 
 <style>

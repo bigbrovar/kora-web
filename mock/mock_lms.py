@@ -31,6 +31,11 @@ WORDS = ["Night", "River", "Golden", "Echo", "Lagos", "Blue", "Signal", "Harmatt
 GENRES = ["Afrobeat", "Jazz", "Soul", "Electronic", "Rock", "Highlife"]
 
 artists = [{"id": i + 1, "artist": n} for i, n in enumerate(ARTISTS)]
+# Half the artists have a portrait, as LMS finds one while scanning
+# (hex ids, served at /contributor/<portraitid>/image_<spec>).
+for a in artists:
+    if a["id"] % 2:
+        a["portraitid"] = "a%x" % a["id"]
 genres = [{"id": i + 1, "genre": g} for i, g in enumerate(GENRES)]
 albums, tracks = [], []
 PLAYERS = ["Chidi Obi", "Bayo Adeleke", "Ines Moreau", "Kofi Mensah", "Lea Varga"]
@@ -157,6 +162,9 @@ def handle(pid, cmd):
                 "players_loop": [{"playerid": x.id, "name": x.name, "modelname": x.model,
                                   "connected": 1, "power": x.power} for x in players.values()]}
     if name == "artists":
+        if "artist_id" in p:  # "If specified, all other filters are ignored."
+            res = [a for a in artists if str(a["id"]) == p["artist_id"]]
+            return {"count": len(res), "artists_loop": page(res, args)}
         res = [a for a in artists if match(a["artist"], p.get("search"))]
         if "genre_id" in p:
             ids = {t["artist_id"] for t in tracks if str(t["genre_id"]) == p["genre_id"]}
@@ -547,6 +555,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self._authorised():
             return
         parts = self.path.split("?")[0].strip("/").split("/")
+        if len(parts) >= 3 and parts[0] == "contributor":
+            seed = int(parts[1][1:], 16) * 97 if parts[1][1:] else 0
+            self._send(png(seed), "image/png")
+            return
         if len(parts) >= 3 and parts[0] == "music":
             ident = parts[1]
             if ident == "current":

@@ -9,6 +9,8 @@
   import Toasts from "./lib/components/Toasts.svelte";
   import AlbumsView from "./lib/views/AlbumsView.svelte";
   import AlbumView from "./lib/views/AlbumView.svelte";
+  import ArtistsView from "./lib/views/ArtistsView.svelte";
+  import ArtistView from "./lib/views/ArtistView.svelte";
 
   app.start();
   onDestroy(() => app.stop());
@@ -42,7 +44,7 @@
   <main id="main">
     <div class="topbar">
       {#if detail}
-        <a class="back" href="#/{section.id}" onclick={back}><Icon name="back" size={18} />{section.label}</a>
+        <a class="back" class:on-photo={app.where.page === "artist"} href="#/{section.id}" onclick={back}><Icon name="back" size={18} />{section.label}</a>
         <div class="spacer"></div>
       {:else}
         <h1 class="page-title">{section.label}</h1>
@@ -75,8 +77,12 @@
     {:else if app.server}
       {#if app.where.page === "album"}
         {#key app.where.params[0]}<AlbumView id={app.where.params[0]} />{/key}
+      {:else if app.where.page === "artist"}
+        {#key app.where.params[0]}<ArtistView id={app.where.params[0]} />{/key}
       {:else if app.where.page === "albums"}
         <AlbumsView />
+      {:else if app.where.page === "artists"}
+        <ArtistsView />
       {:else}
         <p class="muted">
           {section.label} arrive in a later pull request. Your server has {app.server.albums.toLocaleString()} albums,
@@ -147,6 +153,15 @@
   .back:hover {
     background: var(--hover);
     color: var(--text);
+  }
+  /* Over the artist's header photo, whatever the theme. */
+  .back.on-photo {
+    background: rgba(20, 18, 15, 0.45);
+    color: #f2eee8;
+  }
+  .back.on-photo:hover {
+    background: rgba(20, 18, 15, 0.65);
+    color: #fff;
   }
   .muted {
     position: relative;

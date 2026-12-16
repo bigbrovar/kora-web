@@ -106,6 +106,29 @@ describe("Library", () => {
     expect(roles({ composer: "A, B", band: "", conductor: "C" })).toEqual({ composer: ["A", "B"], conductor: ["C"] });
   });
 
+  it("gives artists their portrait when LMS has one", async () => {
+    const all = (await lib.artists(0, 50)).items;
+    const withPortrait = all.filter((a) => a.art);
+    expect(withPortrait.length).toBeGreaterThan(0);
+    expect(withPortrait.length).toBeLessThan(all.length);
+    expect(withPortrait[0].art).toMatch(/\/contributor\/[a-f0-9]+\/image_300x300_o$/);
+    const img = await fetch(withPortrait[0].art);
+    expect(img.headers.get("content-type")).toBe("image/png");
+  });
+
+  it("fetches one artist, and their albums split into own and appears-on", async () => {
+    const fela = (await lib.search("fela")).artists[0];
+    const a = await lib.artist(fela.id);
+    expect(a?.title).toBe("Fela Kuti");
+    expect(await lib.artist("99999")).toBeNull();
+    const o = await lib.artistOverview(fela.id);
+    expect(o.albums.length).toBeGreaterThan(0);
+    expect(o.albums.every((x) => x.extra.artistId === fela.id)).toBe(true);
+    const years = o.albums.map((x) => Number(x.extra.year));
+    expect(years).toEqual([...years].sort((x, y) => y - x));
+    expect(o.songs).toBeGreaterThan(o.albums.length);
+  });
+
   it("lists genres, years (newest first) and playlists", async () => {
     expect((await lib.genres(0, 50)).items.map((g) => g.title)).toContain("Afrobeat");
     const years = (await lib.years(0, 100)).items.map((y) => Number(y.id));

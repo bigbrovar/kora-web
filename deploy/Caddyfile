@@ -13,7 +13,7 @@
 :8080 {
 	encode zstd gzip
 
-	@lms path /jsonrpc.js /cometd /cometd/* /music/* /imageproxy/* /plugins/* /html/*
+	@lms path /jsonrpc.js /cometd /cometd/* /music/* /contributor/* /imageproxy/* /plugins/* /html/*
 	handle @lms {
 		reverse_proxy {$LMS_URL} {
 			# LMS sees its own address as the Host, as it would without a proxy.
