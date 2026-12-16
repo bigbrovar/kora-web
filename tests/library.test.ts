@@ -1,5 +1,5 @@
 import { describe, expect, inject, it } from "vitest";
-import { Lms, LmsError, Rpc } from "../src/lib/lms";
+import { albumCredits, Lms, LmsError, roles, Rpc } from "../src/lib/lms";
 
 const lms = new Lms({ base: inject("lmsBase") });
 const lib = lms.library;
@@ -72,6 +72,38 @@ describe("Library", () => {
     expect(tracks.length).toBeGreaterThan(0);
     expect(tracks.map((t) => t.extra.tracknum)).toEqual(tracks.map((_, i) => i + 1));
     expect(tracks[0].extra.duration).toBeGreaterThan(0);
+  });
+
+  it("fetches one album by id, with its disc count", async () => {
+    const a = await lib.album("3");
+    expect(a).toMatchObject({ kind: "album", id: "3", playable: true });
+    expect(a?.extra.discs).toBe(2);
+    expect(a?.art).toMatch(/\/music\/\d+\/cover_300x300_o$/);
+    expect(await lib.album("99999")).toBeNull();
+  });
+
+  it("lists an album's songs by disc then track, with roles and format", async () => {
+    const tracks = await lib.albumTracks("3");
+    const order = tracks.map((t) => [t.extra.disc, t.extra.tracknum]);
+    expect(order).toEqual([...order].sort((x, y) => (x[0] as number) - (y[0] as number) || (x[1] as number) - (y[1] as number)));
+    expect(new Set(tracks.map((t) => t.extra.disc))).toEqual(new Set([1, 2]));
+    const t = tracks[0];
+    expect((t.extra.roles as Record<string, string[]>).composer).toEqual([t.extra.artist]);
+    expect((t.extra.details as { quality: string }).quality).toContain("FLAC");
+  });
+
+  it("gathers an album's credits once per name, without the album artist", async () => {
+    const tracks = await lib.albumTracks("3");
+    const credits = albumCredits(tracks);
+    expect(credits[0]).toEqual({ role: "Composer", names: [tracks[0].extra.artist] });
+    expect(credits.find((c) => c.role === "Album artist")).toBeUndefined();
+    const guests = tracks.flatMap((t) => (t.extra.roles as Record<string, string[]>).trackartist ?? []);
+    const shown = credits.find((c) => c.role === "Track artist")?.names ?? [];
+    expect(shown).toEqual([...new Set(guests)]);
+  });
+
+  it("parses roles from comma-separated names", () => {
+    expect(roles({ composer: "A, B", band: "", conductor: "C" })).toEqual({ composer: ["A", "B"], conductor: ["C"] });
   });
 
   it("lists genres, years (newest first) and playlists", async () => {

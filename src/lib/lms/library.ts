@@ -5,7 +5,8 @@
 import { filters, int, loop, num, Rpc, str, type Result } from "./rpc";
 import type { Item, Page, PlayerInfo, ServerStatus, TrackDetails } from "./types";
 
-export const ALBUM_SORTS = ["album", "new", "random", "yearalbum"] as const;
+// Sort orders the albums query accepts (Lyrion CLI reference, "albums").
+export const ALBUM_SORTS = ["album", "artistalbum", "new", "yearalbum", "random"] as const;
 export type AlbumSort = (typeof ALBUM_SORTS)[number];
 
 const FORMATS: Record<string, string> = {
@@ -16,6 +17,46 @@ const FORMATS: Record<string, string> = {
 
 /** Extra tags asked for so that trackDetails() has its fields. */
 export const DETAIL_TAGS = "gGyesorTI";
+
+/** Album page tracks: artist, roles (A), duration, album id, genres, disc,
+ *  samplesize, album, type, bitrate, artist id, samplerate, tracknum, year.
+ *  Letters from the Lyrion CLI reference, "songinfo". */
+export const ALBUM_TRACK_TAGS = "aAdeGiIlorsTty";
+
+/** Roles LMS keeps for a track (the A tag), in the order shown. */
+export const ROLES = [
+  ["composer", "Composer"],
+  ["conductor", "Conductor"],
+  ["band", "Band"],
+  ["albumartist", "Album artist"],
+  ["trackartist", "Track artist"],
+] as const;
+
+export type Roles = Partial<Record<(typeof ROLES)[number][0], string[]>>;
+
+/** Names per role from a track record: "A, B" becomes ["A", "B"]. */
+export function roles(t: Result): Roles {
+  const out: Roles = {};
+  for (const [key] of ROLES) {
+    const names = str(t[key]).split(",").map((n) => n.trim()).filter(Boolean);
+    if (names.length) out[key] = names;
+  }
+  return out;
+}
+
+/** An album's credits: every name per role across its tracks, once each. */
+export function albumCredits(tracks: Item[]): { role: string; names: string[] }[] {
+  const out: { role: string; names: string[] }[] = [];
+  for (const [key, label] of ROLES) {
+    if (key === "albumartist") continue;
+    const names: string[] = [];
+    for (const t of tracks) {
+      for (const n of ((t.extra.roles as Roles | undefined)?.[key] ?? [])) if (!names.includes(n)) names.push(n);
+    }
+    if (names.length) out.push({ role: label, names });
+  }
+  return out;
+}
 
 function item(kind: Item["kind"], id: unknown, title: string, rest: Partial<Item> = {}): Item {
   return { kind, id: str(id), title, subtitle: "", art: "", playable: false, browsable: false, extra: {}, ...rest };
@@ -104,6 +145,41 @@ export class Library {
       });
     });
     return { items, count: int(r.count) };
+  }
+
+  /** One album by id, or null if the server has no such album. */
+  async album(id: string): Promise<Item | null> {
+    const r = await this.rpc.request("", "albums", 0, 1, "tags:aljySq", `album_id:${id}`);
+    const a = loop(r, "albums_loop")[0];
+    if (!a) return null;
+    const year = int(a.year);
+    return item("album", a.id, str(a.album) || "Unknown album", {
+      subtitle: str(a.artist),
+      art: this.coverUrl(a.artwork_track_id),
+      playable: true,
+      browsable: true,
+      extra: { year: year || "", artistId: str(a.artist_id), discs: int(a.disccount, 1) },
+    });
+  }
+
+  /** An album's songs in disc and track order, with the details the album
+   *  page shows: disc, roles (composer, band...) and format. */
+  async albumTracks(albumId: string): Promise<Item[]> {
+    const r = await this.rpc.request(
+      "", "titles", 0, 999, `album_id:${albumId}`, "sort:tracknum", "tags:" + ALBUM_TRACK_TAGS,
+    );
+    const items = loop(r, "titles_loop").map((t) => {
+      const it = this.track(t);
+      Object.assign(it.extra, {
+        disc: int(t.disc, 1),
+        artistId: str(t.artist_id),
+        roles: roles(t),
+        details: trackDetails(t),
+      });
+      return it;
+    });
+    // LMS sorts by track number; keep discs together too.
+    return items.sort((a, b) => Number(a.extra.disc) - Number(b.extra.disc) || Number(a.extra.tracknum) - Number(b.extra.tracknum));
   }
 
   track(t: Result): Item {

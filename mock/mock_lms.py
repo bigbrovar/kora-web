@@ -33,23 +33,40 @@ GENRES = ["Afrobeat", "Jazz", "Soul", "Electronic", "Rock", "Highlife"]
 artists = [{"id": i + 1, "artist": n} for i, n in enumerate(ARTISTS)]
 genres = [{"id": i + 1, "genre": g} for i, g in enumerate(GENRES)]
 albums, tracks = [], []
+PLAYERS = ["Chidi Obi", "Bayo Adeleke", "Ines Moreau", "Kofi Mensah", "Lea Varga"]
+
+
+def add_album(a, r):
+    album = {"id": len(albums) + 1, "album": " ".join(r.sample(WORDS, 2)),
+             "artist": a["artist"], "artist_id": a["id"],
+             "year": r.randint(1969, 2025), "genre_id": r.randint(1, len(GENRES)),
+             "added": r.random()}
+    albums.append(album)
+    # The third album is a two-disc set, to show disc grouping.
+    discs = 2 if album["id"] == 3 else 1
+    first = len(tracks) + 1
+    for d in range(discs):
+        for n in range(r.randint(6, 11)):
+            t = {"id": len(tracks) + 1, "title": " ".join(r.sample(WORDS, r.randint(1, 3))),
+                 "artist": a["artist"], "artist_id": a["id"], "album": album["album"],
+                 "album_id": album["id"], "tracknum": n + 1, "disc": d + 1, "year": album["year"],
+                 "genre_id": album["genre_id"], "duration": float(r.randint(140, 420)),
+                 "genre": GENRES[album["genre_id"] - 1], "type": "flc",
+                 "bitrate": "923kbps VBR", "samplerate": 44100, "samplesize": 16,
+                 "composer": a["artist"]}
+            # Some songs have a guest, as LMS reports it: the trackartist role.
+            if r.random() < 0.25:
+                t["trackartist"] = r.choice(PLAYERS)
+            tracks.append(t)
+    album["disccount"] = discs
+    album["artwork_track_id"] = first
+    for t in tracks[first - 1:]:
+        t["coverid"] = str(first)
+
+
 for a in artists:
     for _ in range(rng.randint(2, 5)):
-        album = {"id": len(albums) + 1, "album": " ".join(rng.sample(WORDS, 2)),
-                 "artist": a["artist"], "artist_id": a["id"],
-                 "year": rng.randint(1969, 2025), "genre_id": rng.randint(1, len(GENRES)),
-                 "added": rng.random()}
-        albums.append(album)
-        for n in range(rng.randint(6, 11)):
-            tracks.append({"id": len(tracks) + 1, "title": " ".join(rng.sample(WORDS, rng.randint(1, 3))),
-                           "artist": a["artist"], "artist_id": a["id"], "album": album["album"],
-                           "album_id": album["id"], "tracknum": n + 1, "year": album["year"],
-                           "genre_id": album["genre_id"], "duration": float(rng.randint(140, 420)),
-                           "genre": GENRES[album["genre_id"] - 1], "type": "flc",
-                           "bitrate": "923kbps VBR", "samplerate": 44100, "samplesize": 16})
-        album["artwork_track_id"] = next(t["id"] for t in tracks if t["album_id"] == album["id"])
-for t in tracks:
-    t["coverid"] = str(next(a["artwork_track_id"] for a in albums if a["id"] == t["album_id"]))
+        add_album(a, rng)
 playlists = [{"id": 9001, "playlist": "Friday Evening", "tracks": rng.sample(tracks, 14)},
              {"id": 9002, "playlist": "Focus", "tracks": rng.sample(tracks, 22)}]
 DSTM = [("PLUGIN_RANDOM_TITLES", "Random Mix: Songs"), ("PLUGIN_RANDOM_ALBUM", "Random Mix: Albums"),
@@ -126,7 +143,7 @@ def select_tracks(p):
         out = [t for t in out if str(t["year"]) == p["year"]]
     if "playlist_id" in p:
         out = next((pl["tracks"] for pl in playlists if str(pl["id"]) == p["playlist_id"]), [])
-    return sorted(out, key=lambda t: (t["album_id"], t["tracknum"])) if "playlist_id" not in p else out
+    return sorted(out, key=lambda t: (t["album_id"], t.get("disc", 1), t["tracknum"])) if "playlist_id" not in p else out
 
 
 def handle(pid, cmd):
@@ -146,6 +163,10 @@ def handle(pid, cmd):
             res = [a for a in res if a["id"] in ids]
         return {"count": len(res), "artists_loop": page(res, args)}
     if name == "albums":
+        if "album_id" in p:  # "If specified, all other filters are ignored."
+            ids = p["album_id"].split(",")
+            res = [a for a in albums if str(a["id"]) in ids]
+            return {"count": len(res), "albums_loop": page(res, args)}
         res = [a for a in albums if match(a["album"], p.get("search"))]
         for key in ("artist_id", "genre_id", "year"):
             if key in p:
@@ -157,6 +178,8 @@ def handle(pid, cmd):
             res = random.sample(res, len(res))
         elif sort == "yearalbum":
             res = sorted(res, key=lambda a: (a["year"], a["album"]))
+        elif sort == "artistalbum":
+            res = sorted(res, key=lambda a: (a["artist"], a["album"]))
         else:
             res = sorted(res, key=lambda a: a["album"])
         return {"count": len(res), "albums_loop": page(res, args)}
@@ -566,6 +589,13 @@ if __name__ == "__main__":
     # --auth user:pass asks for a username and password, like LMS with
     # password protection on.
     argv = sys.argv[1:]
+    # --albums N adds made-up albums until there are N, to test big libraries.
+    if "--albums" in argv:
+        want = int(argv[argv.index("--albums") + 1])
+        del argv[argv.index("--albums"):argv.index("--albums") + 2]
+        big = random.Random(11)
+        while len(albums) < want:
+            add_album(big.choice(artists), big)
     if "--auth" in argv:
         AUTH = argv[argv.index("--auth") + 1]
         del argv[argv.index("--auth"):argv.index("--auth") + 2]
