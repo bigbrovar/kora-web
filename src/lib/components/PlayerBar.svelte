@@ -26,7 +26,7 @@
     title="Open Now Playing"
   >
     <span class="art">
-      {#if s.art}<img src={s.art} alt="" width="56" height="56" />{:else}<Icon name="disc" size={24} />{/if}
+      {#if s.art}<img src={s.art} alt="" width="60" height="60" />{:else}<Icon name="disc" size={24} />{/if}
     </span>
     <span class="meta">
       <span class="title">{s.title || (s.count ? "" : "Nothing playing")}</span>
@@ -59,9 +59,10 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     align-items: center;
-    gap: 1rem;
-    padding: 0.625rem 1rem;
-    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    gap: 1.5rem;
+    min-height: 5.75rem;
+    padding: 0.75rem 1.5rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     border-top: 1px solid var(--border);
     background: var(--surface);
   }
@@ -71,10 +72,10 @@
   .track {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.875rem;
     min-width: 0;
-    padding: 0.25rem;
-    margin: -0.25rem;
+    padding: 0.375rem;
+    margin: -0.375rem;
     border: none;
     border-radius: var(--radius);
     background: none;
@@ -85,13 +86,13 @@
   }
   .art {
     flex: none;
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     display: grid;
     place-items: center;
     border-radius: 6px;
     overflow: hidden;
-    background: var(--hover);
+    background: var(--raised);
     color: var(--text-muted);
   }
   .art img {
@@ -117,6 +118,9 @@
     font-size: var(--text-sm);
     color: var(--text-muted);
   }
+  .seek :global(.time) {
+    font-size: var(--text-xs);
+  }
   .center {
     display: flex;
     flex-direction: column;
@@ -133,7 +137,7 @@
     justify-content: flex-end;
   }
   .right :global(.volume) {
-    width: min(10rem, 100%);
+    width: min(11rem, 100%);
   }
   .compact {
     display: none;
@@ -155,11 +159,17 @@
   }
 
   @media (max-width: 720px) {
+    /* A floating mini player card, as in the mockup. */
     .bar {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0.5rem;
-      padding: 0.5rem 0.5rem 0.5rem 0.75rem;
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      min-height: 0;
+      margin: 0 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+      padding: 0.5rem;
+      border: none;
+      border-radius: 14px;
+      background: var(--selected);
+      overflow: hidden;
     }
     .center,
     .right {
@@ -171,9 +181,9 @@
     .progress {
       display: block;
       position: absolute;
-      inset: 0 0 auto 0;
+      inset: auto 0.75rem 0 0.75rem;
       height: 2px;
-      background: linear-gradient(to right, var(--accent) var(--p), transparent var(--p));
+      background: linear-gradient(to right, var(--accent) var(--p), var(--border-strong) var(--p));
     }
     .art {
       width: 44px;
