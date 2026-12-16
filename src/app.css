@@ -1,47 +1,67 @@
-/* Design tokens. Light and dark follow the system setting. */
+/* Kora's look: a warm "listening room". Fraunces for titles, Inter for
+   everything else, amber as the one accent. Dark and light follow the
+   system setting. Fonts are bundled, so nothing loads from the internet. */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/fraunces/opsz.css";
+
 :root {
   color-scheme: light dark;
-  --bg: #f6f6f4;
-  --surface: #ffffff;
-  --text: #1b1b1a;
-  --text-muted: #5c5c58;
-  --border: rgba(0, 0, 0, 0.1);
-  --border-strong: rgba(0, 0, 0, 0.2);
-  --hover: rgba(0, 0, 0, 0.06);
-  --selected: rgba(47, 111, 219, 0.12);
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
-  --accent: #2f6fdb;
-  --accent-ring: rgba(47, 111, 219, 0.35);
-  --warn: #b26a00;
-  --accent-text: #ffffff;
-  --danger: #b3261e;
+  /* Light: warm paper. */
+  --bg: #f5f1ea;
+  --surface: #fffdf9;
+  --raised: #ece6dc;
+  --hover: rgba(60, 40, 20, 0.07);
+  --selected: rgba(60, 40, 20, 0.1);
+  --border: rgba(60, 40, 20, 0.12);
+  --border-strong: rgba(60, 40, 20, 0.24);
+  --text: #1e1a16;
+  --text-2: #463f37;
+  --text-muted: #685f55;
+  /* Amber: a fill with dark text on it, and a darker shade for amber text. */
+  --accent: #e8a33d;
+  --on-accent: #14120f;
+  --accent-text: #8f560d;
+  --accent-ring: rgba(232, 163, 61, 0.45);
+  --play-bg: #1e1a16;
+  --play-fg: #f5f1ea;
   --ok: #2e7d32;
+  --warn: #9a5b00;
+  --danger: #b3261e;
+  --shadow: 0 16px 40px rgba(40, 25, 10, 0.18), 0 2px 8px rgba(40, 25, 10, 0.08);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
-  --radius: 8px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, Cantarell, "Noto Sans", sans-serif;
-  /* Never below 13px: small text must stay legible at 100% scale. */
-  --text-sm: 0.8125rem;
+  --radius: 10px;
+  --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+  /* Never below 12px: small text must stay legible at 100% scale. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
   --text-md: 0.9375rem;
   --text-lg: 1.25rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #161616;
-    --surface: #202020;
-    --text: #ececea;
-    --text-muted: #a8a8a3;
-    --border: rgba(255, 255, 255, 0.1);
-    --border-strong: rgba(255, 255, 255, 0.2);
-    --hover: rgba(255, 255, 255, 0.08);
-    --selected: rgba(122, 167, 245, 0.16);
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
-    --accent: #7aa7f5;
-    --accent-ring: rgba(122, 167, 245, 0.4);
-    --warn: #f0b860;
-    --accent-text: #0d1b33;
-    --danger: #f2a7a1;
+    /* Dark: warm charcoal, as in the mockup. */
+    --bg: #14120f;
+    --surface: #1c1a17;
+    --raised: #201d19;
+    --hover: rgba(255, 240, 220, 0.06);
+    --selected: #2a2622;
+    --border: #2a2622;
+    --border-strong: #3a352f;
+    --text: #f2eee8;
+    --text-2: #cfc9bf;
+    --text-muted: #a39e95;
+    --accent: #e8a33d;
+    --on-accent: #14120f;
+    --accent-text: #e8a33d;
+    --accent-ring: rgba(232, 163, 61, 0.4);
+    --play-bg: #f2eee8;
+    --play-fg: #14120f;
     --ok: #8fd694;
+    --warn: #f0b860;
+    --danger: #f2a7a1;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
   }
 }
 
@@ -60,6 +80,16 @@ body {
   font-size: var(--text-md);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-optical-sizing: auto;
 }
 
 button {
@@ -67,6 +97,10 @@ button {
   color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
 }
 
 .sr-only {

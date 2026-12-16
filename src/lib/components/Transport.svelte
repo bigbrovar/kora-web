@@ -78,7 +78,7 @@
     position: relative;
   }
   .toggle[aria-pressed="true"] {
-    color: var(--accent);
+    color: var(--accent-text);
   }
   /* A dot under an active toggle, so "on" doesn't rely on colour alone. */
   .toggle[aria-pressed="true"]::after {
@@ -91,14 +91,15 @@
     background: currentColor;
   }
   .play {
-    width: 2.75rem;
-    height: 2.75rem;
-    background: var(--text);
-    color: var(--bg);
+    width: 2.875rem;
+    height: 2.875rem;
+    background: var(--play-bg);
+    color: var(--play-fg);
+    transition: transform 0.1s;
   }
   .lg .play {
-    width: 4rem;
-    height: 4rem;
+    width: 4.75rem;
+    height: 4.75rem;
   }
   .play:hover:not(:disabled) {
     transform: scale(1.05);
