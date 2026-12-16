@@ -8,7 +8,7 @@ import { Rpc, type RpcOptions } from "./rpc";
 
 export * from "./types";
 export { LmsError, Rpc } from "./rpc";
-export { Library, ALBUM_SORTS, type AlbumSort, trackDetails } from "./library";
+export { Library, ALBUM_SORTS, type AlbumSort, trackDetails, albumCredits, roles, ROLES, type Roles } from "./library";
 export { Player, parsePlayerStatus, emptyStatus } from "./player";
 export { Cometd } from "./cometd";
 export { Live, type LiveMode } from "./live";

@@ -2,11 +2,21 @@
 // commands the UI sends. Commands update the screen at once (optimistic),
 // then the live status from the server confirms or corrects it.
 
-import { emptyStatus, Lms, LmsError, type LiveMode, type PlayerInfo, type PlayerStatus, type ServerStatus } from "./lms";
+import {
+  emptyStatus,
+  Lms,
+  LmsError,
+  type Item,
+  type LiveMode,
+  type PlayerInfo,
+  type PlayerStatus,
+  type PlayVerb,
+  type ServerStatus,
+} from "./lms";
 
 const PLAYER_KEY = "kora.player";
 
-function load(key: string): string {
+export function load(key: string): string {
   try {
     return localStorage.getItem(key) ?? "";
   } catch {
@@ -14,7 +24,7 @@ function load(key: string): string {
   }
 }
 
-function save(key: string, value: string): void {
+export function save(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch {
@@ -37,9 +47,33 @@ export const ROUTES: { id: Route; label: string; icon: string }[] = [
   { id: "apps", label: "Apps", icon: "apps" },
 ];
 
-function routeFromHash(): Route {
-  const id = location.hash.replace(/^#\/?/, "").split("/")[0];
-  return (ROUTES.find((r) => r.id === id)?.id ?? "albums") as Route;
+/** Pages that aren't in the sidebar, and the section each belongs to. */
+const DETAIL_PAGES: Record<string, Route> = { album: "albums" };
+
+export interface Location {
+  /** The page: a sidebar section, or a detail page such as "album". */
+  page: string;
+  /** What follows the page in the address: an album's id, for instance. */
+  params: string[];
+  /** The sidebar section to highlight. */
+  section: Route;
+  /** The whole address, to tell pages apart (scroll positions). */
+  key: string;
+}
+
+function locationFromHash(): Location {
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  const page = parts[0] ?? "";
+  if (DETAIL_PAGES[page] && parts[1]) {
+    return { page, params: parts.slice(1), section: DETAIL_PAGES[page], key: parts.join("/") };
+  }
+  const section = (ROUTES.find((r) => r.id === page)?.id ?? "albums") as Route;
+  return { page: section, params: [], section, key: section };
+}
+
+export interface Toast {
+  id: number;
+  text: string;
 }
 
 class App {
@@ -52,7 +86,15 @@ class App {
   error = $state("");
   /** The server wants a username and password the browser hasn't given. */
   needsSignIn = $state(false);
-  route = $state<Route>(routeFromHash());
+  where = $state<Location>(locationFromHash());
+  /** The sidebar section to highlight. */
+  get route(): Route {
+    return this.where.section;
+  }
+  toasts = $state<Toast[]>([]);
+  private toastId = 0;
+  /** Scroll position of each page, so Back returns to the same place. */
+  private scrollMemory = new Map<string, number>();
   nowPlayingOpen = $state(false);
   /** Ticks while playing so the position moves between status updates. */
   now = $state(Date.now());
@@ -80,7 +122,7 @@ class App {
   }
 
   start(): void {
-    addEventListener("hashchange", () => (this.route = routeFromHash()));
+    addEventListener("hashchange", () => this.onNavigate());
     void this.live.start().then(() => this.live.follow(this.playerId));
     this.ticker = setInterval(() => {
       if (this.status.mode === "play") this.now = Date.now();
@@ -175,7 +217,45 @@ class App {
     }
   }
 
+  /** Play an item now, after the current song, or at the end of the queue,
+   *  and say so in a toast. index starts an album at that song; label is
+   *  the name the toast uses (the song's, when starting part way). */
+  async play(it: Item, verb: PlayVerb = "load", index?: number, label = it.title): Promise<void> {
+    if (!this.playerId) {
+      this.toast("Choose a player first");
+      return;
+    }
+    const name = label;
+    try {
+      await this.p.playItem(it, verb, index);
+      this.error = "";
+      this.toast(verb === "load" ? `Playing ${name}` : verb === "insert" ? `Playing next: ${name}` : `Added to queue: ${name}`);
+      if (this.mode !== "live") await this.live.refresh();
+    } catch (e) {
+      this.onError(e as Error);
+    }
+  }
+
+  /** A short message at the bottom of the screen. */
+  toast(text: string): void {
+    const t = { id: ++this.toastId, text };
+    this.toasts = [...this.toasts.slice(-2), t];
+    setTimeout(() => (this.toasts = this.toasts.filter((x) => x.id !== t.id)), 3200);
+  }
+
   // ------------------------------------------------------------ events
+
+  private onNavigate(): void {
+    const main = document.getElementById("main");
+    if (main) this.scrollMemory.set(this.where.key, main.scrollTop);
+    this.where = locationFromHash();
+    const target = this.scrollMemory.get(this.where.key) ?? 0;
+    // After the new page has rendered.
+    requestAnimationFrame(() => {
+      const m = document.getElementById("main");
+      if (m) m.scrollTop = target;
+    });
+  }
 
   private onServer(s: ServerStatus): void {
     this.server = s;
