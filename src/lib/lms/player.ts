@@ -17,6 +17,37 @@ const ID_KEYS: Partial<Record<Item["kind"], string>> = {
 /** XMLBrowser menus use different verbs for the same three actions. */
 const PLUGIN_VERBS: Record<PlayVerb, string> = { load: "play", add: "add", insert: "insert" };
 
+/** What the repeat button shows. Don't Stop The Music counts only while
+ *  repeat is off: the plugin adds music only then (onPlaylistChange in
+ *  Slim/Plugin/DontStopTheMusic/Plugin.pm). */
+export type RepeatMode = "off" | "song" | "queue" | "dstm";
+
+export function repeatMode(repeat: number, dstmOn: boolean): RepeatMode {
+  if (repeat === 1) return "song";
+  if (repeat === 2) return "queue";
+  return dstmOn ? "dstm" : "off";
+}
+
+/** The next mode for the repeat button: off, song, queue, Don't Stop The
+ *  Music (when the server has it), and round again. */
+export function nextRepeatMode(current: RepeatMode, dstmAvailable: boolean): RepeatMode {
+  const order: RepeatMode[] = ["off", "song", "queue", ...(dstmAvailable ? (["dstm"] as const) : [])];
+  const i = order.indexOf(current);
+  return i < 0 ? "off" : order[(i + 1) % order.length];
+}
+
+/** The Don't Stop The Music provider that's on, or null. The first option
+ *  is always "Disabled". */
+export function dstmCurrent(options: DstmOption[]): DstmOption | null {
+  const on = options.find((o) => o.selected);
+  return on && on !== options[0] ? on : null;
+}
+
+/** A provider's token, the value LMS keeps in the player's preference. */
+export function dstmToken(option: DstmOption): string {
+  return str(option.cmd[option.cmd.length - 1]);
+}
+
 export function emptyStatus(playerId = ""): PlayerStatus {
   return {
     playerId, mode: "stop", time: 0, duration: 0, receivedAt: Date.now(), volume: 0, muted: false,
@@ -223,6 +254,33 @@ export class Player {
     } catch {
       // Material Skin isn't installed: nothing to keep in step with.
     }
+  }
+
+  /** Switch to a repeat mode, as Kora does. For Don't Stop The Music it
+   *  picks the provider Material Skin saved, else the one this app last
+   *  used (remembered), else the first. Turning it off saves the provider
+   *  the Material Skin way first, so it can come back. Returns the provider
+   *  switched on, or null. */
+  async setRepeatMode(target: RepeatMode, options: DstmOption[], remembered = ""): Promise<DstmOption | null> {
+    if (target === "song" || target === "queue") {
+      await this.setRepeat(target === "song" ? 1 : 2);
+      return null;
+    }
+    await this.setRepeat(0);
+    if (target === "dstm") {
+      const providers = options.slice(1);
+      if (!providers.length) throw new LmsError("Don't Stop The Music isn't available on this server");
+      const saved = await this.dstmSaved();
+      const choice =
+        providers.find((o) => dstmToken(o) === saved) ?? providers.find((o) => dstmToken(o) === remembered) ?? providers[0];
+      await this.dstmSelect(choice);
+      return choice;
+    }
+    if (dstmCurrent(options)) {
+      await this.dstmSave();
+      await this.dstmSelect(options[0]);
+    }
+    return null;
   }
 
   // -------------------------------------------------------------------- sync

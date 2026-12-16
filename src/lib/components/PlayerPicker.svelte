@@ -1,10 +1,11 @@
 <!--
   The player menu in the header: every player the server knows, pick one to
-  control, and switch each on or off. Sync controls join it in a later PR.
+  control, play others in sync with it, and switch each on or off.
   Uses the browser's popover: Esc and clicking outside close it.
 -->
 <script lang="ts">
   import { app } from "../app.svelte";
+  import type { PlayerInfo } from "../lms";
   import Icon from "./Icon.svelte";
 
   let menu: HTMLElement;
@@ -15,6 +16,12 @@
   }
 
   const current = $derived(app.player);
+
+  /** "piCorePlayer · off · in sync". */
+  function about(p: PlayerInfo): string {
+    const state = !p.connected ? "disconnected" : !p.power ? "off" : "";
+    return [p.model, state, app.status.sync.includes(p.id) ? "in sync" : ""].filter(Boolean).join(" · ");
+  }
   // Names of the players synced with this one, for "Living Room + Kitchen".
   const synced = $derived(
     app.status.sync
@@ -45,13 +52,24 @@
             <span class="check">{#if p.id === app.playerId}<Icon name="check" size={18} />{/if}</span>
             <span class="text">
               <span class="pname">{p.name}</span>
-              <span class="model">
-                {p.model}{#if !p.connected} · disconnected{:else if !p.power} · off{/if}
-              </span>
+              <span class="model">{about(p)}</span>
             </span>
           </button>
+          {#if current && p.id !== app.playerId}
+            {@const inSync = app.status.sync.includes(p.id)}
+            <button
+              class="round sync"
+              aria-pressed={inSync}
+              aria-label="Play {p.name} in sync with {current.name}"
+              title={inSync ? `Stop playing ${p.name} in sync` : `Play ${p.name} in sync with ${current.name}`}
+              disabled={!p.connected}
+              onclick={() => app.setSync(p.id, !inSync)}
+            >
+              <Icon name="link" size={18} />
+            </button>
+          {/if}
           <button
-            class="power"
+            class="round power"
             aria-pressed={p.power}
             aria-label="{p.name} power"
             title={p.power ? `Switch ${p.name} off` : `Switch ${p.name} on`}
@@ -163,7 +181,7 @@
     color: var(--text-muted);
     overflow-wrap: anywhere;
   }
-  .power {
+  .round {
     flex: none;
     width: 2.5rem;
     height: 2.5rem;
@@ -174,11 +192,24 @@
     background: none;
     color: var(--text-muted);
   }
-  .power:hover {
+  .round:hover:not(:disabled) {
     background: var(--hover);
+  }
+  .round:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   .power[aria-pressed="true"] {
     color: var(--ok);
     border-color: var(--ok);
+  }
+  .sync[aria-pressed="true"] {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .sync[aria-pressed="true"]:hover {
+    background: var(--accent);
+    filter: brightness(1.06);
   }
 </style>

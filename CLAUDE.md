@@ -49,7 +49,8 @@ npm run build
 ```
 
 Mock switches: `--no-cometd`, `--auth user:pass`, `--albums N` (use 5000 to
-test big libraries). It has 40 albums and 12 artists by default, a two-disc
+test big libraries), `--many-mixes` (a long Don't Stop The Music list, like
+his server's 22). It has 40 albums and 12 artists by default, a two-disc
 album (id 3), composer and track-artist roles, and artist portraits.
 
 ## Layout
@@ -88,6 +89,15 @@ album (id 3), composer and track-artist roles, and artist portraits.
 - `albums sort:random` gives a new order on every request and caps the count
   at the itemsPerPage pref (50 by default), so it can't be paged. The Albums
   page doesn't offer it; Random albums asks for 50 at once.
+- Sync (Slim/Player/StreamingController.pm): `A sync B` moves B out of any
+  group and into A's; `B sync -` takes B out of its group. Every member's
+  status has `sync_master` and `sync_slaves` for the whole group.
+- Don't Stop The Music (Slim/Plugin/DontStopTheMusic/Plugin.pm) only adds
+  music while `playlist repeat` is 0. `dontstopthemusicsetting` lists
+  "Disabled" (provider 0) then each provider, `radio:1` on the current one;
+  `cmd` is `playerpref plugin.dontstopthemusic:provider <token>`. Changing it
+  sends no status event, so the app re-reads it on window focus and when
+  the "When the queue ends" list opens.
 - `playlistcontrol` honours `play_index` with `playlist_id`, `genre_id` and
   `year` (load only).
 - Credits only cover the roles LMS reports with tag `A` (artist, composer,
@@ -117,22 +127,22 @@ dark.
 7. Rest of the library: New music, Random albums, Genres and genre pages,
    Years (by decade) and year pages, Playlists and playlist pages. LMS
    discovery for `npm run dev`.
+8. Players and playback modes: sync and unsync in the player menu, a repeat
+   button (off, this song, the queue, Don't Stop The Music, each with its
+   own icon), and "When the queue ends" under the queue to pick the Don't
+   Stop The Music mix per player.
 
 Tested against his real LMS on 16 Dec 2026: it plays and the UI looks right.
 Not yet tested in Safari or Firefox.
 
 ## Still to build, in order
 
-1. **Players and playback modes**: sync and unsync players in the player
-   picker; a repeat button that cycles off, repeat song, repeat queue,
-   Don't Stop The Music, off, with a distinct icon for each; a Don't Stop The
-   Music provider picker per player.
-2. **Favorites, Radio and Apps**: browse any LMS plugin menu, including its
+1. **Favorites, Radio and Apps**: browse any LMS plugin menu, including its
    search entries.
-3. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
+2. **Polish**: installable as a PWA, keyboard shortcuts, a short artist intro
    on Now Playing, a full accessibility and clipped-text pass, Safari and
    Firefox checks.
-4. **Deploy**:
+3. **Deploy**:
    - A multi-arch image on GHCR built by GitHub Actions.
    - A PR to his `kraken-config` repo (GitOps): Deployment, Service and
      Traefik Ingress for `kora.homelab.org.ng` (wildcard cert). Start with
@@ -142,7 +152,7 @@ Not yet tested in Safari or Firefox.
      split DNS.
    - A "Run without Docker" section in the README: Caddy from the distro
      packages, `dist/` copied to a folder, a systemd unit.
-5. **Later**: play in this browser, with Media Session controls.
+4. **Later**: play in this browser, with Media Session controls.
 
 ## Testing notes
 
@@ -151,6 +161,9 @@ Not yet tested in Safari or Firefox.
   be worth doing.
 - Headless Chrome hangs on the HTTP Basic auth prompt, so the sign-in notice
   can't be tested in a browser.
+- His real server has 8 players (bridges for AirPlay and UPnP) and 22 Don't
+  Stop The Music mixes; the mock has 3 players and 3 mixes. Check layouts
+  with long lists: the first version hid the mixes below 8 players.
 - Rows in the queue are keyed by queue position, so a reload rebuilds them;
   `QueuePanel` keeps focus on a moved song by position. Watch for the same
   issue elsewhere.

@@ -1,5 +1,5 @@
 import { describe, expect, inject, it } from "vitest";
-import { Lms } from "../src/lib/lms";
+import { dstmCurrent, dstmToken, Lms, nextRepeatMode, repeatMode } from "../src/lib/lms";
 
 // Each describe uses its own mock player, so tests don't trip over each
 // other's queue.
@@ -125,6 +125,40 @@ describe("Power and sync", () => {
     expect((await kitchen.status()).sync).toEqual([]);
     expect((await study.status()).sync).toEqual([]);
   });
+
+  it("shows the whole group to every member, and moves a player between groups", async () => {
+    const living = lms.player(LIVING);
+    await kitchen.syncWith(STUDY);
+    await kitchen.syncWith(LIVING);
+    expect((await study.status()).sync.sort()).toEqual([KITCHEN, LIVING].sort());
+    // Study joins Living Room: it leaves Kitchen's group first.
+    await living.unsync();
+    await living.syncWith(STUDY);
+    expect((await living.status()).sync).toEqual([STUDY]);
+    expect((await kitchen.status()).sync).toEqual([]);
+    // A member leaving keeps the rest together.
+    await living.syncWith(KITCHEN);
+    await study.unsync();
+    expect((await living.status()).sync).toEqual([KITCHEN]);
+    await living.unsync();
+    expect((await kitchen.status()).sync).toEqual([]);
+  });
+});
+
+describe("Repeat modes", () => {
+  it("reads the mode from repeat and Don't Stop The Music", () => {
+    expect([repeatMode(0, false), repeatMode(1, true), repeatMode(2, true), repeatMode(0, true)]).toEqual([
+      "off", "song", "queue", "dstm",
+    ]);
+  });
+
+  it("cycles off, song, queue, Don't Stop The Music, and skips it when unavailable", () => {
+    expect(nextRepeatMode("off", true)).toBe("song");
+    expect(nextRepeatMode("song", true)).toBe("queue");
+    expect(nextRepeatMode("queue", true)).toBe("dstm");
+    expect(nextRepeatMode("dstm", true)).toBe("off");
+    expect(nextRepeatMode("queue", false)).toBe("off");
+  });
 });
 
 describe("Don't Stop The Music", () => {
@@ -149,5 +183,28 @@ describe("Don't Stop The Music", () => {
 
     const saved = await p.dstmSaved();
     expect(saved).toBe(String(opts[2].cmd[opts[2].cmd.length - 1]));
+  });
+
+  it("goes round the repeat modes, bringing the saved provider back", async () => {
+    let opts = await p.dstmOptions();
+    await p.dstmSelect(opts[3]);
+    opts = await p.dstmOptions();
+    const mode = async () => repeatMode((await p.status()).repeat, dstmCurrent(await p.dstmOptions()) !== null);
+
+    // On: repeat off, Don't Stop The Music on with the third provider.
+    expect(await mode()).toBe("dstm");
+    // Off: saved the Material Skin way, then Disabled.
+    await p.setRepeatMode("off", opts);
+    expect(await mode()).toBe("off");
+    await p.setRepeatMode("song", await p.dstmOptions());
+    expect(await mode()).toBe("song");
+    await p.setRepeatMode("queue", await p.dstmOptions());
+    expect(await mode()).toBe("queue");
+    // Back on: the saved provider wins over the remembered one.
+    const on = await p.setRepeatMode("dstm", await p.dstmOptions(), dstmToken(opts[1]));
+    expect(on && dstmToken(on)).toBe(dstmToken(opts[3]));
+    expect(await mode()).toBe("dstm");
+    expect((await p.status()).repeat).toBe(0);
+    await p.setRepeatMode("off", await p.dstmOptions());
   });
 });

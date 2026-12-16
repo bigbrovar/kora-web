@@ -76,6 +76,18 @@ playlists = [{"id": 9001, "playlist": "Friday Evening", "tracks": rng.sample(tra
              {"id": 9002, "playlist": "Focus", "tracks": rng.sample(tracks, 22)}]
 DSTM = [("PLUGIN_RANDOM_TITLES", "Random Mix: Songs"), ("PLUGIN_RANDOM_ALBUM", "Random Mix: Albums"),
         ("PLUGIN_LASTMIX_DSTM", "LastMix: similar artists")]
+# A real server with a few plugins offers many more, some with spaces and
+# quotes in the token: --many-mixes adds a list like that.
+MANY_DSTM = DSTM + [(n, n) for n in ("BBC Sounds Continue Listening", "BBC Sounds Recommendations",
+                                     "BBC Sounds Recommendations Music Mixes only", "Holocene")] + [
+    ("PLUGIN_LASTMIX_DSTM_MYMUSIC_ONLY", 'LastMix ("My Music" only)'),
+    ("PLUGIN_LASTMIX_DSTM_ITEM", "LastMix - Don't Stop The Music support using Last.fm."),
+    ("PLUGIN_RANDOM_ALBUM_MIX_KEEP_GENRES", "Random Album (keep genre selection)"),
+    ("PLUGIN_RANDOM_CONTRIBUTOR_ITEM", "Random Artist"), ("PLUGIN_RANDOM_YEAR_ITEM", "Random Year"),
+    ("Shotgun", "Shotgun"), ("PLUGIN_RANDOM_TRACK", "Song Mix"),
+    ("PLUGIN_RANDOM_TITLEMIX_WITH_GENRES", "Song Mix (limited to current genres)"),
+    ("PLUGIN_SPOTON_RECOMMENDATIONS", "SpotOn Recommendations"),
+    ("PLUGIN_TIDAL_DSTM", "TIDAL radio (based on recent tracks)"), ("Thunder", "Thunder")]
 STATIONS = [("NTS 1", "https://stream-relay-geo.ntslive.net/stream"),
             ("FIP", "https://icecast.radiofrance.fr/fip-midfi.mp3"),
             ("SomaFM Groove Salad", "https://ice1.somafm.com/groovesalad-128-mp3")]
@@ -86,7 +98,7 @@ class Player:
         self.id, self.name, self.model = pid, name, model
         self.queue, self.index, self.mode = [], 0, "stop"
         self.volume, self.shuffle, self.repeat, self.power = 55, 0, 0, 1
-        self.stamp, self.sync, self._pos, self._since = time.time(), set(), 0.0, time.time()
+        self.stamp, self._pos, self._since = time.time(), 0.0, time.time()
 
     def pos(self):
         if self.mode == "play" and self.queue:
@@ -117,6 +129,35 @@ class Player:
 players = {p.id: p for p in (Player("aa:bb:cc:00:00:01", "Living Room", "Squeezebox Touch"),
                              Player("aa:bb:cc:00:00:02", "Kitchen", "piCorePlayer"),
                              Player("aa:bb:cc:00:00:03", "Study", "SqueezeLite"))}
+
+
+# Sync groups, master first. As in Slim/Player/StreamingController.pm:
+# "A sync B" moves B out of any group it's in and into A's; "B sync -"
+# takes B out of its group; every member's status names the whole group.
+groups = []
+
+
+def group_of(pid):
+    return next((g for g in groups if pid in g), None)
+
+
+def leave_group(pid):
+    g = group_of(pid)
+    if g:
+        g.remove(pid)
+        if len(g) < 2:
+            groups.remove(g)
+
+
+def join_group(master, other):
+    if other == master or other not in players:
+        return
+    leave_group(other)
+    g = group_of(master)
+    if g is None:
+        groups.append([master, other])
+    else:
+        g.append(other)
 
 
 def params_of(args):
@@ -259,9 +300,10 @@ def handle(pid, cmd):
                "time": pos, "mixer volume": pl.volume, "playlist shuffle": pl.shuffle,
                "playlist repeat": pl.repeat, "playlist_cur_index": pl.index,
                "playlist_timestamp": pl.stamp, "playlist_tracks": len(pl.queue)}
-        if pl.sync:
-            res["sync_master"] = pl.id
-            res["sync_slaves"] = ",".join(sorted(pl.sync))
+        g = group_of(pl.id)
+        if g:
+            res["sync_master"] = g[0]
+            res["sync_slaves"] = ",".join(g[1:])
         if pl.queue:
             res["duration"] = pl.queue[pl.index]["duration"]
             if args and args[0] == "-":
@@ -310,11 +352,9 @@ def handle(pid, cmd):
         pl.power = int(args[0])
     elif name == "sync":
         if args[0] == "-":
-            for other in players.values():
-                other.sync.discard(pl.id)
-            pl.sync.clear()
+            leave_group(pl.id)
         else:
-            pl.sync.add(args[0])
+            join_group(pl.id, args[0])
     elif name == "randomplay":
         pl.queue = random.sample(tracks, 25)
         pl.stamp = time.time()
@@ -620,6 +660,8 @@ if __name__ == "__main__":
         big = random.Random(11)
         while len(albums) < want:
             add_album(big.choice(artists), big)
+    if "--many-mixes" in argv:
+        DSTM = MANY_DSTM
     if "--auth" in argv:
         AUTH = argv[argv.index("--auth") + 1]
         del argv[argv.index("--auth"):argv.index("--auth") + 2]

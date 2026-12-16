@@ -1,4 +1,6 @@
-<!-- Shuffle, previous, play/pause and next, shared by the bar and the sheet. -->
+<!-- Shuffle, previous, play/pause, next and repeat, shared by the bar and
+     the sheet. Repeat steps through off, this song, the queue and Don't Stop
+     The Music (when the server has it), each with its own icon. -->
 <script lang="ts">
   import { app } from "../app.svelte";
   import Icon from "./Icon.svelte";
@@ -9,6 +11,17 @@
   const empty = $derived(app.status.count === 0);
   // Album shuffle can only be set elsewhere; show it, and turn it off here.
   const shuffleLabel = $derived(app.status.shuffle === 2 ? "Shuffle by album" : "Shuffle");
+
+  const REPEAT = {
+    off: { icon: "repeat-off", text: "off" },
+    song: { icon: "repeat-one", text: "this song" },
+    queue: { icon: "repeat", text: "the queue" },
+    dstm: { icon: "dstm", text: "Don't Stop The Music" },
+  } as const;
+  const repeat = $derived(REPEAT[app.repeatMode]);
+  const repeatText = $derived(
+    "Repeat: " + (app.repeatMode === "dstm" && app.dstmName ? `${repeat.text} (${app.dstmName})` : repeat.text),
+  );
 </script>
 
 <div class="transport {size}">
@@ -38,6 +51,19 @@
   <button class="icon" aria-label="Next track" title="Next" disabled={empty} onclick={() => app.next()}>
     <Icon name="next" size={size === "lg" ? 28 : 20} />
   </button>
+  {#if shuffle}
+    <!-- Four states, not a toggle: the label says which is on now, and
+         each press moves to the next. -->
+    <button
+      class="icon toggle"
+      class:on={app.repeatMode !== "off"}
+      aria-label={repeatText}
+      title="{repeatText}. Click to change."
+      onclick={() => app.cycleRepeat()}
+    >
+      <Icon name={repeat.icon} size={size === "lg" ? 22 : 18} />
+    </button>
+  {/if}
 </div>
 
 <style>
@@ -77,11 +103,13 @@
     color: var(--text-muted);
     position: relative;
   }
-  .toggle[aria-pressed="true"] {
+  .toggle[aria-pressed="true"],
+  .toggle.on {
     color: var(--accent-text);
   }
   /* A dot under an active toggle, so "on" doesn't rely on colour alone. */
-  .toggle[aria-pressed="true"]::after {
+  .toggle[aria-pressed="true"]::after,
+  .toggle.on::after {
     content: "";
     position: absolute;
     bottom: 3px;
