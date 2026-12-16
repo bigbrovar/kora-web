@@ -152,15 +152,17 @@ dark.
     announcement from each page's h1, focus kept on page changes, one Tab
     stop per album or row, contrast of the light amber text, player bar
     button named by what it shows.
+11. Keyboard shortcuts (`src/lib/shortcuts.ts`, listed with "?"): Space,
+    Shift+arrows for songs and volume, S, R, Q, N, P (plays the focused
+    album or row), "/".
 
 Tested against his real LMS on 16 Dec 2026: it plays and the UI looks right.
 Not yet tested in Safari or Firefox.
 
 ## Still to build, in order
 
-1. **Polish**, as small PRs in this order: keyboard shortcuts (with one to
-   play the focused album, since card play buttons are out of the Tab
-   order), installable as a PWA, a short artist intro on Now Playing,
+1. **Polish**, as small PRs in this order: installable as a PWA, a short
+   artist intro on Now Playing,
    Safari and Firefox checks (Safari needs his Mac or iPhone: give him a
    checklist).
 2. **Deploy**:

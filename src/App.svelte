@@ -10,6 +10,8 @@
   import QueuePanel from "./lib/components/QueuePanel.svelte";
   import SearchBox from "./lib/components/SearchBox.svelte";
   import Toasts from "./lib/components/Toasts.svelte";
+  import ShortcutsHelp from "./lib/components/ShortcutsHelp.svelte";
+  import { handleShortcut } from "./lib/shortcuts";
   import AlbumsView from "./lib/views/AlbumsView.svelte";
   import AlbumView from "./lib/views/AlbumView.svelte";
   import ArtistsView from "./lib/views/ArtistsView.svelte";
@@ -38,23 +40,9 @@
   const ownTitle = $derived(OWN_PAGES[app.where.page] ?? "");
   const detail = $derived(!ownTitle && app.where.page !== app.where.section);
 
-  // Space plays or pauses and "/" goes to search, unless you're typing or
-  // on a control that uses the key.
+  // Keyboard shortcuts: see lib/shortcuts.ts ("?" lists them).
   function onKey(e: KeyboardEvent) {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target as HTMLElement;
-    if (t.closest("input, textarea, select, [contenteditable]")) return;
-    if (e.key === "/") {
-      const box = [...document.querySelectorAll<HTMLInputElement>("[data-search]")].find((b) => b.offsetParent);
-      if (box) {
-        e.preventDefault();
-        box.focus();
-      }
-      return;
-    }
-    if (e.code !== "Space" || t.closest("button, a, dialog, [popover]")) return;
-    e.preventDefault();
-    void app.togglePlay();
+    handleShortcut(e);
   }
 
   // Each page is named after its heading: in the window title (tabs,
@@ -204,6 +192,7 @@
 </div>
 
 <NowPlaying />
+<ShortcutsHelp />
 <Toasts />
 
 <style>
