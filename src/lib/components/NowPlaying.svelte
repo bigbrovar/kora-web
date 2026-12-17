@@ -244,14 +244,24 @@
   .phone-queue {
     display: none;
   }
-  @media (max-width: 1100px) {
+  /* Up next only beside the cover when all three columns really fit, and
+     in em so it moves with the browser's text size. Below that the title
+     and controls were squeezed to ~100px and stacked taller than the
+     window (seen at 125-135% zoom on a 1574px window). */
+  @media (min-width: 90em) {
+    .art {
+      width: min(46vh, 30vw, 32rem);
+    }
+  }
+  @media (max-width: 89.99em) {
     .up-next {
       display: none;
     }
   }
   .info {
     flex: 1;
-    min-width: 0;
+    /* Room for the title and the controls in one row, never crushed. */
+    min-width: 20rem;
     max-width: 40rem;
     display: flex;
     flex-direction: column;
@@ -295,7 +305,8 @@
     width: min(16rem, 100%);
   }
 
-  @media (max-width: 720px) {
+  /* One column (cover above the controls) where two would not fit. */
+  @media (max-width: 52em) {
     .np {
       padding: 1rem 1.5rem 1.75rem;
       padding-top: max(1rem, env(safe-area-inset-top));
@@ -318,6 +329,9 @@
       width: 100%;
       max-width: 26rem;
       align-self: center;
+    }
+    .info {
+      min-width: 0;
     }
     h2 {
       font-size: 1.875rem;

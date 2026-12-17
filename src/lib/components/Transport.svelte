@@ -73,8 +73,10 @@
     justify-content: center;
     gap: 0.375rem;
   }
+  /* The large set (Now Playing) shrinks with a narrow screen, so its five
+     buttons fit a 360px phone even with large text. */
   .lg {
-    gap: 1rem;
+    gap: min(1rem, 2vw);
   }
   button {
     display: grid;
@@ -93,8 +95,8 @@
     color: var(--text);
   }
   .lg .icon {
-    width: 3.25rem;
-    height: 3.25rem;
+    width: min(3.25rem, 14vw);
+    height: min(3.25rem, 14vw);
   }
   .icon:hover:not(:disabled) {
     background: var(--hover);
@@ -126,8 +128,8 @@
     transition: transform 0.1s;
   }
   .lg .play {
-    width: 4.75rem;
-    height: 4.75rem;
+    width: min(4.75rem, 20vw);
+    height: min(4.75rem, 20vw);
   }
   .play:hover:not(:disabled) {
     transform: scale(1.05);
