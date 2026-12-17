@@ -1,12 +1,9 @@
 <!--
-  Now Playing on a phone, laid out as HiFiBerryOS's (Beocreate 2,
-  now-playing/menu.html): a thin chevron and the player at the top; the
-  cover at min(100vw - 40px, 100vh - 330px); the title and "Artist —
-  Album" centred on one line each; a 2px time bar; "Playing next" further
-  down the same scroll; and a dark panel at the bottom with previous, play
-  and next, plus volume only for a player whose volume LMS controls (none
-  for a bit-perfect one). The player's name opens the player and playback
-  sheet. Shown inside the Now Playing dialog.
+  Now Playing on a phone: a close chevron and the player at the top (it
+  opens the player and playback sheet); the cover; the song, the artist
+  and album; a thin time bar; previous, play/pause and next; volume only
+  for a player whose volume LMS controls; and "Up next" further down the
+  same scroll. Shown inside the Now Playing dialog.
 -->
 <script lang="ts">
   import { app, clock } from "../app.svelte";
@@ -37,13 +34,16 @@
 
 <div class="np">
   <header>
-    <button class="icon close" aria-label="Close Now Playing" onclick={onclose}>
-      <Icon name="chevron-thin-down" size={24} />
+    <button class="icon" aria-label="Close Now Playing" onclick={onclose}>
+      <Icon name="chevron" size={22} />
     </button>
     <button class="source" onclick={() => (app.playbackSheetOpen = true)}>
-      <Icon name="speaker" size={18} />
-      <span class="name">{app.player?.name ?? "Choose a player"}</span>
-      {#if s.sync.length}<span class="plus">+{s.sync.length}</span>{/if}
+      <span class="on">Playing on</span>
+      <span class="name">{app.player?.name ?? "no player"}</span>
+      {#if s.sync.length}<span class="on">+{s.sync.length}</span>{/if}
+    </button>
+    <button class="icon" aria-label="Players, shuffle, repeat and more" onclick={() => (app.playbackSheetOpen = true)}>
+      <Icon name="more" size={22} />
     </button>
   </header>
 
@@ -59,7 +59,7 @@
     <div class="text">
       <h2 id="np-title">{s.title || (empty ? "Nothing playing" : "")}</h2>
       {#if s.artist || s.album}
-        <p>{#if s.artist}<strong>{s.artist}</strong>{/if}{#if s.artist && s.album}{" — "}{/if}{s.album}</p>
+        <p>{[s.artist, s.album].filter(Boolean).join(" · ")}</p>
       {/if}
     </div>
 
@@ -72,11 +72,45 @@
         valueText="{clock(app.position)} of {clock(s.duration)}"
         onchange={(x) => app.seek(x)}
       />
+      <div class="clock" aria-hidden="true">
+        <span>{clock(app.position)}</span>
+        <span>{s.duration > 0 ? clock(s.duration) : ""}</span>
+      </div>
     </div>
+
+    <div class="transport">
+      <button aria-label="Previous song" disabled={empty} onclick={() => app.previous()}>
+        <Icon name="previous" size={28} />
+      </button>
+      <button class="play" aria-label={playing ? "Pause" : "Play"} disabled={empty} onclick={() => app.togglePlay()}>
+        <Icon name={playing ? "pause" : "play"} size={28} />
+      </button>
+      <button aria-label="Next song" disabled={empty} onclick={() => app.next()}>
+        <Icon name="next" size={28} />
+      </button>
+    </div>
+
+    {#if s.useVolumeControl}
+      <div class="volume">
+        <Icon name="muted" size={18} />
+        <Slider
+          value={s.volume}
+          max={100}
+          label="Volume"
+          valueText="{s.volume}%"
+          oninput={(v) => app.setVolume(v)}
+          onchange={(v) => app.setVolume(v)}
+        />
+        <Icon name="volume" size={18} />
+      </div>
+    {/if}
 
     {#if !empty}
       <section class="next" aria-labelledby="np-next">
-        <h3 id="np-next">Playing next</h3>
+        <div class="next-head">
+          <h3 id="np-next">Up next</h3>
+          <button class="clear" disabled={!queue.items.length} onclick={() => queue.clear()}>Clear</button>
+        </div>
         {#if upcoming.length}
           <ol>
             {#each upcoming as { t, i } (t.extra.index)}
@@ -96,101 +130,59 @@
         {:else}
           <p class="more">No upcoming songs.</p>
         {/if}
-        <button class="pill" disabled={!queue.items.length} onclick={() => queue.clear()}>Clear Queue</button>
       </section>
-    {/if}
-  </div>
-
-  <div class="panel">
-    <div class="transport">
-      <button aria-label="Previous song" disabled={empty} onclick={() => app.previous()}>
-        <Icon name="previous-line" size={34} />
-      </button>
-      <button aria-label={playing ? "Pause" : "Play"} disabled={empty} onclick={() => app.togglePlay()}>
-        <Icon name={playing ? "pause-line" : "play-line"} size={38} />
-      </button>
-      <button aria-label="Next song" disabled={empty} onclick={() => app.next()}>
-        <Icon name="next-line" size={34} />
-      </button>
-    </div>
-    {#if s.useVolumeControl}
-      <div class="volume">
-        <Icon name="muted" size={18} />
-        <Slider
-          value={s.volume}
-          max={100}
-          label="Volume"
-          valueText="{s.volume}%"
-          oninput={(v) => app.setVolume(v)}
-          onchange={(v) => app.setVolume(v)}
-        />
-        <Icon name="volume" size={18} />
-      </div>
     {/if}
   </div>
 </div>
 
 <style>
   .np {
-    --text: var(--calm-text);
-    --slider-line: 2px;
-    --slider-fill: var(--calm-text);
-    --slider-knob: 30px;
-    --slider-knob-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    --thumb: #ffffff;
+    --slider-line: 3px;
+    --slider-fill: var(--text);
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: var(--calm-bg);
-    color: var(--calm-text);
-    font-family: var(--calm-font);
-    font-size: 18px;
-    font-weight: 500;
-    -webkit-font-smoothing: antialiased;
-  }
-  .np :global(svg) {
-    stroke-width: 1;
-  }
-  /* Focus ring in the phone's own colours, not the desktop amber. */
-  .np :global(:focus-visible) {
-    box-shadow: 0 0 0 2px var(--calm-bg), 0 0 0 4px var(--calm-text);
+    background: var(--bg);
+    color: var(--text);
   }
   header {
     flex: none;
-    position: relative;
-    height: 50px;
+    height: 3.5rem;
     margin-top: env(safe-area-inset-top);
+    padding: 0 0.375rem;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 0.25rem;
   }
-  .icon,
-  .source,
-  .transport button {
+  button {
     border: none;
     background: none;
     color: inherit;
     font: inherit;
   }
-  .close {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 50px;
-    height: 50px;
+  .icon {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
     display: grid;
     place-items: center;
   }
   .source {
-    max-width: calc(100% - 110px);
-    height: 44px;
+    min-width: 0;
+    height: 2.75rem;
+    padding: 0 0.5rem;
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: var(--calm-muted);
-    font-weight: 600;
+    gap: 0.3em;
+    font-size: var(--text-sm);
+  }
+  .on {
+    flex: none;
+    color: var(--text-muted);
   }
   .name {
+    font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -201,21 +193,24 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    padding: 10px 20px 24px;
+    padding: 0.75rem 2rem calc(1.5rem + env(safe-area-inset-bottom));
   }
   .scroll::-webkit-scrollbar {
     display: none;
   }
+  /* As wide as the page, but never so tall that the controls leave the
+     first screen. */
   .cover {
-    width: min(100%, 100dvh - 330px - env(safe-area-inset-bottom));
-    min-width: 180px;
+    width: min(100%, 100dvh - 25rem - env(safe-area-inset-bottom));
+    min-width: 11rem;
     aspect-ratio: 1;
     margin: 0 auto;
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: var(--calm-raised);
-    color: var(--calm-faint);
+    border-radius: 6px;
+    background: var(--raised);
+    color: var(--text-muted);
   }
   .cover img {
     width: 100%;
@@ -224,47 +219,86 @@
     display: block;
   }
   .text {
-    margin-top: 24px;
-    text-align: center;
+    margin-top: 1.75rem;
   }
   h2 {
     margin: 0;
-    font-family: var(--calm-font);
-    font-size: 1.1em;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0;
+    font-size: 1.375rem;
+    line-height: 1.25;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .text p {
-    margin: 6px 0 0;
-    color: var(--calm-muted);
-    font-size: 0.8em;
-    line-height: 1.3;
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .text strong {
-    color: var(--calm-text);
-    font-weight: 600;
-  }
   .time {
-    margin-top: 20px;
+    margin-top: 1.25rem;
+  }
+  .clock {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .transport {
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.25rem;
+  }
+  .transport button {
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+  }
+  .transport .play {
+    width: 4.25rem;
+    height: 4.25rem;
+    background: var(--play-bg);
+    color: var(--play-fg);
+  }
+  .transport button:disabled {
+    opacity: 0.35;
+  }
+  .volume {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-muted);
   }
   .next {
-    margin-top: 40px;
+    margin-top: 2.5rem;
+  }
+  .next-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
   }
   h3 {
-    margin: 0 0 2px;
-    font-family: var(--calm-font);
-    font-size: 0.7em;
+    margin: 0;
+    font-size: var(--text-sm);
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--calm-muted);
+    color: var(--text-muted);
+  }
+  .clear {
+    height: 2.75rem;
+    padding: 0 0.25rem;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+  .clear:disabled {
+    opacity: 0.4;
   }
   ol {
     list-style: none;
@@ -272,26 +306,24 @@
     padding: 0;
   }
   li {
-    border-bottom: 1px solid var(--calm-line);
+    border-bottom: 1px solid var(--border);
   }
   li button {
     width: 100%;
-    height: 60px;
+    height: 3.75rem;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 0.75rem;
     padding: 0;
-    border: none;
-    background: none;
-    color: inherit;
-    font: inherit;
     text-align: left;
   }
   .thumb {
     flex: none;
-    width: 40px;
-    height: 40px;
-    background: var(--calm-raised);
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--raised);
   }
   .thumb img {
     width: 100%;
@@ -304,7 +336,6 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
   }
   .title,
   .artist {
@@ -312,67 +343,16 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .title {
-    font-weight: 600;
-  }
   .artist,
   .dur,
   .more {
-    color: var(--calm-muted);
-    font-size: 0.8em;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
   }
   .dur {
     font-variant-numeric: tabular-nums;
   }
   .more {
-    margin: 12px 0 0;
-  }
-  .pill {
-    margin-top: 20px;
-    height: 35px;
-    padding: 0 16px;
-    border: none;
-    background: var(--calm-raised);
-    color: var(--calm-text);
-    font: inherit;
-    font-size: 0.8em;
-    font-weight: 600;
-  }
-  .pill:disabled {
-    opacity: 0.4;
-  }
-  /* The dark control panel, as in HiFiBerryOS (#222, or black in dark). */
-  .panel {
-    flex: none;
-    --text: #ffffff;
-    --slider-fill: #ffffff;
-    background: var(--calm-panel);
-    color: #ffffff;
-    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.1);
-    padding: 10px max(20px, 10%) max(16px, env(safe-area-inset-bottom));
-  }
-  .transport {
-    max-width: 400px;
-    margin: 0 auto;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .transport button {
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-  }
-  .transport button:disabled {
-    opacity: 0.35;
-  }
-  .volume {
-    max-width: 400px;
-    margin: 6px auto 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    margin: 0.75rem 0 0;
   }
 </style>

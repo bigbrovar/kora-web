@@ -93,11 +93,7 @@
           <h2 id="np-title" class="clamp" title={s.title}>{s.title || "Nothing playing"}</h2>
           {#if s.artist}<p class="artist clamp" title={s.artist}>{s.artist}</p>{/if}
           {#if albumLine}<p class="album clamp" title={albumLine}>{albumLine}</p>{/if}
-          {#if chips.length}
-            <ul class="chips" aria-label="About this track">
-              {#each chips as c, i (i)}<li>{c}</li>{/each}
-            </ul>
-          {/if}
+          {#if chips.length}<p class="about">{chips.join(" · ")}</p>{/if}
         </div>
         <Seek />
         <div class="transport"><Transport size="lg" /></div>
@@ -130,9 +126,6 @@
     border: none;
     background: var(--bg);
     color: var(--text);
-  }
-  dialog.phone {
-    background: var(--calm-bg);
   }
   dialog:focus {
     outline: none;
@@ -183,10 +176,7 @@
     align-items: center;
     gap: 0.5rem;
     margin: 0;
-    padding: 0.5rem 1rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    background: var(--raised);
+    color: var(--text-muted);
     font-size: var(--text-sm);
     max-width: 50%;
   }
@@ -289,34 +279,23 @@
   }
   h2 {
     margin: 0;
-    font-size: clamp(2.25rem, 4.5vw, 4rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    font-size: var(--text-xl);
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
   .artist {
-    margin: 0.625rem 0 0;
-    font-size: 1.375rem;
-    font-weight: 500;
+    margin: 0.375rem 0 0;
+    font-size: var(--text-lg);
+    font-weight: 400;
   }
   .album {
     margin: 0.25rem 0 0;
     color: var(--text-muted);
   }
-  .chips {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.875rem 0 0;
-    padding: 0;
-  }
-  .chips li {
-    padding: 0.1875rem 0.75rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    color: var(--text-2);
-    font-size: var(--text-xs);
+  .about {
+    margin: 0.25rem 0 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
   }
   .transport {
     display: flex;
