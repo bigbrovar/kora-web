@@ -5,6 +5,7 @@
   import AlbumCard from "../components/AlbumCard.svelte";
   import AlbumGrid from "../components/AlbumGrid.svelte";
   import Icon from "../components/Icon.svelte";
+  import { phone } from "../phone.svelte";
   import type { AlbumSort } from "../lms";
 
   onMount(() => void albums.loadRecent());
@@ -22,7 +23,7 @@
   });
 </script>
 
-{#if albums.recent?.length}
+{#if albums.recent?.length && !phone.on}
   <section aria-labelledby="h-recent" class="recent">
     <h2 id="h-recent">Recently added</h2>
     <div class="row">

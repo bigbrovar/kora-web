@@ -7,6 +7,8 @@
   import { app } from "../app.svelte";
   import AlbumCard from "../components/AlbumCard.svelte";
   import Icon from "../components/Icon.svelte";
+  import Rows from "../components/Rows.svelte";
+  import { phone } from "../phone.svelte";
   import type { Item } from "../lms";
 
   // Kept between visits, so Back from an album shows the same picks.
@@ -48,6 +50,8 @@
   </p>
 {:else if picks && !picks.length}
   <p class="muted">Your library has no albums yet. Once your music server has scanned your music, they show up here.</p>
+{:else if picks && phone.on}
+  <div aria-busy={loading}><Rows items={picks} label="Random albums" /></div>
 {:else if picks}
   <div class="grid" aria-busy={loading} aria-label="Random albums" role="list">
     {#each picks as a (a.id)}<div class="tile" role="listitem"><AlbumCard album={a} /></div>{/each}

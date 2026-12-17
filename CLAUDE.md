@@ -144,7 +144,10 @@ corners, 2px sliders with a 30px knob, easing `--calm-ease`. Tokens
 `PhoneNowPlaying` (first screen below 52em), `PhoneBar`, `PhoneMenu`,
 `PlaybackSheet`, `MusicView` (`#/music`, the drawer's Music: search plus
 every library page and source; library pages link back to it on a phone).
-Volume only where `use_volume_control` is 1. Desktop keeps
+Volume only where `use_volume_control` is 1. Long lists (albums,
+artists, new, random, search, artist pages) are rows on a phone
+(`phone.svelte.ts`, `Rows`, `ArtistRow`); short ones (Radio, Apps) stay
+tiles. Desktop keeps
 the Roon-style design. Still to do: the library lists and the detail
 pages in the same style.
 
