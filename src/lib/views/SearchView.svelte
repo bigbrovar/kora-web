@@ -7,6 +7,8 @@
   import AlbumCard from "../components/AlbumCard.svelte";
   import ArtistCard from "../components/ArtistCard.svelte";
   import Icon from "../components/Icon.svelte";
+  import Rows from "../components/Rows.svelte";
+  import { phone } from "../phone.svelte";
   import SearchBox from "../components/SearchBox.svelte";
   import SongMenu from "../components/SongMenu.svelte";
   import type { Item } from "../lms";
@@ -73,18 +75,26 @@
     {#if result.artists.length}
       <section aria-labelledby="h-r-artists">
         <h2 id="h-r-artists">Artists</h2>
+        {#if phone.on}
+          <Rows items={result.artists} kind="artist" />
+        {:else}
         <div class="artists">
           {#each result.artists as a (a.id)}<div class="artist" style="--cover-size: 8.5rem"><ArtistCard artist={a} /></div>{/each}
         </div>
+        {/if}
       </section>
     {/if}
 
     {#if result.albums.length}
       <section aria-labelledby="h-r-albums">
         <h2 id="h-r-albums">Albums</h2>
+        {#if phone.on}
+          <Rows items={result.albums} />
+        {:else}
         <div class="albums">
           {#each result.albums as a (a.id)}<div class="album"><AlbumCard album={a} /></div>{/each}
         </div>
+        {/if}
       </section>
     {/if}
 

@@ -2,7 +2,9 @@
   import { artistList } from "../albums.svelte";
   import { app } from "../app.svelte";
   import ArtistCard from "../components/ArtistCard.svelte";
+  import ArtistRow from "../components/ArtistRow.svelte";
   import VirtualGrid from "../components/VirtualGrid.svelte";
+  import { phone } from "../phone.svelte";
 
   // A rescan changes the artist count: start the list again.
   let seen = -1;
@@ -28,8 +30,8 @@
     <p class="empty">Your library has no artists yet. Once your music server has scanned your music, they show up here.</p>
   {/if}
 
-  <VirtualGrid source={artistList} label="Artists" textHeight={34}>
-    {#snippet item(a)}<ArtistCard artist={a} />{/snippet}
+  <VirtualGrid source={artistList} list={phone.on} label="Artists" textHeight={34}>
+    {#snippet item(a)}{#if phone.on}<ArtistRow artist={a} />{:else}<ArtistCard artist={a} />{/if}{/snippet}
   </VirtualGrid>
 </section>
 

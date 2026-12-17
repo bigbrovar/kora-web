@@ -11,6 +11,7 @@
   import AlbumRow from "./AlbumRow.svelte";
   import Icon from "./Icon.svelte";
   import VirtualGrid from "./VirtualGrid.svelte";
+  import { phone } from "../phone.svelte";
 
   let {
     source,
@@ -29,6 +30,9 @@
     empty: string;
     tools?: Snippet;
   } = $props();
+
+  // A phone always shows a list: covers in a grid are too small there.
+  const asList = $derived(phone.on || albums.view === "list");
 </script>
 
 <section aria-labelledby={headingId}>
@@ -39,6 +43,7 @@
     {/if}
     <div class="spacer"></div>
     {@render tools?.()}
+    {#if !phone.on}
     <div class="views" role="group" aria-label="View">
       <button aria-pressed={albums.view === "grid"} aria-label="Grid view" title="Grid" onclick={() => albums.setView("grid")}>
         <Icon name="apps" size={16} />
@@ -47,6 +52,7 @@
         <Icon name="list" size={16} />
       </button>
     </div>
+    {/if}
   </div>
 
   {#if source.error}
@@ -58,9 +64,9 @@
     <p class="empty">{empty}</p>
   {/if}
 
-  <VirtualGrid {source} list={albums.view === "list"} label={heading}>
+  <VirtualGrid {source} list={asList} label={heading}>
     {#snippet item(a)}
-      {#if albums.view === "list"}<AlbumRow album={a} />{:else}<AlbumCard album={a} />{/if}
+      {#if asList}<AlbumRow album={a} />{:else}<AlbumCard album={a} />{/if}
     {/snippet}
   </VirtualGrid>
 </section>

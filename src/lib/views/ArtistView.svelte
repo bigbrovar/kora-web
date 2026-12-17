@@ -7,6 +7,8 @@
   import { app } from "../app.svelte";
   import AlbumCard from "../components/AlbumCard.svelte";
   import Icon from "../components/Icon.svelte";
+  import Rows from "../components/Rows.svelte";
+  import { phone } from "../phone.svelte";
   import type { Item } from "../lms";
 
   let { id }: { id: string } = $props();
@@ -97,19 +99,27 @@
         {#if albums.length}
           <section aria-labelledby="h-albums">
             <h2 id="h-albums">Albums</h2>
+            {#if phone.on}
+              <Rows items={albums.map((a) => ({ ...a, subtitle: a.extra.year ? String(a.extra.year) : "" }))} />
+            {:else}
             <div class="grid">
               {#each albums as a (a.id)}
                 <div class="tile"><AlbumCard album={{ ...a, subtitle: a.extra.year ? String(a.extra.year) : "" }} /></div>
               {/each}
             </div>
+            {/if}
           </section>
         {/if}
         {#if appearsOn.length}
           <section aria-labelledby="h-appears">
             <h2 id="h-appears">Appears on</h2>
+            {#if phone.on}
+              <Rows items={appearsOn} />
+            {:else}
             <div class="grid">
               {#each appearsOn as a (a.id)}<div class="tile"><AlbumCard album={a} /></div>{/each}
             </div>
+            {/if}
           </section>
         {/if}
         {#if !albums.length && !appearsOn.length}
