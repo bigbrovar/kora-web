@@ -84,7 +84,18 @@
     color: var(--on-accent);
   }
   @media (max-width: 720px) {
+    .row {
+      border-radius: 0;
+      border-bottom: 1px solid var(--calm-line);
+    }
+    .row:hover {
+      background: none;
+    }
+    .art :global(.cover) {
+      border-radius: 0;
+    }
     .link {
+      padding: 0;
       grid-template-columns: 2.75rem minmax(0, 1fr);
       grid-template-rows: auto auto;
       column-gap: 0.75rem;

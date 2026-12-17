@@ -323,17 +323,103 @@
     color: var(--danger);
   }
 
+  /* A phone: HiFiBerryOS style. No header photo: the name as a plain
+     title, square black-and-white buttons, small capital section
+     headings, no cards. */
   @media (max-width: 720px) {
     .hero {
-      height: 22rem;
+      display: none;
     }
     .head,
     .skeleton {
-      min-height: calc(22rem - 5rem);
+      min-height: 0;
+      padding-bottom: 0;
+      margin-top: 0.5rem;
+      color: var(--calm-text);
     }
-    .grid {
-      grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-      gap: 1.25rem 0.875rem;
+    .meta {
+      order: 2;
+      margin-top: 0.375rem;
+      color: var(--calm-muted);
+      font-size: 0.8rem;
+      text-shadow: none;
+    }
+    h1 {
+      order: 1;
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0;
+      text-shadow: none;
+    }
+    .actions {
+      order: 3;
+      margin-top: 1.25rem;
+      gap: 0.625rem;
+    }
+    .actions button {
+      height: 35px;
+      padding: 0 1rem;
+      border: none;
+      border-radius: 0;
+      background: var(--calm-raised);
+      color: var(--calm-text);
+      font-size: 0.8rem;
+      font-weight: 600 !important;
+    }
+    .actions .primary {
+      background: var(--calm-text);
+      color: var(--calm-bg);
+    }
+    .actions :global(svg) {
+      display: none;
+    }
+    .body {
+      margin-top: 0.5rem;
+      gap: 0.5rem;
+    }
+    .main-col {
+      gap: 0;
+    }
+    h2,
+    aside h2 {
+      margin: 1.5rem 0 2px;
+      font-family: var(--calm-font);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--calm-muted);
+    }
+    .panel {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+    }
+    dl {
+      grid-template-columns: 1fr auto;
+      gap: 0;
+      font-size: 1rem;
+    }
+    dt,
+    dd {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--calm-line);
+    }
+    dt {
+      color: var(--calm-text);
+    }
+    dd {
+      justify-content: flex-end;
+      color: var(--calm-muted);
+    }
+    .skeleton span {
+      border-radius: 0;
+      height: 2rem;
     }
   }
 </style>

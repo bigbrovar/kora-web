@@ -6,6 +6,8 @@
 <script lang="ts">
   import { app, clock } from "../app.svelte";
   import AlbumCard from "../components/AlbumCard.svelte";
+  import Rows from "../components/Rows.svelte";
+  import { phone } from "../phone.svelte";
   import Cover from "../components/Cover.svelte";
   import Icon from "../components/Icon.svelte";
   import SongMenu from "../components/SongMenu.svelte";
@@ -178,9 +180,13 @@
           <section aria-labelledby="h-more">
             <h2 id="h-more">More by {album.subtitle}</h2>
             {#if album.extra.artistId}<a class="all-by" href="#/artist/{album.extra.artistId}">See all</a>{/if}
+            {#if phone.on}
+              <Rows items={more.map((m) => ({ ...m, subtitle: m.extra.year ? String(m.extra.year) : "" }))} />
+            {:else}
             <div class="more-grid">
               {#each more as m (m.id)}<div class="mini"><AlbumCard album={m} /></div>{/each}
             </div>
+            {/if}
           </section>
         {/if}
       </aside>
@@ -542,33 +548,184 @@
     color: var(--danger);
   }
 
+  /* A phone: HiFiBerryOS style (the option B mockup). A small square cover
+     beside the title, square black-and-white buttons, 46px rows with
+     hairlines, no blurred backdrop, no cards. */
   @media (max-width: 720px) {
+    .backdrop {
+      display: none;
+    }
     .head {
-      gap: 1.25rem;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-top: 0.5rem;
+      display: grid;
+      grid-template-columns: 100px minmax(0, 1fr);
     }
     .cover {
-      width: min(16rem, 70vw);
+      width: 100px;
+      border-radius: 0;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     }
+    .cover :global(.cover) {
+      border-radius: 0;
+    }
+    /* The text sits beside the cover; chips and buttons go under both. */
     .info {
-      min-width: 0;
-      flex-basis: 100%;
+      display: contents;
     }
+    .meta,
+    h1,
+    .artist {
+      grid-column: 2;
+    }
+    .meta {
+      align-self: end;
+      order: 3;
+      color: var(--calm-muted);
+      font-size: 0.8rem;
+    }
+    h1 {
+      order: 1;
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .artist {
+      order: 2;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .cover {
+      grid-row: 1 / span 3;
+      align-self: end;
+    }
+    .chips,
+    .actions {
+      grid-column: 1 / -1;
+      order: 4;
+    }
+    .chips {
+      margin-top: 0.25rem;
+      gap: 0.375rem;
+    }
+    .chips li {
+      padding: 0.125rem 0.5rem;
+      border: none;
+      border-radius: 0;
+      background: var(--calm-raised);
+      color: var(--calm-muted);
+    }
+    .actions {
+      margin-top: 0.25rem;
+      gap: 0.625rem;
+    }
+    .actions button {
+      height: 35px;
+      padding: 0 1rem !important;
+      border: none;
+      border-radius: 0;
+      background: var(--calm-raised);
+      color: var(--calm-text);
+      font-size: 0.8rem;
+      font-weight: 600 !important;
+    }
+    .actions .primary {
+      background: var(--calm-text);
+      color: var(--calm-bg);
+    }
+    .actions :global(svg) {
+      display: none;
+    }
+
     .body {
-      margin-top: 1.75rem;
+      margin-top: 1.5rem;
+      gap: 1.75rem;
+    }
+    .disc,
+    aside h2 {
+      margin: 1.5rem 0 2px;
+      font-family: var(--calm-font);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--calm-muted);
+    }
+    li {
+      border-radius: 0;
+      border-bottom: 1px solid var(--calm-line);
+    }
+    li:hover,
+    li.current {
+      background: none;
     }
     .song {
+      min-height: 46px;
       gap: 0.75rem;
-      padding: 0.375rem 0.5rem;
+      padding: 0;
+      border-radius: 0;
+    }
+    .num {
+      width: 1.375rem;
+      text-align: left;
+      color: var(--calm-muted);
+    }
+    .current .title {
+      color: var(--calm-text);
+      font-weight: 600;
+    }
+    .eq i {
+      background: var(--calm-text);
+    }
+    .time,
+    .guest {
+      color: var(--calm-muted);
+    }
+    .more {
+      margin-right: -0.5rem;
+      border-radius: 0;
+    }
+    aside {
+      gap: 0.5rem;
+    }
+    .panel {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+    }
+    dl {
+      gap: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    dt {
+      padding-top: 0.625rem;
+      color: var(--calm-muted);
+      font-size: 0.8rem;
+    }
+    dd {
+      padding-bottom: 0.625rem;
+      border-bottom: 1px solid var(--calm-line);
+      font-size: 1rem;
+    }
+    .all-by {
+      display: none;
     }
     .skeleton {
-      flex-direction: column;
-      align-items: flex-start;
+      flex-direction: row;
+      gap: 1rem;
     }
     .sk-cover {
-      width: min(16rem, 70vw);
+      width: 100px;
+      border-radius: 0;
     }
     .sk-lines span {
-      width: min(18rem, 80vw);
+      width: min(12rem, 50vw);
+      border-radius: 0;
     }
   }
 </style>

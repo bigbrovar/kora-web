@@ -393,6 +393,11 @@
     .top-search {
       display: none;
     }
+    /* The phone's artist page has no photo behind the back link. */
+    .back.on-photo {
+      background: none;
+      color: var(--text-2);
+    }
     .to-music {
       display: inline-flex;
       flex-basis: 100%;
