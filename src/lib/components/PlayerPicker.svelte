@@ -90,13 +90,19 @@
     gap: 0.5rem;
     min-height: 2.75rem;
     max-width: 100%;
-    padding: 0 0.875rem 0 1rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    background: var(--raised);
+    padding: 0 0.75rem;
+    border: none;
+    border-radius: var(--radius);
+    background: none;
+  }
+  /* A phone picks its player in the menu and on Now Playing. */
+  @media (max-width: 720px) {
+    .trigger {
+      display: none;
+    }
   }
   .glyph {
-    color: var(--accent-text);
+    color: var(--text-muted);
   }
   .plus {
     font-size: var(--text-xs);
@@ -120,7 +126,7 @@
     margin: 0;
     padding: 0.5rem;
     border: 1px solid var(--border-strong);
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow);

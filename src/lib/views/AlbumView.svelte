@@ -206,11 +206,10 @@
   .cover {
     width: 18.75rem;
     flex: none;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-    border-radius: 10px;
+    border-radius: var(--radius);
   }
   .cover :global(.cover) {
-    border-radius: 10px;
+    border-radius: var(--radius);
   }
   .info {
     flex: 1;
@@ -252,7 +251,7 @@
     padding: 0.25rem 0.75rem;
     /* Mixed from the text colour so it shows on any blurred cover. */
     border: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius);
     color: var(--text-2);
     font-size: var(--text-xs);
   }
@@ -272,7 +271,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0 1.25rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-weight: 500;
   }
   .primary {
@@ -438,10 +437,7 @@
     font-size: 1.375rem;
   }
   .panel {
-    padding: 1.375rem;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
+    padding: 0;
   }
   dl {
     margin: 0;
@@ -489,7 +485,7 @@
   .sk-cover {
     width: 18.75rem;
     aspect-ratio: 1;
-    border-radius: 10px;
+    border-radius: var(--radius);
     background: var(--raised);
   }
   .sk-lines {
@@ -529,7 +525,6 @@
     .cover {
       width: 100px;
       border-radius: 0;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     }
     .cover :global(.cover) {
       border-radius: 0;

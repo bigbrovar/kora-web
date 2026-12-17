@@ -94,7 +94,7 @@
   .views {
     display: flex;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     overflow: hidden;
   }
   .views button {
@@ -120,7 +120,7 @@
     margin-left: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: inherit;
   }

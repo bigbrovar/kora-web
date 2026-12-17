@@ -291,7 +291,7 @@
     margin: 0;
     width: 44px;
     height: 26px;
-    border-radius: 13px;
+    border-radius: var(--radius);
     background: var(--calm-line);
     position: relative;
     cursor: pointer;

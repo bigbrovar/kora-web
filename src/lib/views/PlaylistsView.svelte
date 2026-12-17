@@ -53,7 +53,7 @@
     margin-left: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: inherit;
   }

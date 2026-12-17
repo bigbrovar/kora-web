@@ -60,13 +60,13 @@
   }
   .art {
     display: block;
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--surface);
     border: 1px solid var(--border);
     transition: transform 0.15s;
   }
   .art :global(.cover) {
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: none;
   }
   a:hover .art {
@@ -76,7 +76,7 @@
   .placeholder {
     display: block;
     aspect-ratio: 1;
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--raised);
   }
   .name {
@@ -96,7 +96,7 @@
     margin-left: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: inherit;
   }

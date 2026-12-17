@@ -60,10 +60,9 @@
     aspect-ratio: 1;
     flex: none;
     display: grid;
-    border-radius: 10px;
+    border-radius: var(--radius);
     overflow: hidden;
     background: var(--raised);
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
   }
   .cover.mosaic {
     grid-template-columns: 1fr 1fr;
@@ -119,7 +118,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0 1.25rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-weight: 500;
   }
   .primary {

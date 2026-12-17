@@ -66,7 +66,7 @@
     height: 2.75rem;
     padding: 0 0.75rem 0 1rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: var(--raised);
     color: var(--text-muted);
     cursor: text;

@@ -82,7 +82,7 @@
     gap: 0.5rem;
     padding: 0 1rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     font-size: var(--text-sm);
     font-weight: 500;
@@ -122,7 +122,7 @@
     margin-left: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: inherit;
   }

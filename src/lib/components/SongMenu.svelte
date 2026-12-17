@@ -70,7 +70,7 @@
     width: 14.5rem;
     padding: 0.375rem;
     border: 1px solid var(--border-strong);
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow);
