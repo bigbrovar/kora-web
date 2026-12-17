@@ -109,7 +109,7 @@
   <main id="main" tabindex="-1" bind:this={main}>
     <div class="topbar">
       {#if detail}
-        <a class="back" class:on-photo={app.where.page === "artist"} href="#/{section.id}" onclick={back}><Icon name="back" size={18} />{section.label}</a>
+        <a class="back" href="#/{section.id}" onclick={back}><Icon name="back" size={18} />{section.label}</a>
       {:else}
         {#if !ownTitle && !["favorites", "radio", "apps"].includes(section.id)}
           <a class="back to-music" href="#/music"><Icon name="back" size={18} />Music</a>
@@ -314,15 +314,6 @@
     background: var(--hover);
     color: var(--text);
   }
-  /* Over the artist's header photo, whatever the theme. */
-  .back.on-photo {
-    background: rgba(20, 18, 15, 0.45);
-    color: #f2eee8;
-  }
-  .back.on-photo:hover {
-    background: rgba(20, 18, 15, 0.65);
-    color: #fff;
-  }
   .muted {
     position: relative;
     color: var(--text-muted);
@@ -390,11 +381,6 @@
     }
     .top-search {
       display: none;
-    }
-    /* The phone's artist page has no photo behind the back link. */
-    .back.on-photo {
-      background: none;
-      color: var(--text-2);
     }
     .to-music {
       display: inline-flex;
