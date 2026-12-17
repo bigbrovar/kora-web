@@ -77,7 +77,7 @@
 <style>
   #phone-menu {
     position: fixed;
-    inset: 0 0 calc(50px + env(safe-area-inset-bottom)) auto;
+    inset: 0 0 calc(4rem + env(safe-area-inset-bottom)) auto;
     width: min(80%, 300px);
     height: auto;
     max-height: none;
@@ -108,7 +108,7 @@
   }
   /* Dims the page, not the player bar under the menu. */
   #phone-menu::backdrop {
-    inset: 0 0 calc(50px + env(safe-area-inset-bottom)) 0;
+    inset: 0 0 calc(4rem + env(safe-area-inset-bottom)) 0;
     background: rgba(0, 0, 0, 0.45);
   }
   #phone-menu :global(svg) {

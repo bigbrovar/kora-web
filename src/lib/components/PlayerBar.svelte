@@ -1,8 +1,8 @@
 <!--
-  The now-playing bar along the bottom. The artwork and titles are one
-  button that opens the Now Playing sheet. On a phone the bar shrinks to
-  artwork, titles, play/pause and next, with a thin progress line on top;
-  the sheet has the rest.
+  The player bar along the bottom, the same at every size: the cover and
+  the song (one button that opens Now Playing) and play/pause. With room
+  it adds previous, next, the time bar, the queue and volume; on a phone
+  it has the menu button and a thin progress line on top instead.
 -->
 <script lang="ts">
   import { app } from "../app.svelte";
@@ -38,7 +38,7 @@
       {:else}<Icon name="disc" size={24} />{/if}
     </span>
     <span class="meta">
-      <span class="title">{s.title || (s.count ? "" : "Nothing playing")}</span>
+      <span class="title" class:on={!!s.title}>{s.title || (s.count ? "" : "Nothing playing")}</span>
       <span class="artist">{[s.artist, s.album].filter(Boolean).join(" · ")}</span>
     </span>
   </button>
@@ -65,8 +65,13 @@
     <button class="icon" aria-label={playing ? "Pause" : "Play"} disabled={!s.count} onclick={() => app.togglePlay()}>
       <Icon name={playing ? "pause" : "play"} size={24} />
     </button>
-    <button class="icon" aria-label="Next track" disabled={!s.count} onclick={() => app.next()}>
-      <Icon name="next" size={22} />
+    <button
+      class="icon"
+      popovertarget="phone-menu"
+      aria-label={app.phoneMenuOpen ? "Close menu" : "Menu"}
+      aria-expanded={app.phoneMenuOpen}
+    >
+      <Icon name={app.phoneMenuOpen ? "close" : "menu"} size={24} />
     </button>
   </div>
 </footer>
@@ -78,11 +83,11 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     align-items: center;
     gap: 1.5rem;
-    min-height: 5.75rem;
-    padding: 0.75rem 1.5rem;
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    min-height: 4.5rem;
+    padding: 0.5rem 1.5rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     border-top: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--bg);
   }
   .progress {
     display: none;
@@ -104,11 +109,11 @@
   }
   .art {
     flex: none;
-    width: 60px;
-    height: 60px;
+    width: 48px;
+    height: 48px;
     display: grid;
     place-items: center;
-    border-radius: 6px;
+    border-radius: 4px;
     overflow: hidden;
     background: var(--raised);
     color: var(--text-muted);
@@ -131,6 +136,10 @@
   }
   .title {
     font-weight: 600;
+  }
+  /* The one accent: this is what is playing. */
+  .title.on {
+    color: var(--playing);
   }
   .artist {
     font-size: var(--text-sm);
@@ -187,20 +196,19 @@
   }
 
   @media (max-width: 720px) {
-    /* The phone has its own bar (PhoneBar). */
-    .bar {
-      display: none !important;
-    }
     .bar {
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.5rem;
-      min-height: 0;
-      margin: 0 0.5rem max(0.5rem, env(safe-area-inset-bottom));
-      padding: 0.5rem;
-      border: none;
-      border-radius: 14px;
-      background: var(--selected);
-      overflow: hidden;
+      gap: 0.25rem;
+      min-height: 4rem;
+      padding: 0 0.5rem 0 1.25rem;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .track {
+      min-height: 4rem;
+      border-radius: 0;
+    }
+    .track:hover {
+      background: none;
     }
     .center,
     .right {
@@ -212,13 +220,13 @@
     .progress {
       display: block;
       position: absolute;
-      inset: auto 0.75rem 0 0.75rem;
+      inset: -1px 0 auto 0;
       height: 2px;
-      background: linear-gradient(to right, var(--accent) var(--p), var(--border-strong) var(--p));
+      background: linear-gradient(to right, var(--text) var(--p), transparent var(--p));
     }
     .art {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
     }
   }
 </style>
