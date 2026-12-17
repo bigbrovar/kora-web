@@ -433,7 +433,7 @@
     font-weight: 500;
   }
   li.playing .title {
-    color: var(--accent-text);
+    color: var(--playing);
     font-weight: 600;
   }
   .artist {
@@ -473,13 +473,9 @@
     }
   }
 
-  /* Beside Now Playing: on the artwork-tinted background. */
-  .nowplaying {
-    border-radius: 14px;
-    background: rgba(0, 0, 0, 0.22);
-  }
+  /* Beside Now Playing: no panel of its own. */
   .nowplaying li.dragging {
-    background: #2a2622;
+    background: var(--raised);
   }
   .page header {
     padding: 0 0.25rem 0.75rem;

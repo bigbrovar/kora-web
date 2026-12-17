@@ -87,11 +87,6 @@
   }
 </script>
 
-{#if album}
-  <div class="backdrop" aria-hidden="true">
-    <img src={album.art} alt="" />
-  </div>
-{/if}
 
 <div class="page">
   {#if loading && !album}
@@ -197,35 +192,6 @@
 <SongMenu bind:this={menu} />
 
 <style>
-  /* The blurred cover behind the top of the page. */
-  .backdrop {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 34rem;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .backdrop img {
-    position: absolute;
-    left: -10%;
-    top: -40%;
-    width: 120%;
-    height: 160%;
-    object-fit: cover;
-    filter: blur(70px) saturate(1.15);
-    opacity: 0.5;
-  }
-  .backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(to bottom, transparent 55%, var(--bg)),
-      color-mix(in srgb, var(--bg) 35%, transparent);
-  }
   .page {
     position: relative;
     z-index: 1;
@@ -399,7 +365,7 @@
     white-space: nowrap;
   }
   .current .title {
-    color: var(--accent-text);
+    color: var(--playing);
     font-weight: 600;
   }
   .guest {
@@ -437,7 +403,7 @@
   .eq i {
     width: 3px;
     height: 100%;
-    background: var(--accent-text);
+    background: var(--playing);
     animation: eq 0.9s ease-in-out infinite;
   }
   .eq i:nth-child(2) {
@@ -552,9 +518,6 @@
      beside the title, square black-and-white buttons, 46px rows with
      hairlines, no blurred backdrop, no cards. */
   @media (max-width: 720px) {
-    .backdrop {
-      display: none;
-    }
     .head {
       flex-wrap: nowrap;
       align-items: flex-end;
@@ -675,11 +638,7 @@
       color: var(--calm-muted);
     }
     .current .title {
-      color: var(--calm-text);
       font-weight: 600;
-    }
-    .eq i {
-      background: var(--calm-text);
     }
     .time,
     .guest {

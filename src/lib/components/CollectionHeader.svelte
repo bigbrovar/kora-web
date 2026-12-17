@@ -28,9 +28,6 @@
     <div class="info"><span class="line short"></span><span class="line"></span></div>
   </div>
 {:else}
-{#if covers.length}
-  <div class="backdrop" aria-hidden="true"><img src={covers[0]} alt="" /></div>
-{/if}
 
 <header class="head">
   <div class="cover" class:mosaic={tiles.length === 4} aria-hidden="true">
@@ -49,34 +46,6 @@
 {/if}
 
 <style>
-  .backdrop {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 30rem;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .backdrop img {
-    position: absolute;
-    left: -10%;
-    top: -40%;
-    width: 120%;
-    height: 160%;
-    object-fit: cover;
-    filter: blur(70px) saturate(1.15);
-    opacity: 0.45;
-  }
-  .backdrop::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(to bottom, transparent 55%, var(--bg)),
-      color-mix(in srgb, var(--bg) 35%, transparent);
-  }
   .head {
     position: relative;
     z-index: 1;

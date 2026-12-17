@@ -30,7 +30,7 @@
     {#if artist.art && !failed}
       <img src={artist.art} alt="" loading="lazy" decoding="async" onload={() => (loaded = true)} onerror={() => (failed = true)} />
     {:else}
-      <span class="initial display" aria-hidden="true">{initialOf(artist.title)}</span>
+      <span class="initial" aria-hidden="true">{initialOf(artist.title)}</span>
     {/if}
   </span>
   <span class="name" title={artist.title}>{artist.title}</span>

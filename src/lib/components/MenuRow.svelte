@@ -109,7 +109,7 @@
     font-weight: 500;
   }
   .current .title {
-    color: var(--accent-text);
+    color: var(--playing);
   }
   .sub {
     color: var(--text-muted);

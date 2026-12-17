@@ -1,93 +1,86 @@
-/* Kora's look: a warm "listening room". Fraunces for titles, Inter for
-   everything else, amber as the one accent. Dark and light follow the
-   system setting. Fonts are bundled, so nothing loads from the internet. */
+/* Kora's look: one design for every screen size, from first principles
+   (mockup: https://claude.ai/artifact/HreDSzQ2hSnEMbNBkk6iM4). Content
+   first; one typeface (Inter); black, white and greys; amber only for what
+   is playing; no backdrops, shadows or cards. Dark and light follow the
+   system setting. The font is bundled, so nothing loads from the internet. */
 @import "@fontsource-variable/inter/index.css";
-@import "@fontsource-variable/fraunces/opsz.css";
-/* Metropolis, the phone's typeface (as HiFiBerryOS used): Medium (500)
-   for text, SemiBold (600) for titles and labels. */
-@import "@fontsource/metropolis/500.css";
-@import "@fontsource/metropolis/600.css";
 
 :root {
   color-scheme: light dark;
-  /* Light: warm paper. */
-  --bg: #f5f1ea;
-  --surface: #fffdf9;
-  --raised: #ece6dc;
-  --hover: rgba(60, 40, 20, 0.07);
-  --selected: rgba(60, 40, 20, 0.1);
-  --border: rgba(60, 40, 20, 0.12);
-  --border-strong: rgba(60, 40, 20, 0.24);
-  --text: #1e1a16;
-  --text-2: #463f37;
-  --text-muted: #685f55;
-  /* Amber: a fill with dark text on it, and a darker shade for amber text. */
-  --accent: #e8a33d;
-  --on-accent: #14120f;
-  --accent-text: #86500c;
-  --accent-ring: rgba(232, 163, 61, 0.45);
-  --play-bg: #1e1a16;
-  --play-fg: #f5f1ea;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --raised: #f3f3f3;
+  --hover: rgba(0, 0, 0, 0.05);
+  --selected: rgba(0, 0, 0, 0.07);
+  --border: #e4e4e4;
+  --border-strong: #cfcfcf;
+  --text: #111111;
+  --text-2: #333333;
+  --text-muted: #6b6b6b;
+  /* The main action is a fill in the text colour. */
+  --accent: #111111;
+  --on-accent: #ffffff;
+  --accent-text: #111111;
+  --accent-ring: rgba(0, 0, 0, 0.18);
+  /* The one accent: only for what is playing. */
+  --playing: #b45309;
+  --play-bg: #111111;
+  --play-fg: #ffffff;
   --ok: #2e7d32;
   --warn: #9a5b00;
   --danger: #b3261e;
-  --shadow: 0 16px 40px rgba(40, 25, 10, 0.18), 0 2px 8px rgba(40, 25, 10, 0.08);
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
-  --radius: 10px;
+  /* Only for things that float over the page (menus, sheets). */
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+  --radius: 8px;
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+  --font-display: var(--font);
 
-  /* The phone's look, after HiFiBerryOS (Beocreate 2, beostyle2018.css):
-     black on white (white on #222), a dark control panel, hairlines,
-     Metropolis. Grey text is darker than their 50% black, which fails
-     contrast. Used by the phone screens only. */
-  --calm-bg: #ffffff;
-  --calm-text: #000000;
-  --calm-muted: #6b6b6b;
-  --calm-faint: #9a9a9a;
-  --calm-line: rgba(0, 0, 0, 0.1);
-  --calm-raised: rgba(0, 0, 0, 0.05);
-  --calm-panel: #222222;
-  --calm-panel-muted: #a3a3a3;
-  --calm-font: Metropolis, "Inter Variable", system-ui, sans-serif;
+  /* Older names from the phone's first redesign, kept while its screens
+     move to the tokens above. */
+  --calm-bg: var(--bg);
+  --calm-text: var(--text);
+  --calm-muted: var(--text-muted);
+  --calm-faint: #8a8a8a;
+  --calm-line: var(--border);
+  --calm-raised: var(--raised);
+  --calm-panel: #111111;
+  --calm-panel-muted: #a0a0a0;
+  --calm-font: var(--font);
   --calm-ease: cubic-bezier(0.18, 0, 0, 1);
-  /* Never below 12px: small text must stay legible at 100% scale. */
+  /* Four sizes. Never below 12px: small text must stay legible. */
   --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
+  --text-sm: 0.8125rem;
   --text-md: 0.9375rem;
   --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --calm-bg: #222222;
-    --calm-text: #ffffff;
-    --calm-muted: #a3a3a3;
-    --calm-faint: #7d7d7d;
-    --calm-line: rgba(255, 255, 255, 0.1);
-    --calm-raised: rgba(255, 255, 255, 0.08);
-    --calm-panel: #000000;
-    /* Dark: warm charcoal, as in the mockup. */
-    --bg: #14120f;
-    --surface: #1c1a17;
-    --raised: #201d19;
-    --hover: rgba(255, 240, 220, 0.06);
-    --selected: #2a2622;
-    --border: #2a2622;
-    --border-strong: #3a352f;
-    --text: #f2eee8;
-    --text-2: #cfc9bf;
-    --text-muted: #a39e95;
-    --accent: #e8a33d;
-    --on-accent: #14120f;
-    --accent-text: #e8a33d;
-    --accent-ring: rgba(232, 163, 61, 0.4);
-    --play-bg: #f2eee8;
-    --play-fg: #14120f;
+    --bg: #111111;
+    --surface: #111111;
+    --raised: #1e1e1e;
+    --hover: rgba(255, 255, 255, 0.06);
+    --selected: rgba(255, 255, 255, 0.1);
+    --border: #2c2c2c;
+    --border-strong: #444444;
+    --text: #f2f2f2;
+    --text-2: #d4d4d4;
+    --text-muted: #a0a0a0;
+    --accent: #f2f2f2;
+    --on-accent: #111111;
+    --accent-text: #f2f2f2;
+    --accent-ring: rgba(255, 255, 255, 0.25);
+    --playing: #f0a63a;
+    --play-bg: #f2f2f2;
+    --play-fg: #111111;
     --ok: #8fd694;
     --warn: #f0b860;
     --danger: #f2a7a1;
-    --shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.4);
+    --calm-faint: #7d7d7d;
+    --calm-panel: #000000;
   }
 }
 
@@ -111,11 +104,10 @@ body {
 
 h1,
 h2,
-.display {
-  font-family: var(--font-display);
+h3 {
+  font-family: var(--font);
   font-weight: 600;
   letter-spacing: -0.01em;
-  font-optical-sizing: auto;
 }
 
 button {
@@ -151,23 +143,5 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* On a phone the whole app takes the phone's typeface (HiFiBerryOS's
-   Metropolis): Medium for text, SemiBold for headings. */
-@media (max-width: 720px) {
-  body {
-    font-family: var(--calm-font);
-    font-weight: 500;
-    -webkit-font-smoothing: antialiased;
-  }
-  h1,
-  h2,
-  h3,
-  .display {
-    font-family: var(--calm-font);
-    font-weight: 600;
-    letter-spacing: 0;
   }
 }
