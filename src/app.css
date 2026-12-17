@@ -36,18 +36,6 @@
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font);
 
-  /* Older names from the phone's first redesign, kept while its screens
-     move to the tokens above. */
-  --calm-bg: var(--bg);
-  --calm-text: var(--text);
-  --calm-muted: var(--text-muted);
-  --calm-faint: #8a8a8a;
-  --calm-line: var(--border);
-  --calm-raised: var(--raised);
-  --calm-panel: #111111;
-  --calm-panel-muted: #a0a0a0;
-  --calm-font: var(--font);
-  --calm-ease: cubic-bezier(0.18, 0, 0, 1);
   /* Four sizes. Never below 12px: small text must stay legible. */
   --text-xs: 0.8125rem;
   --text-sm: 0.8125rem;
@@ -79,8 +67,6 @@
     --warn: #f0b860;
     --danger: #f2a7a1;
     --shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.4);
-    --calm-faint: #7d7d7d;
-    --calm-panel: #000000;
   }
 }
 

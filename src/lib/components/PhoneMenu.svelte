@@ -1,10 +1,9 @@
 <!--
-  The phone's menu, as HiFiBerryOS's (nav.full on a phone): a dark panel
-  that slides in from the right, 80% wide up to 300px, above the player
-  bar, with the page dimmed behind. Kora's sections, then the chosen
-  player's: its players and sync, and playback (shuffle, repeat, when the
-  queue ends), which open the playback sheet. The bar's menu button
-  toggles it; Esc or a tap outside closes it (a popover).
+  The phone's menu: a panel that slides in from the right, above the
+  player bar, with the page dimmed behind. Kora's sections, then the
+  chosen player's: its players and sync, and playback (shuffle, repeat,
+  when the queue ends), which open the playback sheet. The bar's menu
+  button toggles it; Esc or a tap outside closes it (a popover).
 -->
 <script lang="ts">
   import { app } from "../app.svelte";
@@ -89,12 +88,11 @@
     border-left: 1px solid var(--border);
     overflow-y: auto;
     box-shadow: var(--shadow);
-    font-family: var(--calm-font);
     font-size: var(--text-md);
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
     transition:
-      transform 0.5s var(--calm-ease),
+      transform 0.5s cubic-bezier(0.18, 0, 0, 1),
       overlay 0.5s allow-discrete,
       display 0.5s allow-discrete;
     transform: translateX(100%);
@@ -160,7 +158,6 @@
   }
   h2 {
     margin: 24px 20px 2px;
-    font-family: var(--calm-font);
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--text-muted);
