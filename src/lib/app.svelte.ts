@@ -66,7 +66,7 @@ const DETAIL_PAGES: Record<string, Route> = {
 const MENU_SECTIONS: Route[] = ["favorites", "radio", "apps"];
 
 /** Pages of their own, outside the sidebar: their titles. */
-export const OWN_PAGES: Record<string, string> = { search: "Search", queue: "Queue" };
+export const OWN_PAGES: Record<string, string> = { search: "Search", queue: "Queue", music: "Music" };
 
 export interface Location {
   /** The page: a sidebar section, a detail page such as "album", or one of

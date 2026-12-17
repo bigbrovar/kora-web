@@ -29,6 +29,7 @@
   import PlaylistView from "./lib/views/PlaylistView.svelte";
   import BrowseView from "./lib/views/BrowseView.svelte";
   import MenuRootsView from "./lib/views/MenuRootsView.svelte";
+  import MusicView from "./lib/views/MusicView.svelte";
   import { menuPlace, roots, type MenuSection } from "./lib/plugins.svelte";
 
   app.start();
@@ -111,6 +112,9 @@
       {#if detail}
         <a class="back" class:on-photo={app.where.page === "artist"} href="#/{section.id}" onclick={back}><Icon name="back" size={18} />{section.label}</a>
       {:else}
+        {#if !ownTitle && !["favorites", "radio", "apps"].includes(section.id)}
+          <a class="back to-music" href="#/music"><Icon name="back" size={18} />Music</a>
+        {/if}
         <h1 class="page-title">{ownTitle || section.label}</h1>
       {/if}
       <div class="top-search"><SearchBox /></div>
@@ -173,6 +177,8 @@
         <PlaylistsView />
       {:else if app.where.page === "search"}
         <SearchView />
+      {:else if app.where.page === "music"}
+        <MusicView />
       {:else if app.where.page === "queue"}
         <div class="queue-page"><QueuePanel variant="page" /></div>
       {:else}
@@ -302,6 +308,10 @@
     font-size: var(--text-sm);
     text-decoration: none;
   }
+  /* Only a phone needs a way back to the Music screen: a desktop has the sidebar. */
+  .to-music {
+    display: none;
+  }
   .back:hover {
     background: var(--hover);
     color: var(--text);
@@ -382,6 +392,11 @@
     }
     .top-search {
       display: none;
+    }
+    .to-music {
+      display: inline-flex;
+      flex-basis: 100%;
+      margin-left: -0.5rem;
     }
     main {
       padding: 1rem 1.125rem 1.5rem;

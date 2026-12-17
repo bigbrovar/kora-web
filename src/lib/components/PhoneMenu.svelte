@@ -13,7 +13,7 @@
   let menu: HTMLElement;
 
   const SECTIONS = [
-    { label: "Music", icon: "shelf", href: "#/albums", on: () => !["favorites", "radio", "apps", "queue"].includes(app.where.section || app.where.page) },
+    { label: "Music", icon: "shelf", href: "#/music", on: () => !["favorites", "radio", "apps", "queue", "search"].includes(app.where.section || app.where.page) },
     { label: "Up next", icon: "queue", href: "#/queue", on: () => app.where.page === "queue" },
     { label: "Favorites", icon: "star", href: "#/favorites", on: () => app.where.section === "favorites" },
     { label: "Radio", icon: "radio", href: "#/radio", on: () => app.where.section === "radio" },
