@@ -65,10 +65,12 @@
   const quality = $derived(details[0]?.quality ?? "");
   const credits = $derived(albumCredits(tracks));
   const meta = $derived(
-    ["Album", album?.extra.year ? String(album.extra.year) : "", tracks.length ? `${tracks.length} songs` : "", totalMinutes ? `${totalMinutes} min` : ""]
+    [album?.extra.year ? String(album.extra.year) : "", tracks.length ? `${tracks.length} songs` : "", totalMinutes ? `${totalMinutes} min` : ""]
       .filter(Boolean)
       .join(" · "),
   );
+  /* Genres and the file quality: a second quiet line. */
+  const about = $derived([...genres, quality].filter(Boolean).join(" · "));
   const bigArt = $derived(album?.art.replace("cover_300x300_o", "cover_600x600_o") ?? "");
 
   function guests(t: Item): string {
@@ -77,6 +79,17 @@
   }
 
   let menu: SongMenu;
+
+  /* One main action (Play); the rest sits behind "...". */
+  function openAlbumMenu(e: MouseEvent) {
+    if (!album) return;
+    const a = album;
+    menu.open(e.currentTarget as HTMLElement, a.title, [
+      { label: "Play next", icon: "next", run: () => app.play(a, "insert") },
+      { label: "Add to queue", icon: "list", run: () => app.play(a, "add") },
+      { label: "Shuffle", icon: "shuffle", run: () => app.shufflePlay(a) },
+    ]);
+  }
 
   function openMenu(e: MouseEvent, t: Item, index: number) {
     menu.open(e.currentTarget as HTMLElement, t.title, [
@@ -88,7 +101,7 @@
 </script>
 
 
-<div class="page">
+<div class="page" class:loaded={!!album}>
   {#if loading && !album}
     <div class="skeleton" aria-busy="true" aria-label="Loading album">
       <div class="sk-cover"></div>
@@ -102,23 +115,19 @@
     <header class="head">
       <div class="cover"><Cover src={bigArt} alt="Cover of {album.title}" /></div>
       <div class="info">
-        <p class="meta">{meta}</p>
         <h1>{album.title}</h1>
         {#if album.subtitle}
           {#if album.extra.artistId}
             <a class="artist" href="#/artist/{album.extra.artistId}">{album.subtitle}</a>
           {:else}<p class="artist">{album.subtitle}</p>{/if}
         {/if}
-        {#if genres.length || quality}
-          <ul class="chips" aria-label="About this album">
-            {#each genres as g (g)}<li>{g}</li>{/each}
-            {#if quality}<li class="quality">{quality}</li>{/if}
-          </ul>
-        {/if}
+        <p class="meta">{meta}</p>
+        {#if about}<p class="meta">{about}</p>{/if}
         <div class="actions">
           <button class="primary" onclick={() => album && app.play(album)}><Icon name="play" size={18} />Play</button>
-          <button class="secondary" onclick={() => album && app.play(album, "insert")}>Play next</button>
-          <button class="secondary" onclick={() => album && app.play(album, "add")}>Add to queue</button>
+          <button class="secondary" aria-label="More for {album.title}" aria-haspopup="menu" onclick={openAlbumMenu}>
+            <Icon name="more" size={20} />
+          </button>
         </div>
       </div>
     </header>
@@ -192,46 +201,40 @@
 <SongMenu bind:this={menu} />
 
 <style>
-  .page {
-    position: relative;
-    z-index: 1;
-  }
+  /* One layout that reflows. Wide: the cover, names and Play in a left
+     column that stays put, the songs beside it. Narrow: a small cover
+     beside the names, then Play, then the songs. */
   .head {
-    display: flex;
-    gap: 2.5rem;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    margin-top: 1rem;
-  }
-  .cover {
-    width: 18.75rem;
-    flex: none;
-    border-radius: var(--radius);
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.125rem 1rem;
+    align-items: end;
+    margin-top: 0.5rem;
   }
   .cover :global(.cover) {
-    border-radius: var(--radius);
+    border-radius: 6px;
   }
+  /* The names sit beside the cover; Play goes under both. */
   .info {
-    flex: 1;
-    min-width: 18rem;
+    display: contents;
   }
+  h1,
+  .artist,
   .meta {
-    margin: 0;
-    color: var(--text-2);
-    font-size: var(--text-sm);
+    grid-column: 2;
+  }
+  .cover {
+    grid-row: 1 / span 4;
+    align-self: end;
   }
   h1 {
-    margin: 0.375rem 0 0.25rem;
-    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
   .artist {
-    display: inline-block;
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 500;
     color: var(--text);
     text-decoration: none;
   }
@@ -239,77 +242,56 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .chips {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.875rem 0 0;
-    padding: 0;
-  }
-  .chips li {
-    padding: 0.25rem 0.75rem;
-    /* Mixed from the text colour so it shows on any blurred cover. */
-    border: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
-    border-radius: var(--radius);
-    color: var(--text-2);
-    font-size: var(--text-xs);
-  }
-  .chips .quality {
-    border-color: transparent;
-    background: var(--raised);
+  .meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
   }
   .actions {
+    grid-column: 1 / -1;
     display: flex;
-    gap: 0.75rem;
-    margin-top: 1.375rem;
-    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1rem;
   }
   .actions button {
-    height: 3rem;
+    height: 2.75rem;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    padding: 0 1.25rem;
     border-radius: var(--radius);
-    font-weight: 500;
   }
   .primary {
-    padding: 0 1.625rem !important;
+    flex: 1;
+    max-width: 20rem;
     border: none;
     background: var(--accent);
     color: var(--on-accent);
-    font-weight: 600 !important;
-  }
-  .primary:hover {
-    filter: brightness(1.06);
+    font-weight: 600;
   }
   .secondary {
-    border: 1px solid color-mix(in srgb, var(--text) 32%, transparent);
-    background: color-mix(in srgb, var(--bg) 25%, transparent);
+    flex: none;
+    width: 2.75rem;
+    border: 1px solid var(--border-strong);
+    background: none;
   }
   .secondary:hover {
     background: var(--hover);
   }
 
   .body {
+    margin-top: 1rem;
     display: flex;
-    gap: 3rem;
-    margin-top: 2.5rem;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 2rem;
   }
-  .songs {
-    flex: 999 1 35rem;
-    min-width: 0;
-  }
-  .disc {
-    margin: 1.25rem 0 0.5rem 0.75rem;
-    font-family: var(--font);
+  .disc,
+  aside h2 {
+    margin: 1.25rem 0 0.25rem;
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--text-muted);
     letter-spacing: 0;
+    color: var(--text-muted);
   }
   .disc:first-child {
     margin-top: 0;
@@ -322,31 +304,23 @@
   li {
     display: flex;
     align-items: center;
-    border-radius: 8px;
-  }
-  li:hover {
-    background: var(--hover);
-  }
-  li.current {
-    background: var(--selected);
+    border-bottom: 1px solid var(--border);
   }
   .song {
     flex: 1;
     min-width: 0;
-    min-height: 3.25rem;
+    min-height: 3rem;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 0.375rem 0.75rem;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
     border: none;
-    border-radius: 8px;
     background: none;
     text-align: left;
   }
   .num {
-    width: 1.75rem;
+    width: 1.5rem;
     flex: none;
-    text-align: right;
     color: var(--text-muted);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
@@ -363,28 +337,30 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .current .title {
+  .current .title,
+  .current .num {
     color: var(--playing);
+  }
+  .current .title {
     font-weight: 600;
   }
-  .guest {
-    color: var(--text-muted);
-    font-size: var(--text-xs);
-  }
+  .guest,
   .time {
     color: var(--text-muted);
     font-size: var(--text-sm);
+  }
+  .time {
     font-variant-numeric: tabular-nums;
   }
   .more {
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-right: 0.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.625rem;
     display: grid;
     place-items: center;
     border: none;
-    border-radius: 50%;
+    border-radius: var(--radius);
     background: none;
     color: var(--text-muted);
   }
@@ -426,24 +402,18 @@
   }
 
   aside {
-    flex: 1 1 18rem;
-    min-width: 16rem;
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 1.5rem;
   }
   aside h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.375rem;
-  }
-  .panel {
-    padding: 0;
+    margin-top: 0;
   }
   dl {
     margin: 0;
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 0.5rem 1rem;
+    gap: 0.375rem 1rem;
     font-size: var(--text-sm);
   }
   dt {
@@ -454,38 +424,35 @@
     overflow-wrap: anywhere;
   }
   .note {
-    margin: 0.75rem 0 0;
+    margin: 0.5rem 0 0;
     color: var(--text-muted);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
   }
   .all-by {
-    display: inline-block;
-    margin: -0.375rem 0 0.75rem;
-    color: var(--accent-text);
-    font-size: var(--text-sm);
+    display: none;
   }
   .more-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
     gap: 1rem;
   }
   .mini {
     min-width: 0;
-    /* The play button needs to know the cover's size: a third of the row. */
+    /* The play button needs to know the cover's size. */
     container-type: inline-size;
     --cover-size: 100cqw;
   }
 
   .skeleton {
     display: flex;
-    gap: 2.5rem;
+    gap: 1rem;
     align-items: flex-end;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
   }
   .sk-cover {
-    width: 18.75rem;
+    width: 7.5rem;
     aspect-ratio: 1;
-    border-radius: var(--radius);
+    border-radius: 6px;
     background: var(--raised);
   }
   .sk-lines {
@@ -495,13 +462,10 @@
   }
   .sk-lines span {
     display: block;
-    width: 22rem;
-    height: 1.25rem;
-    border-radius: 6px;
+    width: min(14rem, 50vw);
+    height: 1rem;
+    border-radius: 4px;
     background: var(--raised);
-  }
-  .sk-lines span:nth-child(2) {
-    height: 3rem;
   }
   .muted {
     color: var(--text-muted);
@@ -510,176 +474,39 @@
     color: var(--danger);
   }
 
-  /* A phone: HiFiBerryOS style (the option B mockup). A small square cover
-     beside the title, square black-and-white buttons, 46px rows with
-     hairlines, no blurred backdrop, no cards. */
-  @media (max-width: 720px) {
-    .head {
-      flex-wrap: nowrap;
-      align-items: flex-end;
-      gap: 1rem;
-      margin-top: 0.5rem;
+  /* Room for two columns. */
+  @media (min-width: 64rem) {
+    .page.loaded {
       display: grid;
-      grid-template-columns: 100px minmax(0, 1fr);
+      grid-template-columns: 18.75rem minmax(0, 45rem);
+      gap: 3.5rem;
+      align-items: start;
+      margin-top: 0.5rem;
+    }
+    .head {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+      margin-top: 0;
     }
     .cover {
-      width: 100px;
-      border-radius: 0;
-    }
-    .cover :global(.cover) {
-      border-radius: 0;
-    }
-    /* The text sits beside the cover; chips and buttons go under both. */
-    .info {
-      display: contents;
-    }
-    .meta,
-    h1,
-    .artist {
-      grid-column: 2;
-    }
-    .meta {
-      align-self: end;
-      order: 3;
-      color: var(--calm-muted);
-      font-size: 0.8rem;
+      align-self: stretch;
+      margin-bottom: 1rem;
     }
     h1 {
-      order: 1;
-      margin: 0;
-      font-size: 1.6rem;
-      font-weight: 600;
-      line-height: 1.15;
-      letter-spacing: 0;
+      font-size: var(--text-xl);
     }
     .artist {
-      order: 2;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-    .cover {
-      grid-row: 1 / span 3;
-      align-self: end;
-    }
-    .chips,
-    .actions {
-      grid-column: 1 / -1;
-      order: 4;
-    }
-    .chips {
-      margin-top: 0.25rem;
-      gap: 0.375rem;
-    }
-    .chips li {
-      padding: 0.125rem 0.5rem;
-      border: none;
-      border-radius: 0;
-      background: var(--calm-raised);
-      color: var(--calm-muted);
+      font-size: var(--text-lg);
     }
     .actions {
-      margin-top: 0.25rem;
-      gap: 0.625rem;
+      margin-top: 1rem;
     }
-    .actions button {
-      height: 35px;
-      padding: 0 1rem !important;
-      border: none;
-      border-radius: 0;
-      background: var(--calm-raised);
-      color: var(--calm-text);
-      font-size: 0.8rem;
-      font-weight: 600 !important;
-    }
-    .actions .primary {
-      background: var(--calm-text);
-      color: var(--calm-bg);
-    }
-    .actions :global(svg) {
-      display: none;
-    }
-
     .body {
-      margin-top: 1.5rem;
-      gap: 1.75rem;
-    }
-    .disc,
-    aside h2 {
-      margin: 1.5rem 0 2px;
-      font-family: var(--calm-font);
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--calm-muted);
-    }
-    li {
-      border-radius: 0;
-      border-bottom: 1px solid var(--calm-line);
-    }
-    li:hover,
-    li.current {
-      background: none;
-    }
-    .song {
-      min-height: 46px;
-      gap: 0.75rem;
-      padding: 0;
-      border-radius: 0;
-    }
-    .num {
-      width: 1.375rem;
-      text-align: left;
-      color: var(--calm-muted);
-    }
-    .current .title {
-      font-weight: 600;
-    }
-    .time,
-    .guest {
-      color: var(--calm-muted);
-    }
-    .more {
-      margin-right: -0.5rem;
-      border-radius: 0;
-    }
-    aside {
-      gap: 0.5rem;
-    }
-    .panel {
-      padding: 0;
-      border: none;
-      border-radius: 0;
-      background: none;
-    }
-    dl {
-      gap: 0;
-      grid-template-columns: minmax(0, 1fr);
-    }
-    dt {
-      padding-top: 0.625rem;
-      color: var(--calm-muted);
-      font-size: 0.8rem;
-    }
-    dd {
-      padding-bottom: 0.625rem;
-      border-bottom: 1px solid var(--calm-line);
-      font-size: 1rem;
-    }
-    .all-by {
-      display: none;
-    }
-    .skeleton {
-      flex-direction: row;
-      gap: 1rem;
-    }
-    .sk-cover {
-      width: 100px;
-      border-radius: 0;
-    }
-    .sk-lines span {
-      width: min(12rem, 50vw);
-      border-radius: 0;
+      margin-top: 0;
     }
   }
 </style>
