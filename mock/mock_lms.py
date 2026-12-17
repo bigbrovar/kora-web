@@ -221,6 +221,9 @@ class Player:
         self.id, self.name, self.model = pid, name, model
         self.queue, self.index, self.mode = [], 0, "stop"
         self.volume, self.shuffle, self.repeat, self.power = 55, 0, 0, 1
+        # Like a bit-perfect squeezelite: digital volume control off, so LMS
+        # reports use_volume_control 0 and the volume stays at 100.
+        self.fixed_volume = False
         self.stamp, self._pos, self._since = time.time(), 0.0, time.time()
 
     def pos(self):
@@ -253,6 +256,8 @@ class Player:
 players = {p.id: p for p in (Player("aa:bb:cc:00:00:01", "Living Room", "Squeezebox Touch"),
                              Player("aa:bb:cc:00:00:02", "Kitchen", "piCorePlayer"),
                              Player("aa:bb:cc:00:00:03", "Study", "SqueezeLite"))}
+# Study is the bit-perfect one: its amplifier sets the volume.
+players["aa:bb:cc:00:00:03"].fixed_volume = True
 
 
 # Sync groups, master first. As in Slim/Player/StreamingController.pm:
@@ -415,8 +420,10 @@ def handle(pid, cmd):
     if name == "status":
         pos = pl.pos()
         res = {"player_name": pl.name, "player_connected": 1, "power": pl.power, "mode": pl.mode,
-               "time": pos, "mixer volume": pl.volume, "playlist shuffle": pl.shuffle,
+               "time": pos, "mixer volume": 100 if pl.fixed_volume else pl.volume, "playlist shuffle": pl.shuffle,
                "playlist repeat": pl.repeat, "playlist_cur_index": pl.index,
+               "digital_volume_control": 0 if pl.fixed_volume else 1,
+               "use_volume_control": 0 if pl.fixed_volume else 1,
                "playlist_timestamp": pl.stamp, "playlist_tracks": len(pl.queue)}
         g = group_of(pl.id)
         if g:

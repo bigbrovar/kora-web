@@ -52,7 +52,7 @@ export function emptyStatus(playerId = ""): PlayerStatus {
   return {
     playerId, mode: "stop", time: 0, duration: 0, receivedAt: Date.now(), volume: 0, muted: false,
     shuffle: 0, repeat: 0, index: 0, count: 0, stamp: "", title: "", artist: "", album: "",
-    trackId: "", art: "", power: true, connected: true, sync: [], details: null,
+    trackId: "", art: "", power: true, connected: true, sync: [], useVolumeControl: true, details: null,
   };
 }
 
@@ -99,6 +99,8 @@ export function parsePlayerStatus(r: Result, playerId: string, library: Library)
     power: Boolean(int(r.power, 1)),
     connected: Boolean(int(r.player_connected, 1)),
     sync: group.filter((id) => id !== playerId),
+    // Absent on old servers and players LMS knows nothing about: assume it does.
+    useVolumeControl: r.use_volume_control === undefined ? true : Boolean(int(r.use_volume_control)),
     details: rows.length ? trackDetails({ ...remote, ...cur }) : null,
   };
 }

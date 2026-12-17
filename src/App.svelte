@@ -11,6 +11,7 @@
   import SearchBox from "./lib/components/SearchBox.svelte";
   import Toasts from "./lib/components/Toasts.svelte";
   import ShortcutsHelp from "./lib/components/ShortcutsHelp.svelte";
+  import PlaybackSheet from "./lib/components/PlaybackSheet.svelte";
   import { handleShortcut } from "./lib/shortcuts";
   import AlbumsView from "./lib/views/AlbumsView.svelte";
   import AlbumView from "./lib/views/AlbumView.svelte";
@@ -192,6 +193,7 @@
 </div>
 
 <NowPlaying />
+<PlaybackSheet />
 <ShortcutsHelp />
 <Toasts />
 

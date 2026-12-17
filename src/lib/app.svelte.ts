@@ -127,6 +127,8 @@ class App {
   nowPlayingOpen = $state(false);
   /** The "?" panel listing the keyboard shortcuts. */
   shortcutsOpen = $state(false);
+  /** The phone's sheet for the player and playback (from Now Playing). */
+  playbackSheetOpen = $state(false);
   /** Ticks while playing so the position moves between status updates. */
   now = $state(Date.now());
   /** Don't Stop The Music providers for the chosen player, "Disabled"
@@ -157,6 +159,9 @@ class App {
   }
 
   start(): void {
+    // On a phone, Now Playing is the first screen; the library is one tap
+    // away. A link to a page (#/album/3) opens that page instead.
+    if (isPhone() && !location.hash.replace(/^#\/?/, "")) this.nowPlayingOpen = true;
     addEventListener("hashchange", () => this.onNavigate());
     // The provider can be changed in another app, and LMS doesn't announce
     // it: check again whenever this tab comes back into view.
@@ -291,9 +296,13 @@ class App {
   }
 
   /** The repeat button: off, song, queue, Don't Stop The Music, off. */
-  async cycleRepeat(): Promise<void> {
-    if (!this.playerId) return;
-    const target = nextRepeatMode(this.repeatMode, this.dstm.length > 1);
+  cycleRepeat(): Promise<void> {
+    return this.setRepeatMode(nextRepeatMode(this.repeatMode, this.dstm.length > 1));
+  }
+
+  /** Repeat off, this song, the queue, or Don't Stop The Music. */
+  async setRepeatMode(target: RepeatMode): Promise<void> {
+    if (!this.playerId || target === this.repeatMode) return;
     const options = this.dstm;
     const before = { status: this.status, dstm: this.dstm };
     this.status = { ...this.status, repeat: target === "song" ? 1 : target === "queue" ? 2 : 0 };
@@ -470,6 +479,12 @@ class App {
     }
     this.error = e.message;
   }
+}
+
+/** The phone layout: the width where Now Playing becomes one column. In
+ *  em, so it moves with the browser's text size like the CSS breakpoints. */
+export function isPhone(): boolean {
+  return matchMedia("(max-width: 52em)").matches;
 }
 
 export const app = new App();
