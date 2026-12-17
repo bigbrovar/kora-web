@@ -39,7 +39,11 @@
       listRow: 64,
     }),
   );
-  const range = $derived(visibleRange(layout, source.count, scrollTop, viewHeight));
+  // Draw a screenful (a list: one and a half) above and below what shows, so
+  // covers are loaded before a fast swipe brings their rows into view. List
+  // rows are short: three of them pass in a few frames.
+  const overscan = $derived(Math.max(3, Math.ceil((viewHeight * (list ? 1.5 : 1)) / (layout.rowHeight + layout.gap))));
+  const range = $derived(visibleRange(layout, source.count, scrollTop, viewHeight, overscan));
   const shown = $derived.by(() => {
     if (!range) return [];
     const out = [];
@@ -81,7 +85,7 @@
       role="listitem"
       aria-setsize={source.count}
       aria-posinset={s.i + 1}
-      style="transform: translate({s.x}px, {s.y}px); width: {layout.columnWidth}px; height: {layout.rowHeight}px; --cover-size: {layout.columnWidth}px"
+      style="transform: translate({s.x}px, {s.y}px); width: {layout.columnWidth}px; height: {layout.rowHeight}px; --cover-size: {layout.columnWidth}px; --cover-fade: {list ? "0s" : "0.2s"}"
     >
       {#if s.it}
         {@render item(s.it)}

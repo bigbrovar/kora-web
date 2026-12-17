@@ -1,7 +1,14 @@
 <!--
-  Album artwork that loads only when near the screen, with a quiet
-  placeholder while it loads and when an album has no art.
+  Album artwork, with a quiet placeholder while it loads and when an album
+  has no art. Long lists only draw the rows near the screen (VirtualGrid),
+  so the picture loads as soon as it is drawn.
 -->
+<script lang="ts" module>
+  // Pictures this page has already shown: a row that scrolls back into
+  // view draws its cover at once instead of fading it in again.
+  const seen = new Set<string>();
+</script>
+
 <script lang="ts">
   import Icon from "./Icon.svelte";
 
@@ -24,15 +31,19 @@
   let loaded = $state(false);
 
   $effect(() => {
-    void src;
     failed = false;
-    loaded = false;
+    loaded = seen.has(src);
   });
+
+  function onload() {
+    seen.add(src);
+    loaded = true;
+  }
 </script>
 
-<span class="cover" class:round class:loaded class:contain>
+<span class="cover" class:round class:loaded class:known={seen.has(src)} class:contain>
   {#if src && !failed}
-    <img {src} {alt} loading="lazy" decoding="async" onload={() => (loaded = true)} onerror={() => (failed = true)} />
+    <img {src} {alt} decoding="async" {onload} onerror={() => (failed = true)} />
   {/if}
   {#if !src || failed}
     <span class="none"><Icon name={icon} size={28} /></span>
@@ -58,10 +69,14 @@
     display: block;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 0.2s;
+    /* Small covers in a list (VirtualGrid sets this) just appear. */
+    transition: opacity var(--cover-fade, 0.2s);
   }
   .loaded img {
     opacity: 1;
+  }
+  .known img {
+    transition: none;
   }
   .contain img {
     object-fit: contain;

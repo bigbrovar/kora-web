@@ -15,7 +15,7 @@
 <a href="#/artist/{artist.id}" class="row">
   <span class="face" style="--tint: {tintFor(artist.title)}">
     {#if artist.art && !failed}
-      <img src={artist.art} alt="" loading="lazy" decoding="async" onerror={() => (failed = true)} />
+      <img src={artist.art} alt="" decoding="async" onerror={() => (failed = true)} />
     {:else}
       <span aria-hidden="true">{initialOf(artist.title)}</span>
     {/if}
