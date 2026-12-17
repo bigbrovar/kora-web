@@ -86,7 +86,7 @@
       <p class="from">
         {#if s.album}Playing from <strong>{s.album}</strong>{:else}Now Playing{/if}
       </p>
-      <button class="icon phone-queue" aria-label="Queue" onclick={() => { dialog.close(); location.hash = "#/queue"; }}>
+      <button class="icon phone-queue" aria-label="Up next" onclick={() => { dialog.close(); location.hash = "#/queue"; }}>
         <Icon name="queue" size={22} />
       </button>
       <p class="player">
@@ -111,9 +111,9 @@
 
       <div class="info">
         <div class="titles">
-          <h2 id="np-title">{s.title || "Nothing playing"}</h2>
-          {#if s.artist}<p class="artist">{s.artist}</p>{/if}
-          {#if albumLine}<p class="album">{albumLine}</p>{/if}
+          <h2 id="np-title" class="clamp" title={s.title}>{s.title || "Nothing playing"}</h2>
+          {#if s.artist}<p class="artist clamp" title={s.artist}>{s.artist}</p>{/if}
+          {#if albumLine}<p class="album clamp" title={albumLine}>{albumLine}</p>{/if}
           {#if chips.length}
             <ul class="chips" aria-label="About this track">
               {#each chips as c, i (i)}<li>{c}</li>{/each}
@@ -234,7 +234,8 @@
   }
   .art {
     flex: none;
-    width: min(46vh, 40vw, 32rem);
+    /* Never wider than what the title column (20rem) leaves. */
+    width: min(46vh, 40vw, 32rem, 100vw - 29.5rem);
     aspect-ratio: 1;
     display: grid;
     place-items: center;
@@ -251,30 +252,46 @@
   }
   .up-next {
     flex: none;
-    width: 22rem;
+    width: 20rem;
     align-self: stretch;
-    max-height: calc(100dvh - 7rem);
+    /* The window less the padding (4rem), header and gap: 7rem was 12px
+       too much, so the page scrolled by 12px whenever Up next showed. */
+    max-height: calc(100dvh - 8rem);
     min-height: 0;
     display: flex;
   }
   .up-next :global(.queue) {
     flex: 1;
   }
+  /* The Up next button in the header: only when Up next can't sit beside
+     the cover (and on a phone). */
   .phone-queue {
     display: none;
   }
-  /* Up next only beside the cover when all three columns really fit, and
-     in em so it moves with the browser's text size. Below that the title
-     and controls were squeezed to ~100px and stacked taller than the
-     window (seen at 125-135% zoom on a 1574px window). */
+  /* Three columns (cover, title and controls, Up next) from 68em: the cover
+     takes what the other two leave, 100vw minus padding, gaps and the two
+     20rem columns (53rem), so the title column is never crushed. In em, so
+     it moves with the browser's text size. */
+  @media (min-width: 68em) and (max-width: 89.99em) {
+    .art {
+      width: min(46vh, 100vw - 53rem, 32rem);
+    }
+  }
   @media (min-width: 90em) {
     .art {
       width: min(46vh, 30vw, 32rem);
     }
+    .up-next {
+      width: 22rem;
+    }
   }
-  @media (max-width: 89.99em) {
+  /* No room for three: cover and controls, and an Up next button. */
+  @media (max-width: 67.99em) {
     .up-next {
       display: none;
+    }
+    .phone-queue {
+      display: grid;
     }
   }
   .info {
@@ -285,6 +302,19 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+  }
+  /* A very long name can't stretch the page: a few lines, then "…", with
+     the whole of it on hover. */
+  .clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  h2.clamp {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
   h2 {
     margin: 0;
