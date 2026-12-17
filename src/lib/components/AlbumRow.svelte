@@ -28,7 +28,7 @@
     align-items: center;
     gap: 0.5rem;
     height: 100%;
-    border-radius: 8px;
+    border-bottom: 1px solid var(--border);
   }
   .row:hover {
     background: var(--hover);
@@ -82,6 +82,22 @@
     background: var(--accent);
     border-color: var(--accent);
     color: var(--on-accent);
+  }
+
+  /* One main action per row: opening it. Play shows on hover with a
+     mouse; on touch it is in the page the row opens (and the P key). */
+  .play {
+    border: none;
+    opacity: 0;
+  }
+  .row:hover .play,
+  .play:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .play {
+      display: none;
+    }
   }
   @media (max-width: 720px) {
     .row {

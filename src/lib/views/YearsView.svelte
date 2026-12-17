@@ -86,7 +86,7 @@
     place-items: center;
     height: 3rem;
     border: 1px solid var(--border-strong);
-    border-radius: 10px;
+    border-radius: var(--radius);
     color: var(--text);
     font-variant-numeric: tabular-nums;
     font-weight: 500;
@@ -108,7 +108,7 @@
     margin-left: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: inherit;
   }

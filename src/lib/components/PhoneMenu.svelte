@@ -84,13 +84,14 @@
     margin: 0;
     padding: max(50px, env(safe-area-inset-top)) 0 20px;
     border: none;
-    background: #222222;
-    color: #ffffff;
+    background: var(--bg);
+    color: var(--text);
+    border-left: 1px solid var(--border);
     overflow-y: auto;
-    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow);
     font-family: var(--calm-font);
-    font-size: 18px;
-    font-weight: 500;
+    font-size: var(--text-md);
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
     transition:
       transform 0.5s var(--calm-ease),
@@ -112,11 +113,11 @@
     background: rgba(0, 0, 0, 0.45);
   }
   #phone-menu :global(svg) {
-    stroke-width: 1;
+    stroke-width: 1.6;
     flex: none;
   }
   #phone-menu :global(:focus-visible) {
-    box-shadow: inset 0 0 0 2px #ffffff;
+    box-shadow: inset 0 0 0 2px var(--text);
   }
   ul {
     list-style: none;
@@ -125,7 +126,7 @@
   }
   li {
     margin: 0 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--border);
   }
   .row {
     width: 100%;
@@ -136,13 +137,13 @@
     padding: 0;
     border: none;
     background: none;
-    color: #d6d6d6;
+    color: var(--text-2);
     font: inherit;
     text-align: left;
     text-decoration: none;
   }
   .row[aria-current="page"] {
-    color: #ffffff;
+    color: var(--text);
     font-weight: 600;
   }
   .grow {
@@ -151,7 +152,7 @@
   }
   .value {
     max-width: 40%;
-    color: #a3a3a3;
+    color: var(--text-muted);
     font-size: 0.8em;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -160,11 +161,9 @@
   h2 {
     margin: 24px 20px 2px;
     font-family: var(--calm-font);
-    font-size: 0.7em;
+    font-size: var(--text-sm);
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #a3a3a3;
+    color: var(--text-muted);
   }
   @media (prefers-reduced-motion: reduce) {
     #phone-menu {

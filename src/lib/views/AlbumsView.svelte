@@ -38,6 +38,7 @@
   <AlbumGrid
     source={albums.list}
     heading="All albums"
+    showHeading={!phone.on}
     headingId="h-all"
     empty="Your library has no albums yet. Once your music server has scanned your music, it shows up here."
   >
@@ -91,7 +92,7 @@
     height: 2.5rem;
     padding: 0 2.25rem 0 1rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: inherit;
     font: inherit;

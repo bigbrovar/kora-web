@@ -1,13 +1,8 @@
-<!--
-  Library sections. "sidebar": the column on wide screens, with the brand.
-  "chips": a sideways-scrolling row under the page title on a phone.
-  Each variant hides itself at the other size, so only one is ever shown.
--->
+<!-- The library sidebar (wide screens): the sections, as plain text links.
+     A phone uses the menu drawer and the Music page instead. -->
 <script lang="ts">
   import { app, ROUTES } from "../app.svelte";
-  import Icon from "./Icon.svelte";
 
-  let { variant }: { variant: "sidebar" | "chips" } = $props();
 
   const library = ROUTES.slice(0, 7);
   const more = ROUTES.slice(7);
@@ -16,7 +11,6 @@
   );
 </script>
 
-{#if variant === "sidebar"}
   <nav class="sidebar" aria-label="Library">
     <div class="brand">
       <a href="#/albums" class="brand">Kora</a>
@@ -28,7 +22,7 @@
       {#each library as r (r.id)}
         <li>
           <a href="#/{r.id}" aria-current={app.route === r.id ? "page" : undefined}>
-            <Icon name={r.icon} size={18} /><span>{r.label}</span>
+            <span>{r.label}</span>
           </a>
         </li>
       {/each}
@@ -37,7 +31,7 @@
       {#each more as r (r.id)}
         <li>
           <a href="#/{r.id}" aria-current={app.route === r.id ? "page" : undefined}>
-            <Icon name={r.icon} size={18} /><span>{r.label}</span>
+            <span>{r.label}</span>
           </a>
         </li>
       {/each}
@@ -46,17 +40,7 @@
       <kbd>?</kbd><span>Keyboard shortcuts</span>
     </button>
   </nav>
-{:else}
-  <nav class="chips" aria-label="Library">
-    <ul>
-      {#each ROUTES as r (r.id)}
-        <li>
-          <a href="#/{r.id}" aria-current={app.route === r.id ? "page" : undefined}>{r.label}</a>
-        </li>
-      {/each}
-    </ul>
-  </nav>
-{/if}
+
 
 <style>
   ul {
@@ -78,7 +62,8 @@
     padding: 0 0.75rem 1.25rem;
   }
   .brand a {
-    font-size: 1.75rem;
+    font-size: var(--text-lg);
+    font-weight: 600;
     line-height: 1.1;
     text-decoration: none;
   }
@@ -124,9 +109,6 @@
     color: var(--text);
     font-weight: 600;
   }
-  .sidebar a[aria-current="page"] :global(svg) {
-    color: var(--accent-text);
-  }
 
   .sidebar {
     display: flex;
@@ -160,43 +142,9 @@
     text-align: center;
   }
 
-  /* ----- chips */
-  .chips {
-    display: none;
-    margin: 0.875rem -1.125rem 0 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-    /* Fade the right edge so the row reads as scrollable, not cut off. */
-    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-  }
-  .chips ul {
-    display: flex;
-    gap: 0.5rem;
-    padding-right: 2.5rem;
-  }
-  .chips a {
-    display: block;
-    white-space: nowrap;
-    padding: 0.375rem 0.875rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    color: var(--text-2);
-    font-size: var(--text-sm);
-    text-decoration: none;
-  }
-  .chips a[aria-current="page"] {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--bg);
-    font-weight: 600;
-  }
-
   @media (max-width: 720px) {
     .sidebar {
       display: none;
-    }
-    .chips {
-      display: block;
     }
   }
 </style>

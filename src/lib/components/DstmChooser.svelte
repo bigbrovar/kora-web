@@ -139,7 +139,7 @@
     overflow: auto;
     padding: 0.5rem;
     border: 1px solid var(--border-strong);
-    border-radius: 12px;
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow);

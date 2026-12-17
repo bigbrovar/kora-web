@@ -35,7 +35,7 @@
     display: block;
     color: var(--text);
     text-decoration: none;
-    border-radius: 10px;
+    border-radius: var(--radius);
   }
   .art {
     display: block;
@@ -85,7 +85,6 @@
     border-radius: 50%;
     background: var(--accent);
     color: var(--on-accent);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     opacity: 0;
     transform: translateY(4px);
     transition:

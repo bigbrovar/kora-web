@@ -185,7 +185,7 @@
     margin: 0;
     padding: 0.5rem 1rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: var(--raised);
     font-size: var(--text-sm);
     max-width: 50%;
@@ -211,11 +211,10 @@
     aspect-ratio: 1;
     display: grid;
     place-items: center;
-    border-radius: 12px;
+    border-radius: var(--radius);
     overflow: hidden;
     background: rgba(0, 0, 0, 0.25);
     color: var(--text-muted);
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
   }
   .art img {
     width: 100%;
@@ -315,7 +314,7 @@
   .chips li {
     padding: 0.1875rem 0.75rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     color: var(--text-2);
     font-size: var(--text-xs);
   }

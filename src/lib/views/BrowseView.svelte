@@ -136,7 +136,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0 1.125rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-weight: 500;
   }
   .primary {
@@ -164,7 +164,7 @@
     margin-top: 1.25rem;
     padding: 0 0.375rem 0 1rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: var(--raised);
     color: var(--text-muted);
   }
@@ -189,7 +189,7 @@
     height: 2.125rem;
     padding: 0 1rem;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: var(--accent);
     color: var(--on-accent);
     font-weight: 600;
@@ -218,7 +218,7 @@
     margin-left: 0.5rem;
     padding: 0.25rem 0.75rem;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: inherit;
   }

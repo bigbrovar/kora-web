@@ -222,7 +222,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0 1.375rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-weight: 500;
   }
   .primary {
@@ -279,10 +279,7 @@
     margin-bottom: 0.75rem;
   }
   .panel {
-    padding: 1.375rem;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
+    padding: 0;
   }
   dl {
     margin: 0;

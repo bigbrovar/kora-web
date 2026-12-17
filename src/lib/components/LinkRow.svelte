@@ -84,4 +84,20 @@
     border-color: var(--accent);
     color: var(--on-accent);
   }
+
+  /* One main action per row: opening it. Play shows on hover with a
+     mouse; on touch it is in the page the row opens (and the P key). */
+  .play {
+    border: none;
+    opacity: 0;
+  }
+  .row:hover .play,
+  .play:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .play {
+      display: none;
+    }
+  }
 </style>

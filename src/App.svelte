@@ -104,7 +104,7 @@
 <p class="sr-only" aria-live="polite">{announcement}</p>
 
 <div class="shell" class:with-queue={app.queueOpen && app.where.page !== "queue"}>
-  <Nav variant="sidebar" />
+  <Nav />
 
   <main id="main" tabindex="-1" bind:this={main}>
     <div class="topbar">
@@ -210,7 +210,7 @@
     left: 0.75rem;
     z-index: 100;
     padding: 0.75rem 1.25rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: var(--accent);
     color: var(--on-accent);
     font-weight: 600;
@@ -301,7 +301,7 @@
     gap: 0.375rem;
     min-height: 2.5rem;
     padding: 0 0.875rem 0 0.5rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     color: var(--text-2);
     font-size: var(--text-sm);
     text-decoration: none;

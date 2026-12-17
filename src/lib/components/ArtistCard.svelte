@@ -45,7 +45,7 @@
     min-width: 0;
     color: var(--text);
     text-decoration: none;
-    border-radius: 12px;
+    border-radius: var(--radius);
   }
   .face {
     position: relative;

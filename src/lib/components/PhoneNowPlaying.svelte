@@ -216,7 +216,6 @@
     overflow: hidden;
     background: var(--calm-raised);
     color: var(--calm-faint);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   }
   .cover img {
     width: 100%;

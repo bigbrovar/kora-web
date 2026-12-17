@@ -268,7 +268,7 @@
     height: 2rem;
     padding: 0 0.875rem;
     border: 1px solid var(--border-strong);
-    border-radius: 999px;
+    border-radius: var(--radius);
     background: none;
     color: var(--text-2);
     font-size: var(--text-xs);

@@ -1,7 +1,6 @@
 <!--
-  The phone's Music screen, as in the option B mockup (HiFiBerryOS style):
-  a search field, then every part of the library and the sources as
-  46px rows with hairlines. The phone has no sidebar, so this is the way
+  The phone's Music screen: a search field, then every part of the
+  library and the sources as rows. The phone has no sidebar, so this is the way
   to Artists, Genres and the rest. Works on a desktop too.
 -->
 <script lang="ts">
@@ -48,12 +47,10 @@
   }
   h2 {
     margin: 28px 0 2px;
-    font-family: var(--calm-font);
-    font-size: 0.7rem;
+        font-size: var(--text-sm);
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--calm-muted);
+    letter-spacing: 0;
+    color: var(--text-muted);
   }
   ul {
     list-style: none;
@@ -61,25 +58,24 @@
     padding: 0;
   }
   li {
-    border-bottom: 1px solid var(--calm-line);
+    border-bottom: 1px solid var(--border);
   }
   a {
-    min-height: 46px;
+    min-height: 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    color: var(--calm-text);
-    font-family: var(--calm-font);
-    font-size: 18px;
-    font-weight: 500;
+    color: var(--text);
+        font-size: var(--text-md);
+    font-weight: 600;
     text-decoration: none;
   }
   a :global(svg) {
-    color: var(--calm-faint);
+    color: var(--text-muted);
     stroke-width: 1.2;
   }
   a:hover {
-    color: var(--calm-muted);
+    color: var(--text-muted);
   }
 </style>
