@@ -29,7 +29,7 @@ squeezelite and so on). Playing in the browser is a later nice-to-have. It is
 ## Stack
 
 - Svelte 5 (runes) + Vite + TypeScript, plain CSS with custom properties
-  (`src/app.css`). No UI framework. Fonts are self-hosted (Inter, Fraunces).
+  (`src/app.css`). No UI framework. The font is self-hosted (Inter).
 - No backend. Caddy serves the built files and reverse-proxies the LMS paths
   (`deploy/Caddyfile`); the LMS address comes from the `LMS_URL` env var.
 - Dockerfile: node:22-alpine build, then caddy:2-alpine, runs as user 65534 on
@@ -126,32 +126,34 @@ album (id 3), composer and track-artist roles, and artist portraits.
 
 ## Design
 
-Agreed with bigbrovar through a mockup: a warm "listening room" look inspired
-by Roon. Mockup: https://claude.ai/artifact/GGqDjsRxH5ecfteFgHYimi (main,
-album, artist, Now Playing and phone screens). Keep new screens consistent
-with it: Fraunces for headings, warm charcoal dark theme and paper light
-theme, amber accent, artwork-tinted backdrops.
+One design for every screen size, from first principles (agreed 17 Dec 2026,
+replacing the earlier Roon-style desktop and HiFiBerryOS-style phone).
+Mockup: https://claude.ai/artifact/HreDSzQ2hSnEMbNBkk6iM4 (phone, tablet and
+desktop, light and dark). The rules:
 
-Phone: being rebuilt as HiFiBerryOS's phone UI ("option B", chosen 17 Dec
-2026 from the mockup https://claude.ai/artifact/JRfRgnTBwXJHsjnW4tGreH, its
-second row). Built from the real Beocreate 2 source (MIT, github.com/
-hifiberry/create, beo-views/default/beostyle2018.css and
-beo-extensions/now-playing): Metropolis (Medium 500, SemiBold 600), black on
-white or white on #222, a dark #222/#000 control panel and 50px player bar,
-a menu drawer from the right, 46px rows, hairlines, 1px line icons, square
-corners, 2px sliders with a 30px knob, easing `--calm-ease`. Tokens
-`--calm-*` in `app.css`. Grey text is darker than theirs (contrast). Pieces:
-`PhoneNowPlaying` (first screen below 52em), `PhoneBar`, `PhoneMenu`,
-`PlaybackSheet`, `MusicView` (`#/music`, the drawer's Music: search plus
-every library page and source; library pages link back to it on a phone).
-Volume only where `use_volume_control` is 1. Long lists (albums,
-artists, new, random, search, artist pages) are rows on a phone
-(`phone.svelte.ts`, `Rows`, `ArtistRow`); short ones (Radio, Apps) stay
-tiles. Desktop keeps
-the Roon-style design. The album and artist pages have phone styles in
-their own files (no backdrop or header photo, square buttons, 46px song
-rows). Still to do: calmer lists (the player pill in the top bar, the
-round play buttons on rows) and play/pause in the phone bar.
+1. Content first: covers and names are the interface. No backdrops,
+   gradients, shadows or cards (a shadow only on things that float: menus,
+   sheets).
+2. One typeface (Inter), four sizes (13, 15, 20, 28px), two weights (400,
+   600).
+3. Black, white and greys. One accent, amber (`--playing`), only for what
+   is playing. The main action is a fill in the text colour (`--accent`).
+4. One layout that reflows: rows on a phone, a grid when there is room, a
+   sidebar when there is more. Not separate phone and desktop designs.
+5. One main action per screen; the rest behind a "..." button.
+6. Every control at least 44px, and usable from the keyboard.
+7. The same player bar everywhere: cover, song, play/pause (more controls
+   as the width allows). Volume only where `use_volume_control` is 1.
+
+Tokens are in `src/app.css`. State of the move (small PRs): the tokens,
+fonts and removal of backdrops are done. Still in the old shapes (pills,
+rounded cards, the dark phone bar and panel, the artist header photo, the
+tinted desktop Now Playing layout): restyle each to the mockup, and replace
+the `--calm-*` aliases with the main tokens as each file is touched.
+Phone pieces: `PhoneNowPlaying` (first screen below 52em), `PhoneBar`,
+`PhoneMenu`, `PlaybackSheet`, `MusicView` (`#/music`); long lists are rows
+on a phone (`phone.svelte.ts`, `Rows`, `ArtistRow`), Radio and Apps stay
+tiles.
 
 Quality bar: keyboard and screen reader friendly, no clipped text, controls
 that look clickable, works on a phone (390px) as well as desktop, light and

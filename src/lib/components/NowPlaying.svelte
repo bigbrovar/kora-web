@@ -1,6 +1,6 @@
 <!--
   Now Playing, full screen: large artwork, the track's details and every
-  control, on a dark background tinted from the artwork. Opens from the
+  control. Opens from the
   bar. A modal <dialog>, so focus stays inside and Esc closes it.
   The queue joins it on the right in the queue pull request.
 -->
@@ -46,32 +46,6 @@
     }
     else if (!app.nowPlayingOpen && dialog.open) dialog.close();
   });
-
-  // Background: the artwork's average colour, darkened so light text stays
-  // readable on it. Artwork comes from our own origin, so a canvas can read it.
-  let tint = $state("#16211c");
-  function takeTint(e: Event) {
-    const img = e.currentTarget as HTMLImageElement;
-    try {
-      const c = document.createElement("canvas");
-      c.width = c.height = 12;
-      const ctx = c.getContext("2d", { willReadFrequently: true })!;
-      ctx.drawImage(img, 0, 0, 12, 12);
-      const d = ctx.getImageData(0, 0, 12, 12).data;
-      let r = 0, g = 0, b = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        r += d[i];
-        g += d[i + 1];
-        b += d[i + 2];
-      }
-      const n = d.length / 4;
-      // Keep 30% of the colour over a near-black base.
-      const mix = (v: number) => Math.round((v / n) * 0.3 + 14 * 0.7);
-      tint = `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
-    } catch {
-      tint = "#16211c";
-    }
-  }
 </script>
 
 <dialog
@@ -79,7 +53,6 @@
   tabindex="-1"
   aria-labelledby="np-title"
   class:phone
-  style="--np-bg: {tint}"
   onclose={() => (app.nowPlayingOpen = false)}
 >
   {#if phone}
@@ -108,7 +81,6 @@
           <img
             src={bigArt}
             alt={s.album ? `Cover of ${s.album}` : "Album cover"}
-            onload={takeTint}
             onerror={() => (brokenArt = bigArt)}
           />
         {:else}
@@ -149,16 +121,6 @@
     display: none;
   }
   dialog {
-    /* Always the dark look, whatever the system theme: it sits on the tint. */
-    --text: #f2eee8;
-    --text-2: #d6ded9;
-    --text-muted: #c2c9c4;
-    --hover: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.2);
-    --play-bg: #f2eee8;
-    --play-fg: #14120f;
-    --accent-text: #e8a33d;
-    --raised: rgba(255, 255, 255, 0.08);
     width: 100vw;
     max-width: 100vw;
     height: 100dvh;
@@ -166,9 +128,8 @@
     margin: 0;
     padding: 0;
     border: none;
-    background: var(--np-bg);
+    background: var(--bg);
     color: var(--text);
-    transition: background-color 0.6s;
   }
   dialog.phone {
     background: var(--calm-bg);

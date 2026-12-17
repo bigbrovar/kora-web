@@ -19,7 +19,7 @@
 {#if variant === "sidebar"}
   <nav class="sidebar" aria-label="Library">
     <div class="brand">
-      <a href="#/albums" class="display">Kora</a>
+      <a href="#/albums" class="brand">Kora</a>
       <span class="conn" data-mode={app.mode} title={modeText}>
         <span class="dot" aria-hidden="true"></span><span class="sr-only">{modeText}</span>
       </span>
@@ -105,7 +105,7 @@
     padding-top: 0.875rem;
     border-top: 1px solid var(--border);
   }
-  .sidebar a:not(.display) {
+  .sidebar a:not(.brand) {
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -115,7 +115,7 @@
     color: var(--text-2);
     text-decoration: none;
   }
-  .sidebar a:not(.display):hover {
+  .sidebar a:not(.brand):hover {
     background: var(--hover);
     color: var(--text);
   }

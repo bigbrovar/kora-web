@@ -232,7 +232,7 @@
     font-weight: 500;
   }
   li.current .title {
-    color: var(--accent-text);
+    color: var(--playing);
   }
   .sub {
     color: var(--text-muted);
