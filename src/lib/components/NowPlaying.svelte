@@ -7,12 +7,23 @@
 <script lang="ts">
   import { app } from "../app.svelte";
   import Icon from "./Icon.svelte";
+  import PhoneNowPlaying from "./PhoneNowPlaying.svelte";
   import QueuePanel from "./QueuePanel.svelte";
   import Seek from "./Seek.svelte";
   import Transport from "./Transport.svelte";
   import Volume from "./Volume.svelte";
 
   let dialog: HTMLDialogElement;
+
+  // A phone gets its own calm Now Playing (PhoneNowPlaying); the same
+  // breakpoint as isPhone() and the one-column layout below.
+  const phoneQuery = matchMedia("(max-width: 52em)");
+  let phone = $state(phoneQuery.matches);
+  $effect(() => {
+    const update = () => (phone = phoneQuery.matches);
+    phoneQuery.addEventListener("change", update);
+    return () => phoneQuery.removeEventListener("change", update);
+  });
   const s = $derived(app.status);
   /** A picture that failed to load (a 404 from the server): the
    *  placeholder shows instead of a broken image. */
@@ -60,9 +71,13 @@
 <dialog
   bind:this={dialog}
   aria-labelledby="np-title"
+  class:phone
   style="--np-bg: {tint}"
   onclose={() => (app.nowPlayingOpen = false)}
 >
+  {#if phone}
+    <PhoneNowPlaying onclose={() => dialog.close()} />
+  {:else}
   <div class="np">
     <header>
       <button class="icon" aria-label="Close Now Playing" onclick={() => dialog.close()}>
@@ -115,6 +130,7 @@
       {/if}
     </div>
   </div>
+  {/if}
 </dialog>
 
 <style>
@@ -146,6 +162,9 @@
     background: var(--np-bg);
     color: var(--text);
     transition: background-color 0.6s;
+  }
+  dialog.phone {
+    background: var(--calm-bg);
   }
   dialog::backdrop {
     background: rgb(0 0 0 / 0.6);

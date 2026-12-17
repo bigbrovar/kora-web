@@ -16,6 +16,16 @@ export interface Shortcut {
 
 const VOLUME_STEP = 5;
 
+/** Volume up or down, unless LMS doesn't control this player's volume
+ *  (bit-perfect: the amplifier sets it); then say so. */
+function changeVolume(by: number): void {
+  if (!app.status.useVolumeControl) {
+    app.toast("This player's volume is set on its amplifier");
+    return;
+  }
+  app.setVolume(Math.min(100, Math.max(0, app.status.volume + by)));
+}
+
 /** A letter key, with or without Caps Lock, but not with Shift. */
 const letter = (e: KeyboardEvent, l: string) => !e.shiftKey && e.key.toLowerCase() === l;
 
@@ -50,13 +60,13 @@ export const SHORTCUTS: Shortcut[] = [
     keys: ["Shift", "↑"],
     does: "Volume up",
     match: (e) => e.shiftKey && e.key === "ArrowUp",
-    run: () => app.setVolume(Math.min(100, app.status.volume + VOLUME_STEP)),
+    run: () => changeVolume(VOLUME_STEP),
   },
   {
     keys: ["Shift", "↓"],
     does: "Volume down",
     match: (e) => e.shiftKey && e.key === "ArrowDown",
-    run: () => app.setVolume(Math.max(0, app.status.volume - VOLUME_STEP)),
+    run: () => changeVolume(-VOLUME_STEP),
   },
   {
     keys: ["S"],

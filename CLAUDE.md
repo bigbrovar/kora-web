@@ -115,6 +115,10 @@ album (id 3), composer and track-artist roles, and artist portraits.
   use the queue entry's `artwork_url`, and treat `/html/images/cover.png`
   and `radio.png` as no picture. Untitled streams are named after the app
   (`spoton://` is SpotOn) or the website.
+- Volume: status has `use_volume_control` (0 when digital volume control
+  is off on a digital output: bit-perfect, volume fixed at 100, the
+  amplifier sets the level). His squeezelite "volumio" is like that; the
+  AirPlay/UPnP bridges are 1. The app shows no volume for 0.
 - `playlistcontrol` honours `play_index` with `playlist_id`, `genre_id` and
   `year` (load only).
 - Credits only cover the roles LMS reports with tag `A` (artist, composer,
@@ -127,6 +131,15 @@ by Roon. Mockup: https://claude.ai/artifact/GGqDjsRxH5ecfteFgHYimi (main,
 album, artist, Now Playing and phone screens). Keep new screens consistent
 with it: Fraunces for headings, warm charcoal dark theme and paper light
 theme, amber accent, artwork-tinted backdrops.
+
+Phone (below 52em) is being redesigned in a calm style after the old
+HiFiBerryOS / Beocreate 2 UI, agreed through a mockup:
+https://claude.ai/artifact/JRfRgnTBwXJHsjnW4tGreH. Nearly black and white
+(`--calm-*` tokens in `app.css`), Inter only, hairlines, thin 1.5px line
+icons, square corners, 2px sliders, one easing `--calm-ease`. Now Playing
+is the first screen; player, sync, shuffle, repeat and "When the queue
+ends" are in a sheet (`PlaybackSheet`); volume only on demand. Desktop
+keeps the Roon-style design.
 
 Quality bar: keyboard and screen reader friendly, no clipped text, controls
 that look clickable, works on a phone (390px) as well as desktop, light and
@@ -169,8 +182,11 @@ Not yet tested in Safari or Firefox.
    Safari and Firefox checks (Safari needs his Mac or iPhone: give him a
    checklist).
 2. **Deploy**:
-   - A multi-arch image on GHCR built by GitHub Actions (publish.yml; check
-     the package is public after the first push).
+   - Done 16-17 Dec 2026: image on GHCR (public), kraken-config
+     `configs/media-apps/kora-web` (namespace media), DNS in pfSense and
+     AdGuard. Releases are pinned: after a kora-web merge, a kraken-config
+     PR changes the image to `sha-<commit>` (as fanya does); ArgoCD rolls
+     it out. One replica, so a deploy blips for a few seconds.
    - A PR to his `kraken-config` repo (GitOps): Deployment, Service and
      Traefik Ingress for `kora.homelab.org.ng` (wildcard cert). Start with
      requests of 10m CPU and 32Mi memory, limit 128Mi. Ask him for the LMS

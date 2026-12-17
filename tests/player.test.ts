@@ -156,6 +156,16 @@ describe("Power and sync", () => {
   });
 });
 
+describe("Volume control", () => {
+  it("says which players LMS sets the volume of, and which are bit-perfect", async () => {
+    // Study is the mock's bit-perfect player: its amplifier sets the volume.
+    const study = await lms.player(STUDY).status();
+    expect(study.useVolumeControl).toBe(false);
+    expect(study.volume).toBe(100);
+    expect((await lms.player(LIVING).status()).useVolumeControl).toBe(true);
+  });
+});
+
 describe("Repeat modes", () => {
   it("reads the mode from repeat and Don't Stop The Music", () => {
     expect([repeatMode(0, false), repeatMode(1, true), repeatMode(2, true), repeatMode(0, true)]).toEqual([

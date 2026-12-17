@@ -91,21 +91,23 @@
   input:focus-visible {
     box-shadow: none;
   }
+  /* --slider-line and --slider-fill let a screen restyle it (the phone's
+     thin monochrome line); 4px and the accent otherwise. */
   input::-webkit-slider-runnable-track {
-    height: 4px;
+    height: var(--slider-line, 4px);
     border-radius: 2px;
-    background: linear-gradient(to right, var(--accent) var(--pct), var(--track) var(--pct));
+    background: linear-gradient(to right, var(--slider-fill, var(--accent)) var(--pct), var(--track) var(--pct));
   }
   input::-moz-range-track {
-    height: 4px;
+    height: var(--slider-line, 4px);
     border-radius: 2px;
-    background: linear-gradient(to right, var(--accent) var(--pct), var(--track) var(--pct));
+    background: linear-gradient(to right, var(--slider-fill, var(--accent)) var(--pct), var(--track) var(--pct));
   }
   input::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 14px;
     height: 14px;
-    margin-top: -5px;
+    margin-top: calc((var(--slider-line, 4px) - 14px) / 2);
     border-radius: 50%;
     background: var(--thumb, var(--text));
     border: none;

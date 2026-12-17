@@ -79,6 +79,10 @@ export interface PlayerStatus {
   connected: boolean;
   /** Other players in this player's sync group. */
   sync: string[];
+  /** Whether LMS controls this player's volume. False for a bit-perfect
+   *  player: digital volume control off on a digital output, so volume is
+   *  fixed at 100 and the amplifier sets the level (LMS use_volume_control). */
+  useVolumeControl: boolean;
   details: TrackDetails | null;
 }
 

@@ -32,6 +32,16 @@
   --radius: 10px;
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
+
+  /* The phone's calm look (after HiFiBerryOS / Beocreate 2): nearly black
+     and white, hairlines, one typeface. Used by the phone screens only. */
+  --calm-bg: #ffffff;
+  --calm-text: #111111;
+  --calm-muted: #6b6b6b;
+  --calm-faint: #9a9a9a;
+  --calm-line: rgba(0, 0, 0, 0.1);
+  --calm-raised: #f2f2f2;
+  --calm-ease: cubic-bezier(0.18, 0, 0, 1);
   /* Never below 12px: small text must stay legible at 100% scale. */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
@@ -41,6 +51,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    --calm-bg: #1e1e1e;
+    --calm-text: #f2f2f2;
+    --calm-muted: #a3a3a3;
+    --calm-faint: #7d7d7d;
+    --calm-line: rgba(255, 255, 255, 0.12);
+    --calm-raised: #2c2c2c;
     /* Dark: warm charcoal, as in the mockup. */
     --bg: #14120f;
     --surface: #1c1a17;
