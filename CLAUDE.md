@@ -148,8 +148,10 @@ Volume only where `use_volume_control` is 1. Long lists (albums,
 artists, new, random, search, artist pages) are rows on a phone
 (`phone.svelte.ts`, `Rows`, `ArtistRow`); short ones (Radio, Apps) stay
 tiles. Desktop keeps
-the Roon-style design. Still to do: the library lists and the detail
-pages in the same style.
+the Roon-style design. The album and artist pages have phone styles in
+their own files (no backdrop or header photo, square buttons, 46px song
+rows). Still to do: calmer lists (the player pill in the top bar, the
+round play buttons on rows) and play/pause in the phone bar.
 
 Quality bar: keyboard and screen reader friendly, no clipped text, controls
 that look clickable, works on a phone (390px) as well as desktop, light and
