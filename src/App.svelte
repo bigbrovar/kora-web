@@ -5,7 +5,6 @@
   import Nav from "./lib/components/Nav.svelte";
   import NowPlaying from "./lib/components/NowPlaying.svelte";
   import PlayerBar from "./lib/components/PlayerBar.svelte";
-  import PhoneBar from "./lib/components/PhoneBar.svelte";
   import PhoneMenu from "./lib/components/PhoneMenu.svelte";
   import PlayerPicker from "./lib/components/PlayerPicker.svelte";
   import QueuePanel from "./lib/components/QueuePanel.svelte";
@@ -195,7 +194,6 @@
   {/if}
 
   <PlayerBar />
-  <PhoneBar />
 </div>
 
 <NowPlaying />

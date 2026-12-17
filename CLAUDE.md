@@ -150,7 +150,8 @@ fonts and removal of backdrops are done. Still in the old shapes (pills,
 rounded cards, the dark phone bar and panel, the artist header photo, the
 tinted desktop Now Playing layout): restyle each to the mockup, and replace
 the `--calm-*` aliases with the main tokens as each file is touched.
-Phone pieces: `PhoneNowPlaying` (first screen below 52em), `PhoneBar`,
+Phone pieces: `PhoneNowPlaying` (first screen below 52em), `PlayerBar`
+(one bar for every size; on a phone: cover, song, play/pause, menu),
 `PhoneMenu`, `PlaybackSheet`, `MusicView` (`#/music`); long lists are rows
 on a phone (`phone.svelte.ts`, `Rows`, `ArtistRow`), Radio and Apps stay
 tiles.
