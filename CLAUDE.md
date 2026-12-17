@@ -142,9 +142,11 @@ a menu drawer from the right, 46px rows, hairlines, 1px line icons, square
 corners, 2px sliders with a 30px knob, easing `--calm-ease`. Tokens
 `--calm-*` in `app.css`. Grey text is darker than theirs (contrast). Pieces:
 `PhoneNowPlaying` (first screen below 52em), `PhoneBar`, `PhoneMenu`,
-`PlaybackSheet`. Volume only where `use_volume_control` is 1. Desktop keeps
-the Roon-style design. Still to do: the Music (library) screen and the
-detail pages in the same style.
+`PlaybackSheet`, `MusicView` (`#/music`, the drawer's Music: search plus
+every library page and source; library pages link back to it on a phone).
+Volume only where `use_volume_control` is 1. Desktop keeps
+the Roon-style design. Still to do: the library lists and the detail
+pages in the same style.
 
 Quality bar: keyboard and screen reader friendly, no clipped text, controls
 that look clickable, works on a phone (390px) as well as desktop, light and
