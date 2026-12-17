@@ -187,7 +187,10 @@
   }
 
   @media (max-width: 720px) {
-    /* A floating mini player card, as in the mockup. */
+    /* The phone has its own bar (PhoneBar). */
+    .bar {
+      display: none !important;
+    }
     .bar {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0.5rem;

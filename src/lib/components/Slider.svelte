@@ -78,7 +78,7 @@
     -webkit-appearance: none;
     width: 100%;
     min-width: 0;
-    height: 1.5rem;
+    height: max(1.5rem, var(--slider-knob, 0px));
     margin: 0;
     background: transparent;
     cursor: pointer;
@@ -91,8 +91,9 @@
   input:focus-visible {
     box-shadow: none;
   }
-  /* --slider-line and --slider-fill let a screen restyle it (the phone's
-     thin monochrome line); 4px and the accent otherwise. */
+  /* --slider-line, --slider-fill, --slider-knob and --slider-knob-shadow
+     let a screen restyle it (the phone's 2px line and 30px round knob);
+     4px, the accent and a 14px knob otherwise. */
   input::-webkit-slider-runnable-track {
     height: var(--slider-line, 4px);
     border-radius: 2px;
@@ -105,20 +106,22 @@
   }
   input::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 14px;
-    height: 14px;
-    margin-top: calc((var(--slider-line, 4px) - 14px) / 2);
+    width: var(--slider-knob, 14px);
+    height: var(--slider-knob, 14px);
+    margin-top: calc((var(--slider-line, 4px) - var(--slider-knob, 14px)) / 2);
     border-radius: 50%;
     background: var(--thumb, var(--text));
     border: none;
+    box-shadow: var(--slider-knob-shadow, none);
     transition: transform 0.1s;
   }
   input::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
+    width: var(--slider-knob, 14px);
+    height: var(--slider-knob, 14px);
     border-radius: 50%;
     background: var(--thumb, var(--text));
     border: none;
+    box-shadow: var(--slider-knob-shadow, none);
   }
   input:hover::-webkit-slider-thumb {
     transform: scale(1.2);

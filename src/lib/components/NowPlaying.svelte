@@ -37,7 +37,13 @@
   const bigArt = $derived(s.art.replace("cover_300x300_o", "cover_800x800_o"));
 
   $effect(() => {
-    if (app.nowPlayingOpen && !dialog.open) dialog.showModal();
+    if (app.nowPlayingOpen && !dialog.open) {
+      dialog.showModal();
+      // On a phone it often opens by itself (the first screen): focus the
+      // screen, not its first button, so no focus ring shows on a button
+      // nobody has touched. Tab still reaches every control.
+      if (phone) dialog.focus();
+    }
     else if (!app.nowPlayingOpen && dialog.open) dialog.close();
   });
 
@@ -70,6 +76,7 @@
 
 <dialog
   bind:this={dialog}
+  tabindex="-1"
   aria-labelledby="np-title"
   class:phone
   style="--np-bg: {tint}"
@@ -165,6 +172,10 @@
   }
   dialog.phone {
     background: var(--calm-bg);
+  }
+  dialog:focus {
+    outline: none;
+    box-shadow: none;
   }
   dialog::backdrop {
     background: rgb(0 0 0 / 0.6);

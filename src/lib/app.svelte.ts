@@ -129,6 +129,8 @@ class App {
   shortcutsOpen = $state(false);
   /** The phone's sheet for the player and playback (from Now Playing). */
   playbackSheetOpen = $state(false);
+  /** The phone's menu drawer (PhoneMenu), for the bar's menu button. */
+  phoneMenuOpen = $state(false);
   /** Ticks while playing so the position moves between status updates. */
   now = $state(Date.now());
   /** Don't Stop The Music providers for the chosen player, "Disabled"
