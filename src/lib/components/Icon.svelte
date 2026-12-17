@@ -46,6 +46,11 @@
     more: [{ d: "M5 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM12 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM19 10.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z", fill: true }],
     back: [{ d: "M15 6l-6 6 6 6" }],
     forward: [{ d: "M9 6l6 6-6 6" }],
+    // HiFiBerryOS's thin chevrons and menu, for the phone.
+    "chevron-thin-down": [{ d: "M4 9l8 7 8-7" }],
+    "chevron-thin-up": [{ d: "M4 15l8-7 8 7" }],
+    menu: [{ d: "M4 7h16M4 12h16M4 17h16" }],
+    shelf: [{ d: "M5 4v16M10 4v16M15 4l4 16" }],
     queue: [{ d: "M4 6h12M4 11h12M4 16h7M17 14v6l4-3z" }],
     grip: [{ d: "M9 5.5v.1M15 5.5v.1M9 12v.1M15 12v.1M9 18.5v.1M15 18.5v.1" }],
     library: [{ d: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" }],

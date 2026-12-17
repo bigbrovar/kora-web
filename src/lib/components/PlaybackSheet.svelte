@@ -151,13 +151,15 @@
     margin: auto auto 0;
     padding: 8px 0 max(28px, env(safe-area-inset-bottom));
     border: none;
-    border-radius: 12px 12px 0 0;
+    border-radius: 0;
     background: var(--calm-bg);
     color: var(--calm-text);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    font-family: var(--font);
+    font-family: var(--calm-font);
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
     animation: rise 0.5s var(--calm-ease);
   }
   .sheet::-webkit-scrollbar {
@@ -188,10 +190,10 @@
   }
   h2 {
     margin: 20px 20px 4px;
-    font-family: var(--font);
+    font-family: var(--calm-font);
     font-size: 11px;
     line-height: 14px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--calm-muted);

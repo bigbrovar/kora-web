@@ -1,14 +1,16 @@
 <!--
-  Now Playing on a phone, the first screen: the cover, the song, a thin
-  seek line and three buttons. Everything else is one tap away: the
-  player and playback sheet (the player's name, or ⋯), the library and
-  the queue (along the bottom). Volume shows only when asked for, and only
-  for a player whose volume LMS controls: a bit-perfect player has none.
-  Calm look after HiFiBerryOS: black on white (or white on near black),
-  hairlines, thin line icons. Shown inside the Now Playing dialog.
+  Now Playing on a phone, laid out as HiFiBerryOS's (Beocreate 2,
+  now-playing/menu.html): a thin chevron and the player at the top; the
+  cover at min(100vw - 40px, 100vh - 330px); the title and "Artist —
+  Album" centred on one line each; a 2px time bar; "Playing next" further
+  down the same scroll; and a dark panel at the bottom with previous, play
+  and next, plus volume only for a player whose volume LMS controls (none
+  for a bit-perfect one). The player's name opens the player and playback
+  sheet. Shown inside the Now Playing dialog.
 -->
 <script lang="ts">
   import { app, clock } from "../app.svelte";
+  import { queue } from "../queue.svelte";
   import Icon from "./Icon.svelte";
   import Slider from "./Slider.svelte";
 
@@ -17,235 +19,200 @@
   const s = $derived(app.status);
   const playing = $derived(s.mode === "play");
   const empty = $derived(s.count === 0);
-  const line = $derived([s.artist, s.album, s.details?.year ? String(s.details.year) : ""].filter(Boolean));
-  const synced = $derived(s.sync.length);
   const art = $derived(s.art.replace("cover_300x300_o", "cover_800x800_o"));
   let brokenArt = $state("");
 
-  // The volume slider drops in when asked for, and goes again after a few
-  // seconds without a touch.
-  let volumeOpen = $state(false);
-  let volumeTimer: ReturnType<typeof setTimeout> | undefined;
-  function showVolume(open = true) {
-    volumeOpen = open;
-    clearTimeout(volumeTimer);
-    if (open) volumeTimer = setTimeout(() => (volumeOpen = false), 4000);
-  }
+  // The queue: the songs after the one playing, with their place in it.
   $effect(() => {
-    // A bit-perfect player has no volume to show.
-    if (!s.useVolumeControl) volumeOpen = false;
+    void s.stamp;
+    void s.count;
+    void app.playerId;
+    queue.sync();
   });
-
-  function go(hash: string) {
-    onclose();
-    location.hash = hash;
-  }
+  const upcoming = $derived(
+    queue.items.map((t, i) => ({ t, i })).filter(({ i }) => i > s.index).slice(0, 100),
+  );
+  const moreAfter = $derived(Math.max(0, queue.items.length - s.index - 1 - upcoming.length));
 </script>
 
-<div class="phone">
+<div class="np">
   <header>
-    {#if s.useVolumeControl}
-      <button
-        class="icon"
-        class:on={volumeOpen}
-        aria-label="Volume"
-        aria-expanded={volumeOpen}
-        onclick={() => showVolume(!volumeOpen)}
-      >
-        <Icon name="volume" size={20} />
-      </button>
-    {:else}
-      <span class="icon" aria-hidden="true"></span>
-    {/if}
-    <button class="player" onclick={() => (app.playbackSheetOpen = true)}>
-      <span class="name">{app.player?.name ?? "Choose a player"}</span>
-      {#if synced}<span class="plus">+{synced}</span>{/if}
-      <Icon name="chevron" size={14} />
+    <button class="icon close" aria-label="Close Now Playing" onclick={onclose}>
+      <Icon name="chevron-thin-down" size={24} />
     </button>
-    <button class="icon" aria-label="Player and playback" onclick={() => (app.playbackSheetOpen = true)}>
-      <Icon name="more" size={22} />
+    <button class="source" onclick={() => (app.playbackSheetOpen = true)}>
+      <Icon name="speaker" size={18} />
+      <span class="name">{app.player?.name ?? "Choose a player"}</span>
+      {#if s.sync.length}<span class="plus">+{s.sync.length}</span>{/if}
     </button>
   </header>
 
-  {#if volumeOpen}
-    <div class="volume" role="group" aria-label="Volume of {app.player?.name ?? 'this player'}">
+  <div class="scroll">
+    <div class="cover">
+      {#if s.art && brokenArt !== art}
+        <img src={art} alt={s.album ? `Cover of ${s.album}` : "Album cover"} onerror={() => (brokenArt = art)} />
+      {:else}
+        <Icon name="disc" size={64} />
+      {/if}
+    </div>
+
+    <div class="text">
+      <h2 id="np-title">{s.title || (empty ? "Nothing playing" : "")}</h2>
+      {#if s.artist || s.album}
+        <p>{#if s.artist}<strong>{s.artist}</strong>{/if}{#if s.artist && s.album}{" — "}{/if}{s.album}</p>
+      {/if}
+    </div>
+
+    <div class="time">
       <Slider
-        value={s.volume}
-        max={100}
-        label="Volume"
-        valueText="{s.volume}%"
-        oninput={(v) => {
-          app.setVolume(v);
-          showVolume();
-        }}
-        onchange={(v) => {
-          app.setVolume(v);
-          showVolume();
-        }}
+        value={app.position}
+        max={s.duration}
+        step={1}
+        label="Position"
+        valueText="{clock(app.position)} of {clock(s.duration)}"
+        onchange={(x) => app.seek(x)}
       />
-      <span class="level">{s.volume}</span>
     </div>
-  {/if}
 
-  <div class="cover">
-    {#if s.art && brokenArt !== art}
-      <img src={art} alt={s.album ? `Cover of ${s.album}` : "Album cover"} onerror={() => (brokenArt = art)} />
-    {:else}
-      <Icon name="disc" size={64} />
+    {#if !empty}
+      <section class="next" aria-labelledby="np-next">
+        <h3 id="np-next">Playing next</h3>
+        {#if upcoming.length}
+          <ol>
+            {#each upcoming as { t, i } (t.extra.index)}
+              <li>
+                <button onclick={() => queue.jump(i)}>
+                  <span class="thumb">{#if t.art}<img src={t.art} alt="" loading="lazy" />{/if}</span>
+                  <span class="names">
+                    <span class="title">{t.title}</span>
+                    <span class="artist">{t.extra.artist}</span>
+                  </span>
+                  <span class="dur">{Number(t.extra.duration) ? clock(Number(t.extra.duration)) : ""}</span>
+                </button>
+              </li>
+            {/each}
+          </ol>
+          {#if moreAfter}<p class="more">And {moreAfter} more.</p>{/if}
+        {:else}
+          <p class="more">No upcoming songs.</p>
+        {/if}
+        <button class="pill" disabled={!queue.items.length} onclick={() => queue.clear()}>Clear Queue</button>
+      </section>
     {/if}
   </div>
 
-  <div class="text">
-    <h2 id="np-title">{s.title || (empty ? "Nothing playing" : "")}</h2>
-    {#if line.length}
-      <p>
-        {#if s.artist}<strong>{s.artist}</strong>{/if}{line.slice(s.artist ? 1 : 0).map((x) => ` · ${x}`).join("")}
-      </p>
+  <div class="panel">
+    <div class="transport">
+      <button aria-label="Previous song" disabled={empty} onclick={() => app.previous()}>
+        <Icon name="previous-line" size={34} />
+      </button>
+      <button aria-label={playing ? "Pause" : "Play"} disabled={empty} onclick={() => app.togglePlay()}>
+        <Icon name={playing ? "pause-line" : "play-line"} size={38} />
+      </button>
+      <button aria-label="Next song" disabled={empty} onclick={() => app.next()}>
+        <Icon name="next-line" size={34} />
+      </button>
+    </div>
+    {#if s.useVolumeControl}
+      <div class="volume">
+        <Icon name="muted" size={18} />
+        <Slider
+          value={s.volume}
+          max={100}
+          label="Volume"
+          valueText="{s.volume}%"
+          oninput={(v) => app.setVolume(v)}
+          onchange={(v) => app.setVolume(v)}
+        />
+        <Icon name="volume" size={18} />
+      </div>
     {/if}
   </div>
-
-  <div class="seek">
-    <Slider
-      value={app.position}
-      max={s.duration}
-      step={1}
-      label="Seek"
-      valueText="{clock(app.position)} of {clock(s.duration)}"
-      onchange={(x) => app.seek(x)}
-    />
-    <div class="times" aria-hidden="true">
-      <span>{clock(app.position)}</span><span>{s.duration > 0 ? clock(s.duration) : "–:––"}</span>
-    </div>
-  </div>
-
-  <div class="transport">
-    <button class="step" aria-label="Previous song" disabled={empty} onclick={() => app.previous()}>
-      <Icon name="previous-line" size={30} />
-    </button>
-    <button class="play" aria-label={playing ? "Pause" : "Play"} disabled={empty} onclick={() => app.togglePlay()}>
-      <Icon name={playing ? "pause-line" : "play-line"} size={28} />
-    </button>
-    <button class="step" aria-label="Next song" disabled={empty} onclick={() => app.next()}>
-      <Icon name="next-line" size={30} />
-    </button>
-  </div>
-
-  <nav class="foot" aria-label="More">
-    <a href="#/albums" onclick={(e) => { e.preventDefault(); go("#/albums"); }}>
-      <Icon name="library" size={20} />Library
-    </a>
-    <a href="#/queue" onclick={(e) => { e.preventDefault(); go("#/queue"); }}>
-      Up next<Icon name="queue" size={20} />
-    </a>
-  </nav>
 </div>
 
 <style>
-  .phone {
+  .np {
     --text: var(--calm-text);
-    --text-muted: var(--calm-muted);
     --slider-line: 2px;
     --slider-fill: var(--calm-text);
-    --thumb: var(--calm-text);
-    position: relative;
-    min-height: 100dvh;
-    box-sizing: border-box;
+    --slider-knob: 30px;
+    --slider-knob-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    --thumb: #ffffff;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding: 0 20px max(0px, env(safe-area-inset-bottom));
-    padding-top: env(safe-area-inset-top);
     background: var(--calm-bg);
     color: var(--calm-text);
-    font-family: var(--font);
+    font-family: var(--calm-font);
+    font-size: 18px;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
   }
-  /* Thin line icons throughout, as HiFiBerryOS drew them. */
-  .phone :global(svg) {
-    stroke-width: 1.5;
+  .np :global(svg) {
+    stroke-width: 1;
   }
-  /* Focus ring in the calm look's own colours, not the desktop amber. */
-  .phone :global(:focus-visible) {
+  /* Focus ring in the phone's own colours, not the desktop amber. */
+  .np :global(:focus-visible) {
     box-shadow: 0 0 0 2px var(--calm-bg), 0 0 0 4px var(--calm-text);
   }
   header {
-    height: 56px;
+    flex: none;
+    position: relative;
+    height: 50px;
+    margin-top: env(safe-area-inset-top);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: center;
   }
-  .icon {
-    flex: none;
-    width: 44px;
-    height: 44px;
+  .icon,
+  .source,
+  .transport button {
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  .close {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 50px;
+    height: 50px;
     display: grid;
     place-items: center;
-    border: none;
-    border-radius: 50%;
-    background: none;
-    color: var(--calm-text);
   }
-  .icon.on {
-    background: var(--calm-raised);
-  }
-  .player {
-    min-width: 0;
+  .source {
+    max-width: calc(100% - 110px);
     height: 44px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 0 8px;
-    border: none;
-    background: none;
-    color: var(--calm-text);
-    font-size: 15px;
-    font-weight: 500;
+    gap: 8px;
+    color: var(--calm-muted);
+    font-weight: 600;
   }
   .name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .plus {
-    color: var(--calm-muted);
-    font-weight: 400;
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding: 10px 20px 24px;
   }
-  .volume {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    top: calc(env(safe-area-inset-top) + 60px);
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    background: var(--calm-raised);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    animation: drop 0.5s var(--calm-ease);
-  }
-  .level {
-    width: 2em;
-    text-align: right;
-    color: var(--calm-muted);
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-  }
-  @keyframes drop {
-    from {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
+  .scroll::-webkit-scrollbar {
+    display: none;
   }
   .cover {
-    /* As large as fits: the width, or the height left for the controls. */
-    width: min(100%, 100dvh - 360px);
-    min-width: 200px;
+    width: min(100%, 100dvh - 330px - env(safe-area-inset-bottom));
+    min-width: 180px;
     aspect-ratio: 1;
-    align-self: center;
-    margin-top: 16px;
+    margin: 0 auto;
     display: grid;
     place-items: center;
-    border-radius: 2px;
     overflow: hidden;
     background: var(--calm-raised);
     color: var(--calm-faint);
@@ -258,15 +225,15 @@
     display: block;
   }
   .text {
-    margin-top: 28px;
-    min-width: 0;
+    margin-top: 24px;
+    text-align: center;
   }
   h2 {
     margin: 0;
-    font-family: var(--font);
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 26px;
+    font-family: var(--calm-font);
+    font-size: 1.1em;
+    font-weight: 600;
+    line-height: 1.3;
     letter-spacing: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -275,77 +242,138 @@
   .text p {
     margin: 6px 0 0;
     color: var(--calm-muted);
-    font-size: 15px;
-    line-height: 20px;
+    font-size: 0.8em;
+    line-height: 1.3;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .text strong {
     color: var(--calm-text);
-    font-weight: 500;
+    font-weight: 600;
   }
-  .seek {
+  .time {
     margin-top: 20px;
   }
-  .times {
-    display: flex;
-    justify-content: space-between;
-    color: var(--calm-muted);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
+  .next {
+    margin-top: 40px;
   }
-  .transport {
-    margin-top: 16px;
+  h3 {
+    margin: 0 0 2px;
+    font-family: var(--calm-font);
+    font-size: 0.7em;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--calm-muted);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    border-bottom: 1px solid var(--calm-line);
+  }
+  li button {
+    width: 100%;
+    height: 60px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: min(44px, 10vw);
-  }
-  .transport button {
-    display: grid;
-    place-items: center;
+    gap: 14px;
+    padding: 0;
     border: none;
     background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .thumb {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    background: var(--calm-raised);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .names {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .title,
+  .artist {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .title {
+    font-weight: 600;
+  }
+  .artist,
+  .dur,
+  .more {
+    color: var(--calm-muted);
+    font-size: 0.8em;
+  }
+  .dur {
+    font-variant-numeric: tabular-nums;
+  }
+  .more {
+    margin: 12px 0 0;
+  }
+  .pill {
+    margin-top: 20px;
+    height: 35px;
+    padding: 0 16px;
+    border: none;
+    background: var(--calm-raised);
     color: var(--calm-text);
+    font: inherit;
+    font-size: 0.8em;
+    font-weight: 600;
+  }
+  .pill:disabled {
+    opacity: 0.4;
+  }
+  /* The dark control panel, as in HiFiBerryOS (#222, or black in dark). */
+  .panel {
+    flex: none;
+    --text: #ffffff;
+    --slider-fill: #ffffff;
+    background: var(--calm-panel);
+    color: #ffffff;
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.1);
+    padding: 10px max(20px, 10%) max(16px, env(safe-area-inset-bottom));
+  }
+  .transport {
+    max-width: 400px;
+    margin: 0 auto;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .transport button {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
   }
   .transport button:disabled {
     opacity: 0.35;
   }
-  .step {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-  }
-  .play {
-    width: 68px;
-    height: 68px;
-    border: 1.5px solid var(--calm-text) !important;
-    border-radius: 50%;
-  }
-  .foot {
-    margin: auto -20px 0;
-    padding: 0 20px;
-    height: 64px;
-    flex: none;
+  .volume {
+    max-width: 400px;
+    margin: 6px auto 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    border-top: 1px solid var(--calm-line);
-  }
-  .foot a {
-    height: 44px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--calm-text);
-    font-size: 15px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .volume {
-      animation: none;
-    }
+    gap: 12px;
   }
 </style>

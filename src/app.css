@@ -3,6 +3,10 @@
    system setting. Fonts are bundled, so nothing loads from the internet. */
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/fraunces/opsz.css";
+/* Metropolis, the phone's typeface (as HiFiBerryOS used): Medium (500)
+   for text, SemiBold (600) for titles and labels. */
+@import "@fontsource/metropolis/500.css";
+@import "@fontsource/metropolis/600.css";
 
 :root {
   color-scheme: light dark;
@@ -33,14 +37,19 @@
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Fraunces Variable", Fraunces, Georgia, "Times New Roman", serif;
 
-  /* The phone's calm look (after HiFiBerryOS / Beocreate 2): nearly black
-     and white, hairlines, one typeface. Used by the phone screens only. */
+  /* The phone's look, after HiFiBerryOS (Beocreate 2, beostyle2018.css):
+     black on white (white on #222), a dark control panel, hairlines,
+     Metropolis. Grey text is darker than their 50% black, which fails
+     contrast. Used by the phone screens only. */
   --calm-bg: #ffffff;
-  --calm-text: #111111;
+  --calm-text: #000000;
   --calm-muted: #6b6b6b;
   --calm-faint: #9a9a9a;
   --calm-line: rgba(0, 0, 0, 0.1);
-  --calm-raised: #f2f2f2;
+  --calm-raised: rgba(0, 0, 0, 0.05);
+  --calm-panel: #222222;
+  --calm-panel-muted: #a3a3a3;
+  --calm-font: Metropolis, "Inter Variable", system-ui, sans-serif;
   --calm-ease: cubic-bezier(0.18, 0, 0, 1);
   /* Never below 12px: small text must stay legible at 100% scale. */
   --text-xs: 0.8125rem;
@@ -51,12 +60,13 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --calm-bg: #1e1e1e;
-    --calm-text: #f2f2f2;
+    --calm-bg: #222222;
+    --calm-text: #ffffff;
     --calm-muted: #a3a3a3;
     --calm-faint: #7d7d7d;
-    --calm-line: rgba(255, 255, 255, 0.12);
-    --calm-raised: #2c2c2c;
+    --calm-line: rgba(255, 255, 255, 0.1);
+    --calm-raised: rgba(255, 255, 255, 0.08);
+    --calm-panel: #000000;
     /* Dark: warm charcoal, as in the mockup. */
     --bg: #14120f;
     --surface: #1c1a17;
@@ -141,5 +151,23 @@ a {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* On a phone the whole app takes the phone's typeface (HiFiBerryOS's
+   Metropolis): Medium for text, SemiBold for headings. */
+@media (max-width: 720px) {
+  body {
+    font-family: var(--calm-font);
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  .display {
+    font-family: var(--calm-font);
+    font-weight: 600;
+    letter-spacing: 0;
   }
 }

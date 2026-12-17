@@ -5,7 +5,8 @@
   import Nav from "./lib/components/Nav.svelte";
   import NowPlaying from "./lib/components/NowPlaying.svelte";
   import PlayerBar from "./lib/components/PlayerBar.svelte";
-  import PhoneTabs from "./lib/components/PhoneTabs.svelte";
+  import PhoneBar from "./lib/components/PhoneBar.svelte";
+  import PhoneMenu from "./lib/components/PhoneMenu.svelte";
   import PlayerPicker from "./lib/components/PlayerPicker.svelte";
   import QueuePanel from "./lib/components/QueuePanel.svelte";
   import SearchBox from "./lib/components/SearchBox.svelte";
@@ -115,7 +116,6 @@
       <div class="top-search"><SearchBox /></div>
       <PlayerPicker />
     </div>
-    {#if !detail && !ownTitle}<Nav variant="chips" />{/if}
 
     {#if app.needsSignIn}
       <div class="notice" role="alert">
@@ -189,11 +189,12 @@
   {/if}
 
   <PlayerBar />
-  <PhoneTabs />
+  <PhoneBar />
 </div>
 
 <NowPlaying />
 <PlaybackSheet />
+<PhoneMenu />
 <ShortcutsHelp />
 <Toasts />
 
@@ -376,8 +377,8 @@
     .shell,
     .shell.with-queue {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr) auto auto;
-      grid-template-areas: "main" "bar" "tabs";
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas: "main" "bar";
     }
     .top-search {
       display: none;
