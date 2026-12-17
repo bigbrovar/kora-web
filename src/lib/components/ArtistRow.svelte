@@ -30,7 +30,7 @@
     display: flex;
     align-items: center;
     gap: 0.875rem;
-    border-bottom: 1px solid var(--calm-line);
+    border-bottom: 1px solid var(--border);
     color: var(--text);
     text-decoration: none;
   }

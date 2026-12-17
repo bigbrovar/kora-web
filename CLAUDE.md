@@ -145,16 +145,15 @@ desktop, light and dark). The rules:
 7. The same player bar everywhere: cover, song, play/pause (more controls
    as the width allows). Volume only where `use_volume_control` is 1.
 
-Tokens are in `src/app.css`. State of the move (small PRs): the tokens,
-fonts and removal of backdrops are done. Still in the old shapes (pills,
-rounded cards, the dark phone bar and panel, the artist header photo, the
-tinted desktop Now Playing layout): restyle each to the mockup, and replace
-the `--calm-*` aliases with the main tokens as each file is touched.
-Phone pieces: `PhoneNowPlaying` (first screen below 52em), `PlayerBar`
-(one bar for every size; on a phone: cover, song, play/pause, menu),
-`PhoneMenu`, `PlaybackSheet`, `MusicView` (`#/music`); long lists are rows
-on a phone (`phone.svelte.ts`, `Rows`, `ArtistRow`), Radio and Apps stay
-tiles.
+Tokens are in `src/app.css`. The move to this design was finished on 17-18
+Dec 2026 (kora-web PRs 23 to 28): there is no separate phone or desktop
+style any more, so restyle a component once and check it at 390px and at
+desktop width. Pieces: `PlayerBar` (one bar for every size; on a phone:
+cover, song, play/pause, menu), `PhoneNowPlaying` (Now Playing below
+52em, the first screen on a phone), `PhoneMenu`, `PlaybackSheet`,
+`MusicView` (`#/music`); long lists are rows on a phone
+(`phone.svelte.ts`, `Rows`, `ArtistRow`), Radio and Apps stay tiles; the
+album and artist pages are single layouts that reflow at 64rem.
 
 Quality bar: keyboard and screen reader friendly, no clipped text, controls
 that look clickable, works on a phone (390px) as well as desktop, light and

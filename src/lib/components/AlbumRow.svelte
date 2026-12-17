@@ -102,7 +102,7 @@
   @media (max-width: 720px) {
     .row {
       border-radius: 0;
-      border-bottom: 1px solid var(--calm-line);
+      border-bottom: 1px solid var(--border);
     }
     .row:hover {
       background: none;

@@ -144,30 +144,29 @@
 
 <style>
   .sheet {
-    --text: var(--calm-text);
+    --text: var(--text);
     width: 100%;
     max-width: 36rem;
     max-height: 85dvh;
     margin: auto auto 0;
     padding: 8px 0 max(28px, env(safe-area-inset-bottom));
     border: none;
-    border-radius: 0;
-    background: var(--calm-bg);
-    color: var(--calm-text);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--bg);
+    color: var(--text);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    font-family: var(--calm-font);
-    font-weight: 500;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
-    animation: rise 0.5s var(--calm-ease);
+    animation: rise 0.5s cubic-bezier(0.18, 0, 0, 1);
   }
   .sheet::-webkit-scrollbar {
     display: none;
   }
   /* Focus ring in the calm look's own colours, not the desktop amber. */
   .sheet :global(:focus-visible) {
-    box-shadow: 0 0 0 2px var(--calm-bg), 0 0 0 4px var(--calm-text);
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
   }
   .sheet::backdrop {
     background: rgba(0, 0, 0, 0.45);
@@ -186,17 +185,15 @@
     height: 4px;
     margin: 0 auto 8px;
     border-radius: 2px;
-    background: var(--calm-line);
+    background: var(--border);
   }
   h2 {
     margin: 20px 20px 4px;
-    font-family: var(--calm-font);
-    font-size: 11px;
+    font-size: var(--text-sm);
     line-height: 14px;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--calm-muted);
+    letter-spacing: 0;
+    color: var(--text-muted);
   }
   ul {
     list-style: none;
@@ -208,7 +205,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    border-bottom: 1px solid var(--calm-line);
+    border-bottom: 1px solid var(--border);
   }
   .row {
     flex: 1;
@@ -220,7 +217,7 @@
     padding: 0;
     border: none;
     background: none;
-    color: var(--calm-text);
+    color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
@@ -243,29 +240,29 @@
     white-space: nowrap;
   }
   .name {
-    font-size: 16px;
+    font-size: var(--text-md);
   }
   .name.here {
-    font-weight: 500;
+    font-weight: 400;
   }
   .sub {
-    color: var(--calm-muted);
-    font-size: 13px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
   }
   .setting {
     min-height: 52px;
-    font-size: 16px;
+    font-size: var(--text-md);
   }
   .grow {
     flex: 1;
   }
   .value {
-    color: var(--calm-muted);
-    font-size: 15px;
+    color: var(--text-muted);
+    font-size: var(--text-md);
   }
   .row :global(svg) {
     flex: none;
-    color: var(--calm-faint);
+    color: var(--text-muted);
   }
   fieldset {
     margin: 0;
@@ -274,15 +271,15 @@
   }
   fieldset .setting {
     margin: 0 20px;
-    border-bottom: 1px solid var(--calm-line);
+    border-bottom: 1px solid var(--border);
   }
   .switch {
     flex: none;
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--calm-muted);
-    font-size: 13px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
   }
   /* A plain switch: a track and a round knob, black when on. */
   input[role="switch"] {
@@ -292,10 +289,10 @@
     width: 44px;
     height: 26px;
     border-radius: var(--radius);
-    background: var(--calm-line);
+    background: var(--border);
     position: relative;
     cursor: pointer;
-    transition: background-color 0.3s var(--calm-ease);
+    transition: background-color 0.3s cubic-bezier(0.18, 0, 0, 1);
   }
   input[role="switch"]::after {
     content: "";
@@ -307,10 +304,10 @@
     border-radius: 50%;
     background: #ffffff;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-    transition: transform 0.3s var(--calm-ease);
+    transition: transform 0.3s cubic-bezier(0.18, 0, 0, 1);
   }
   input[role="switch"]:checked {
-    background: var(--calm-text);
+    background: var(--text);
   }
   input[role="switch"]:checked::after {
     transform: translateX(18px);
@@ -324,7 +321,7 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: var(--calm-text);
+    accent-color: var(--text);
   }
   .sub-head {
     display: flex;
@@ -340,22 +337,22 @@
     padding: 0 8px;
     border: none;
     background: none;
-    color: var(--calm-muted);
+    color: var(--text-muted);
     font: inherit;
-    font-size: 15px;
+    font-size: var(--text-md);
   }
   .title {
     margin: 0;
     text-transform: none;
     letter-spacing: 0;
-    font-size: 15px;
-    color: var(--calm-text);
+    font-size: var(--text-md);
+    color: var(--text);
   }
   .note {
     margin: 12px 20px 0;
     border: none;
-    color: var(--calm-muted);
-    font-size: 13px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
   }
   @media (prefers-reduced-motion: reduce) {
     .sheet {
