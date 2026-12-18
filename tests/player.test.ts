@@ -96,6 +96,31 @@ describe("Player transport and queue", () => {
     expect((await p.status()).count).toBe(songs.count + more.count);
   });
 
+  it("plays every song on a level of an app in one command, but not what is inside its albums", async () => {
+    // An album's page is a level of songs.
+    const home = await lms.library.pluginItems("streambox", 0, 10, { itemId: "0" });
+    const album = home.items[0];
+    const songs = await lms.library.pluginItems("streambox", 0, 100, { itemId: album.id });
+    await p.clear();
+    await p.playLevel("streambox", album.id, "add");
+    expect((await p.status()).count).toBe(songs.count);
+    // A level of albums has no songs of its own: nothing is added.
+    await p.playLevel("streambox", "0", "add");
+    expect((await p.status()).count).toBe(songs.count);
+  });
+
+  it("plays several albums from an app one after another, in order", async () => {
+    const home = await lms.library.pluginItems("streambox", 0, 10, { itemId: "0" });
+    const three = home.items.slice(0, 3);
+    const counts = await Promise.all(three.map(async (a) => (await lms.library.pluginItems("streambox", 0, 100, { itemId: a.id })).count));
+    await p.playEach(three, "load");
+    const s = await p.status();
+    expect(s.count).toBe(counts[0] + counts[1] + counts[2]);
+    expect(s.mode).toBe("play");
+    const first = (await lms.library.pluginItems("streambox", 0, 1, { itemId: three[0].id })).items[0];
+    expect(s.title).toBe(first.title);
+  });
+
   it("plays a saved playlist from a chosen song", async () => {
     const pl = (await lms.library.playlists(0, 10)).items[0];
     const songs = await lms.library.playlistTracks(pl.id, 0, 100);

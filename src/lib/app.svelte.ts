@@ -103,6 +103,9 @@ export interface Toast {
   text: string;
 }
 
+/** The most albums (or songs at the top of a menu) one "all" sends. */
+const ALL_LIMIT = 50;
+
 class App {
   readonly lms = new Lms();
   server = $state<ServerStatus | null>(null);
@@ -388,6 +391,48 @@ class App {
       await this.p.playItem(it, verb, index);
       this.error = "";
       this.toast(verb === "load" ? `Playing ${name}` : verb === "insert" ? `Playing next: ${name}` : `Added to queue: ${name}`);
+      if (this.mode !== "live") await this.live.refresh();
+    } catch (e) {
+      this.onError(e as Error);
+    }
+  }
+
+  /** Everything on one level of an app or radio menu. A level of songs
+   *  (with an id) plays in one command; albums, or songs at the top of a
+   *  menu, are sent one after another, the first ALL_LIMIT of them. */
+  async playAll(
+    level: { cmd: string; itemId: string; search?: string },
+    title: string,
+    verb: PlayVerb,
+    songs: boolean,
+  ): Promise<void> {
+    if (!this.playerId) {
+      this.toast("Choose a player first");
+      return;
+    }
+    const done = (what: string) =>
+      this.toast(verb === "load" ? `Playing ${what}` : verb === "insert" ? `Playing next: ${what}` : `Added to queue: ${what}`);
+    try {
+      if (songs && level.itemId) {
+        await this.p.playLevel(level.cmd, level.itemId, verb);
+        done(title || "all songs");
+      } else {
+        const page = await this.lms.library.pluginItems(level.cmd, 0, ALL_LIMIT, {
+          itemId: level.itemId || undefined,
+          search: level.search,
+          player: this.playerId,
+        });
+        const items = page.items.filter((it) => it.playable);
+        if (!items.length) {
+          this.toast("Nothing here can be played");
+          return;
+        }
+        this.toast(`Adding ${items.length} ${items.length === 1 ? "item" : "items"}…`);
+        await this.p.playEach(items, verb);
+        const n = `${items.length} ${items.length === 1 ? "item" : "items"}`;
+        done(page.count > ALL_LIMIT ? `the first ${n} of ${page.count}` : n);
+      }
+      this.error = "";
       if (this.mode !== "live") await this.live.refresh();
     } catch (e) {
       this.onError(e as Error);
