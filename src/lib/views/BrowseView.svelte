@@ -1,8 +1,10 @@
 <!--
   One level of a server menu: Favorites, a radio service or an app. Its
-  name, Play and Add to queue when the level plays as a whole (an album in
-  an app), a search box for search entries, then the entries, a page at a
-  time. The page is rebuilt for each address (App keys it).
+  name; Play (and Play next and Add to queue behind "...") when the level
+  plays as a whole (an album in an app) or holds songs or albums (an
+  artist's Top Tracks or Albums: "Play all"); a search box for search
+  entries; then the entries, a page at a time. The page is rebuilt for
+  each address (App keys it).
 -->
 <script lang="ts">
   import { app } from "../app.svelte";
@@ -63,17 +65,39 @@
     ]);
   }
 
+  // What "all" means here. An album or playlist plays as itself. Else a
+  // level with songs plays them all, and one with albums plays each in turn.
+  const whole = entry?.playable && entry.browsable ? entry : null;
+  const hasSongs = $derived(list.items.some((it) => it?.playable && !it.browsable));
+  const hasAlbums = $derived(list.items.some((it) => it?.playable && it.browsable));
+  const canPlayAll = $derived(!whole && !waiting && (hasSongs || hasAlbums));
+
+  function playAll(verb: "load" | "insert" | "add") {
+    if (whole) void app.play(whole, verb);
+    else void app.playAll({ cmd, itemId, search: search ? term : undefined }, title, verb, hasSongs);
+  }
+
+  function openAllMenu(e: MouseEvent) {
+    menu.open(e.currentTarget as HTMLElement, title, [
+      { label: "Play next", icon: "next", run: () => playAll("insert") },
+      { label: whole ? "Add to queue" : "Add all to queue", icon: "list", run: () => playAll("add") },
+    ]);
+  }
+
   const sectionLabel = { favorites: "Favorites", radio: "Radio", apps: "Apps" }[section];
 </script>
 
 {#if heading}
   <header class="head">
     <h1>{title || " "}</h1>
-    {#if entry?.playable && entry.browsable}
+    {#if whole || canPlayAll}
       <div class="actions">
-        <button class="primary" onclick={() => app.play(entry)}><Icon name="play" size={18} />Play</button>
-        <button class="secondary" onclick={() => app.play(entry, "insert")}>Play next</button>
-        <button class="secondary" onclick={() => app.play(entry, "add")}>Add to queue</button>
+        <button class="primary" onclick={() => playAll("load")}>
+          <Icon name="play" size={18} />{whole ? "Play" : "Play all"}
+        </button>
+        <button class="secondary" aria-label="More for {title}" aria-haspopup="menu" onclick={openAllMenu}>
+          <Icon name="more" size={20} />
+        </button>
       </div>
     {/if}
   </header>
@@ -119,28 +143,26 @@
   }
   h1 {
     margin: 0;
-    font-size: clamp(2rem, 3.6vw, 3rem);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    font-size: var(--text-xl);
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
   .actions {
     display: flex;
-    gap: 0.75rem;
-    margin-top: 1.125rem;
-    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1rem;
   }
   .actions button {
     height: 2.75rem;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    padding: 0 1.125rem;
     border-radius: var(--radius);
-    font-weight: 500;
   }
   .primary {
-    padding: 0 1.5rem !important;
+    flex: 1;
+    max-width: 20rem;
     border: none;
     background: var(--accent);
     color: var(--on-accent);
@@ -150,6 +172,8 @@
     filter: brightness(1.06);
   }
   .secondary {
+    flex: none;
+    width: 2.75rem;
     border: 1px solid var(--border-strong);
     background: none;
   }

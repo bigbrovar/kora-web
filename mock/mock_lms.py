@@ -177,9 +177,12 @@ def find_node(cmd, item_id):
 
 
 def audio_leaves(node):
+    """What "<cmd> playlist play item_id:<id>" plays, as LMS's XMLBrowser
+    does: a song itself, or the songs directly on a level. It does not go
+    down into the level's folders or albums."""
     if node.get("type") == "audio":
         return [node]
-    return [leaf for child in node.get("children") or [] for leaf in audio_leaves(child)]
+    return [child for child in node.get("children") or [] if child.get("type") == "audio"]
 
 
 def stream_entry(node):

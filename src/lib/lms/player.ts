@@ -201,6 +201,23 @@ export class Player {
     }
   }
 
+  /** Every song on one level of a plugin menu (an artist's Top Tracks in
+   *  an app), in one command: XMLBrowser plays a level's own songs, though
+   *  not what is inside its folders or albums. */
+  async playLevel(cmd: string, itemId: string, verb: PlayVerb = "load"): Promise<void> {
+    await this.send(cmd, "playlist", PLUGIN_VERBS[verb], `item_id:${itemId}`);
+  }
+
+  /** Several items one after another, in order (an app's albums, which no
+   *  single command plays): load starts the first and adds the rest;
+   *  insert keeps their order after the current song. */
+  async playEach(items: Item[], verb: PlayVerb = "load"): Promise<void> {
+    const list = verb === "insert" ? [...items].reverse() : items;
+    for (const [i, it] of list.entries()) {
+      await this.playItem(it, verb === "load" && i > 0 ? "add" : verb);
+    }
+  }
+
   jumpTo(index: number): Promise<Result> {
     return this.send("playlist", "index", index);
   }
