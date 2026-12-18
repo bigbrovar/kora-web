@@ -115,7 +115,9 @@ album (id 3), composer and track-artist roles, and artist portraits.
   level (Slim/Control/XMLBrowser.pm: "play all streams of an item"), but
   not what is inside its folders or albums; on his TIDAL an artist has
   Top Tracks (songs: one command) and Albums (`type: playlist` entries:
-  the app sends them one by one, 50 at most; see `playAll`).
+  the app sends them one by one, 50 at most; see `playAll`). SpotOn's songs are
+  `type: audio` with `hasitems` set (each opens a menu of its own), so a
+  song is told by its type, not by having no items.
 - Streams: `/music/current/cover` can 404 (a SpotOn Spotify Connect item);
   use the queue entry's `artwork_url`, and treat `/html/images/cover.png`
   and `radio.png` as no picture. Untitled streams are named after the app

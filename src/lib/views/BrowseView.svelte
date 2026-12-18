@@ -68,8 +68,11 @@
   // What "all" means here. An album or playlist plays as itself. Else a
   // level with songs plays them all, and one with albums plays each in turn.
   const whole = entry?.playable && entry.browsable ? entry : null;
-  const hasSongs = $derived(list.items.some((it) => it?.playable && !it.browsable));
-  const hasAlbums = $derived(list.items.some((it) => it?.playable && it.browsable));
+  // A song is an entry of type "audio", even when it also opens a menu of
+  // its own (SpotOn's songs do: hasitems is set on them).
+  const isSong = (it: Item) => it.playable && (!it.browsable || it.extra.type === "audio");
+  const hasSongs = $derived(list.items.some((it) => it && isSong(it)));
+  const hasAlbums = $derived(list.items.some((it) => it?.playable && !isSong(it)));
   const canPlayAll = $derived(!whole && !waiting && (hasSongs || hasAlbums));
 
   function playAll(verb: "load" | "insert" | "add") {
