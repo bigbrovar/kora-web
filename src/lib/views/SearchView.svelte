@@ -74,7 +74,7 @@
 
     {#if result.artists.length}
       <section aria-labelledby="h-r-artists">
-        <h2 id="h-r-artists">Artists</h2>
+        <h2 id="h-r-artists" class="k-heading">Artists</h2>
         {#if phone.on}
           <Rows items={result.artists} kind="artist" />
         {:else}
@@ -87,7 +87,7 @@
 
     {#if result.albums.length}
       <section aria-labelledby="h-r-albums">
-        <h2 id="h-r-albums">Albums</h2>
+        <h2 id="h-r-albums" class="k-heading">Albums</h2>
         {#if phone.on}
           <Rows items={result.albums} />
         {:else}
@@ -100,7 +100,7 @@
 
     {#if result.tracks.length}
       <section aria-labelledby="h-r-songs">
-        <h2 id="h-r-songs">Songs</h2>
+        <h2 id="h-r-songs" class="k-heading">Songs</h2>
         <ol class="songs">
           {#each result.tracks as t (t.id)}
             {@const current = app.status.trackId === t.id}
@@ -148,16 +148,11 @@
     gap: 2.25rem;
     margin-top: 1.75rem;
   }
-  h2 {
-    margin: 0 0 1rem;
-    font-size: 1.5rem;
-  }
   .artists {
     display: flex;
     gap: 1.25rem;
     overflow-x: auto;
     padding-bottom: 0.5rem;
-    scrollbar-width: thin;
   }
   .artist {
     flex: none;

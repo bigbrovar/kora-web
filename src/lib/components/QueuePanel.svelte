@@ -265,20 +265,21 @@
   }
   .clear {
     flex: none;
-    height: 2rem;
+    height: 2.25rem;
     padding: 0 0.875rem;
-    border: 1px solid var(--border-strong);
+    border: none;
     border-radius: var(--radius);
-    background: none;
-    color: var(--text-2);
-    font-size: var(--text-xs);
+    background: var(--raised);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
   .clear:hover {
-    background: var(--hover);
+    background: var(--selected);
   }
   .clear.confirm {
-    border-color: var(--danger);
-    color: var(--danger);
+    background: var(--danger);
+    color: #111111;
   }
   .list {
     flex: 1;

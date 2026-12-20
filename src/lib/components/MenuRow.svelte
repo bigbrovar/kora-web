@@ -137,13 +137,22 @@
     background: none;
   }
   .play {
-    border: 1px solid var(--border-strong);
+    border: none;
     color: var(--text);
+    opacity: 0;
   }
   .play:hover {
     background: var(--accent);
-    border-color: var(--accent);
     color: var(--on-accent);
+  }
+  .row:hover .play,
+  .play:focus-visible {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .play {
+      display: none;
+    }
   }
   .more {
     border: none;

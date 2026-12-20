@@ -69,7 +69,6 @@
     margin: 1.125rem -2.5rem 0 0;
     padding: 0.25rem 2.5rem 0.5rem 0;
     overflow-x: auto;
-    scrollbar-width: thin;
     scroll-snap-type: x proximity;
   }
   .slot {

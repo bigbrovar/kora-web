@@ -23,31 +23,33 @@
 </div>
 
 <style>
+  /* No lines between rows: a rounded cover, the album in bold and a
+     quieter line under it (beside it, with room). */
   .row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     height: 100%;
-    border-bottom: 1px solid var(--border);
-  }
-  .row:hover {
-    background: var(--hover);
+    border-radius: 10px;
   }
   .link {
     flex: 1;
     min-width: 0;
     height: 100%;
     display: grid;
-    grid-template-columns: 2.75rem minmax(0, 2fr) minmax(0, 1.5fr) 3.5rem;
-    align-items: center;
-    gap: 1rem;
-    padding: 0 0.5rem;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 0.875rem;
     color: var(--text);
     text-decoration: none;
-    border-radius: 8px;
+    border-radius: 10px;
+  }
+  .art {
+    grid-row: span 2;
   }
   .art :global(.cover) {
-    border-radius: 4px;
+    border-radius: 8px;
   }
   .title,
   .artist {
@@ -56,7 +58,11 @@
     white-space: nowrap;
   }
   .title {
-    font-weight: 500;
+    align-self: end;
+    font-weight: 600;
+  }
+  .artist {
+    align-self: start;
   }
   .artist,
   .year {
@@ -64,64 +70,60 @@
     font-size: var(--text-sm);
   }
   .year {
+    display: none;
     font-variant-numeric: tabular-nums;
   }
-  .play {
-    flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-right: 0.25rem;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--border-strong);
-    border-radius: 50%;
-    background: none;
-    color: var(--text);
-  }
-  .play:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-  }
-
   /* One main action per row: opening it. Play shows on hover with a
      mouse; on touch it is in the page the row opens (and the P key). */
   .play {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: 0.25rem;
+    display: grid;
+    place-items: center;
     border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--text);
     opacity: 0;
+  }
+  .play:hover {
+    background: var(--accent);
+    color: var(--on-accent);
   }
   .row:hover .play,
   .play:focus-visible {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .row:hover {
+      background: var(--hover);
+    }
+    .link {
+      padding: 0 0.5rem;
+    }
   }
   @media (hover: none) {
     .play {
       display: none;
     }
   }
-  @media (max-width: 720px) {
-    .row {
-      border-radius: 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .row:hover {
-      background: none;
-    }
-    .art :global(.cover) {
-      border-radius: 0;
-    }
+  /* Room for the artist and year in columns of their own. */
+  @media (min-width: 720px) {
     .link {
-      padding: 0;
-      grid-template-columns: 2.75rem minmax(0, 1fr);
-      grid-template-rows: auto auto;
-      column-gap: 0.75rem;
-      row-gap: 0;
+      grid-template-columns: 3.25rem minmax(0, 2fr) minmax(0, 1.5fr) 3.5rem;
+      grid-template-rows: auto;
     }
     .art {
-      grid-row: span 2;
+      grid-row: auto;
+    }
+    .title,
+    .artist {
+      align-self: center;
     }
     .year {
-      display: none;
+      display: block;
     }
   }
 </style>

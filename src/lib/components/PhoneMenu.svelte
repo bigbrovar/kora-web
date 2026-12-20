@@ -124,7 +124,6 @@
   }
   li {
     margin: 0 20px;
-    border-bottom: 1px solid var(--border);
   }
   .row {
     width: 100%;

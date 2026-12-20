@@ -47,6 +47,8 @@
 
   const portrait = $derived(artist?.extra.portraitId ? app.lms.library.portraitUrl(artist.extra.portraitId, 300) : "");
   let brokenPortrait = $state(false);
+  // No portrait on the server: the cover of one of their albums.
+  const face = $derived(portrait || [...albums, ...appearsOn].find((a) => a.art)?.art || "");
   const years = $derived.by(() => {
     const ys = [...albums, ...appearsOn].map((a) => Number(a.extra.year)).filter((y) => y > 0);
     if (!ys.length) return "";
@@ -76,8 +78,8 @@
   {:else if artist}
     <header class="head">
       <span class="face" style="--tint: {tintFor(artist.title)}">
-        {#if portrait && !brokenPortrait}
-          <img src={portrait} alt="" onerror={() => (brokenPortrait = true)} />
+        {#if face && !brokenPortrait}
+          <img src={face} alt="" onerror={() => (brokenPortrait = true)} />
         {:else}
           <span aria-hidden="true">{initialOf(artist.title)}</span>
         {/if}
@@ -86,9 +88,9 @@
         <h1>{artist.title}</h1>
         <p class="meta">{meta}</p>
       </div>
-      <div class="actions">
-        <button class="primary" onclick={() => artist && app.play(artist)}><Icon name="play" size={18} />Play</button>
-        <button class="secondary" aria-label="Shuffle" title="Shuffle" onclick={() => artist && app.shufflePlay(artist)}>
+      <div class="actions k-actions">
+        <button class="k-btn primary" onclick={() => artist && app.play(artist)}><Icon name="play" size={18} />Play</button>
+        <button class="k-btn icon" aria-label="Shuffle" title="Shuffle" onclick={() => artist && app.shufflePlay(artist)}>
           <Icon name="shuffle" size={20} />
         </button>
       </div>
@@ -97,7 +99,7 @@
     {#each [{ id: "h-albums", title: "Albums", list: albums.map((a) => ({ ...a, subtitle: a.extra.year ? String(a.extra.year) : "" })) }, { id: "h-appears", title: "Appears on", list: appearsOn }] as sec (sec.id)}
       {#if sec.list.length}
         <section aria-labelledby={sec.id}>
-          <h2 id={sec.id}>{sec.title}</h2>
+          <h2 id={sec.id} class="k-heading">{sec.title}</h2>
           {#if phone.on}
             <Rows items={sec.list} />
           {:else}
@@ -154,31 +156,6 @@
     grid-column: 1 / -1;
     display: flex;
     gap: 0.625rem;
-  }
-  .actions button {
-    height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--radius);
-  }
-  .primary {
-    flex: 1;
-    max-width: 20rem;
-    border: none;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-  .secondary {
-    flex: none;
-    width: 2.75rem;
-    border: 1px solid var(--border-strong);
-    background: none;
-  }
-  .secondary:hover {
-    background: var(--hover);
   }
   section {
     margin-top: 1.75rem;

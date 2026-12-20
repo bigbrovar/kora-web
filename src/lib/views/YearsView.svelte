@@ -50,7 +50,7 @@
   <div class="decades">
     {#each decades as d (d.decade)}
       <section aria-labelledby="h-{d.decade}">
-        <h2 id="h-{d.decade}">{d.decade}s</h2>
+        <h2 id="h-{d.decade}" class="k-heading">{d.decade}s</h2>
         <ul>
           {#each d.years as y (y.id)}<li><a href="#/year/{y.id}">{y.title}</a></li>{/each}
         </ul>
@@ -68,10 +68,6 @@
     gap: 1.75rem;
     margin-top: 1.5rem;
   }
-  h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.5rem;
-  }
   ul {
     list-style: none;
     margin: 0;
@@ -85,16 +81,15 @@
     display: grid;
     place-items: center;
     height: 3rem;
-    border: 1px solid var(--border-strong);
     border-radius: var(--radius);
+    background: var(--raised);
     color: var(--text);
     font-variant-numeric: tabular-nums;
-    font-weight: 500;
+    font-weight: 600;
     text-decoration: none;
   }
   a:hover {
-    background: var(--hover);
-    border-color: var(--accent);
+    background: var(--selected);
   }
   .muted {
     color: var(--text-muted);
@@ -103,13 +98,5 @@
   .error {
     color: var(--danger);
     margin-top: 1.5rem;
-  }
-  .retry {
-    margin-left: 0.5rem;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid currentColor;
-    border-radius: var(--radius);
-    background: none;
-    color: inherit;
   }
 </style>

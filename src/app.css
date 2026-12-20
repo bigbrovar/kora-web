@@ -1,73 +1,49 @@
-/* Kora's look: one design for every screen size, from first principles
-   (mockup: https://claude.ai/artifact/HreDSzQ2hSnEMbNBkk6iM4). Content
-   first; one typeface (Inter); black, white and greys; amber only for what
-   is playing; no backdrops, shadows or cards. Dark and light follow the
-   system setting. The font is bundled, so nothing loads from the internet. */
+/* Kora's look, in the feel of Plexamp: the whole app sits on the colour of
+   what is playing (taken from its artwork, see ambient.ts), with light
+   text, soft translucent surfaces, rounded covers and no lines. One
+   typeface (Inter). There is no light theme: the colour is the theme.
+   The font is bundled, so nothing loads from the internet. */
 @import "@fontsource-variable/inter/index.css";
 
 :root {
-  color-scheme: light dark;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --raised: #f3f3f3;
-  --hover: rgba(0, 0, 0, 0.05);
-  --selected: rgba(0, 0, 0, 0.07);
-  --border: #e4e4e4;
-  --border-strong: #cfcfcf;
-  --text: #111111;
-  --text-2: #333333;
-  --text-muted: #6b6b6b;
-  /* The main action is a fill in the text colour. */
-  --accent: #111111;
-  --on-accent: #ffffff;
-  --accent-text: #111111;
-  --accent-ring: rgba(0, 0, 0, 0.18);
-  /* The one accent: only for what is playing. */
-  --playing: #b45309;
-  --play-bg: #111111;
-  --play-fg: #ffffff;
-  --ok: #2e7d32;
-  --warn: #9a5b00;
-  --danger: #b3261e;
-  /* Only for things that float over the page (menus, sheets). */
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08);
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
-  --radius: 8px;
+  color-scheme: dark;
+  /* The colour of what is playing and a deep shade of it (ambient.ts). */
+  --ambient: #3d3d3d;
+  --ambient-deep: #161616;
+  /* Solid, for things that float over the page (menus, sheets). */
+  --bg: var(--ambient-deep);
+  --surface: color-mix(in srgb, var(--ambient) 45%, #121212);
+  /* Translucent, so they take the colour under them. */
+  --raised: rgba(255, 255, 255, 0.1);
+  --hover: rgba(255, 255, 255, 0.08);
+  --selected: rgba(255, 255, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.86);
+  --text-muted: rgba(255, 255, 255, 0.7);
+  /* The main action is a white fill; what is playing is white and bold. */
+  --accent: #ffffff;
+  --on-accent: #111111;
+  --accent-text: #ffffff;
+  --accent-ring: rgba(255, 255, 255, 0.3);
+  --playing: #ffffff;
+  --play-bg: #ffffff;
+  --play-fg: #111111;
+  --ok: #8fd694;
+  --warn: #f0b860;
+  --danger: #ffb4ab;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3);
+  --focus: 0 0 0 2px #ffffff;
+  --radius: 10px;
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font);
-
   /* Four sizes. Never below 12px: small text must stay legible. */
   --text-xs: 0.8125rem;
   --text-sm: 0.8125rem;
   --text-md: 0.9375rem;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111111;
-    --surface: #111111;
-    --raised: #1e1e1e;
-    --hover: rgba(255, 255, 255, 0.06);
-    --selected: rgba(255, 255, 255, 0.1);
-    --border: #2c2c2c;
-    --border-strong: #444444;
-    --text: #f2f2f2;
-    --text-2: #d4d4d4;
-    --text-muted: #a0a0a0;
-    --accent: #f2f2f2;
-    --on-accent: #111111;
-    --accent-text: #f2f2f2;
-    --accent-ring: rgba(255, 255, 255, 0.25);
-    --playing: #f0a63a;
-    --play-bg: #f2f2f2;
-    --play-fg: #111111;
-    --ok: #8fd694;
-    --warn: #f0b860;
-    --danger: #f2a7a1;
-    --shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.4);
-  }
 }
 
 *,
@@ -79,7 +55,7 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--ambient-deep);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--text-md);
@@ -105,6 +81,107 @@ button {
 
 a {
   color: inherit;
+}
+
+/* ---- Shared parts. Every screen uses these, so a button or a heading is
+   the same object everywhere. Don't restyle them inside a component. */
+
+/* A button: 44px, rounded. "primary" is the one main action of a page (a
+   white fill); "quiet" is everything else (a soft translucent fill); add
+   "icon" for a square one holding only an icon. */
+.k-btn {
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.125rem;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-btn:hover {
+  background: var(--selected);
+}
+.k-btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.k-btn.primary:hover {
+  filter: brightness(0.92);
+}
+.k-btn.icon {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+}
+.k-btn.small {
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  font-size: var(--text-sm);
+}
+.k-btn:disabled {
+  opacity: 0.45;
+}
+/* A page's actions: the main one takes the room, up to a sensible width. */
+.k-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.k-actions > .primary {
+  flex: 1;
+  max-width: 20rem;
+}
+/* The heading of a section of a page: small, bold and quiet. */
+.k-heading {
+  margin: 1.75rem 0 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+/* "Try again" after an error. */
+.retry {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: inherit;
+  font-size: var(--text-sm);
+}
+
+/* Scrollbars: a slim, rounded, translucent thumb with no track, so they
+   sit quietly on the colour. It brightens while the pointer is on it. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  /* The clear border makes the thumb slimmer than the strip it sits in. */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.45);
+}
+/* Firefox has only these two settings. Chrome would drop the rounded
+   thumb above if it saw them, so they are for Firefox alone. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
 }
 
 .sr-only {

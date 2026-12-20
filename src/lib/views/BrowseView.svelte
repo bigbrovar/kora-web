@@ -73,7 +73,9 @@
   const isSong = (it: Item) => it.playable && (!it.browsable || it.extra.type === "audio");
   const hasSongs = $derived(list.items.some((it) => it && isSong(it)));
   const hasAlbums = $derived(list.items.some((it) => it?.playable && !isSong(it)));
-  const canPlayAll = $derived(!whole && !waiting && (hasSongs || hasAlbums));
+  // Not on a menu's first page (Home, Search, My Mix...): that is a list
+  // of places to go, not of music.
+  const canPlayAll = $derived(!whole && !waiting && !!itemId && (hasSongs || hasAlbums));
 
   function playAll(verb: "load" | "insert" | "add") {
     if (whole) void app.play(whole, verb);
@@ -94,11 +96,11 @@
   <header class="head">
     <h1>{title || " "}</h1>
     {#if whole || canPlayAll}
-      <div class="actions">
-        <button class="primary" onclick={() => playAll("load")}>
+      <div class="actions k-actions">
+        <button class="k-btn primary" onclick={() => playAll("load")}>
           <Icon name="play" size={18} />{whole ? "Play" : "Play all"}
         </button>
-        <button class="secondary" aria-label="More for {title}" aria-haspopup="menu" onclick={openAllMenu}>
+        <button class="k-btn icon" aria-label="More for {title}" aria-haspopup="menu" onclick={openAllMenu}>
           <Icon name="more" size={20} />
         </button>
       </div>
@@ -154,34 +156,6 @@
     display: flex;
     gap: 0.625rem;
     margin-top: 1rem;
-  }
-  .actions button {
-    height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--radius);
-  }
-  .primary {
-    flex: 1;
-    max-width: 20rem;
-    border: none;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600 !important;
-  }
-  .primary:hover {
-    filter: brightness(1.06);
-  }
-  .secondary {
-    flex: none;
-    width: 2.75rem;
-    border: 1px solid var(--border-strong);
-    background: none;
-  }
-  .secondary:hover {
-    background: var(--hover);
   }
   .search {
     display: flex;
@@ -240,13 +214,5 @@
   }
   .error {
     color: var(--danger);
-  }
-  .retry {
-    margin-left: 0.5rem;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid currentColor;
-    border-radius: var(--radius);
-    background: none;
-    color: inherit;
   }
 </style>

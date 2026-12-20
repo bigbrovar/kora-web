@@ -1,6 +1,7 @@
 <!--
-  An artist in a grid: round portrait, or their initial on a warm colour
-  picked from the name when LMS has no picture of them. Opens the artist.
+  An artist in a grid: their round portrait; with none on the server, the
+  cover of one of their albums; with no album art either, their initial on
+  a colour picked from the name. Opens the artist.
 -->
 <script lang="ts" module>
   const TINTS = ["#7a2e2a", "#2d4a3e", "#1f3550", "#5c4033", "#3b2a4a", "#4e5d3a", "#8a5a1f", "#2b4a55"];
@@ -18,19 +19,27 @@
 </script>
 
 <script lang="ts">
+  import { artistCover } from "../artistArt";
   import type { Item } from "../lms";
 
   let { artist }: { artist: Item } = $props();
   let failed = $state(false);
   let loaded = $state(false);
+  let cover = $state("");
+  $effect(() => {
+    const id = artist.id;
+    cover = "";
+    if (!artist.art) void artistCover(id).then((u) => id === artist.id && (cover = u));
+  });
+  const src = $derived(artist.art || cover);
 </script>
 
 <a href="#/artist/{artist.id}" class="card">
   <span class="face" style="--tint: {tintFor(artist.title)}" class:loaded>
-    {#if artist.art && !failed}
-      <img src={artist.art} alt="" loading="lazy" decoding="async" onload={() => (loaded = true)} onerror={() => (failed = true)} />
-    {:else}
-      <span class="initial" aria-hidden="true">{initialOf(artist.title)}</span>
+    <!-- The initial shows until a picture has loaded over it. -->
+    <span class="initial" aria-hidden="true">{initialOf(artist.title)}</span>
+    {#if src && !failed}
+      <img {src} alt="" decoding="async" onload={() => (loaded = true)} onerror={() => (failed = true)} />
     {/if}
   </span>
   <span class="name" title={artist.title}>{artist.title}</span>

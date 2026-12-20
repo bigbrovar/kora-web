@@ -205,7 +205,6 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    border-bottom: 1px solid var(--border);
   }
   .row {
     flex: 1;
@@ -253,12 +252,18 @@
     min-height: 52px;
     font-size: var(--text-md);
   }
+  /* The label keeps its line; a long value is cut short, not the label. */
   .grow {
-    flex: 1;
+    flex: 1 0 auto;
   }
   .value {
+    flex: 0 1 auto;
+    min-width: 0;
     color: var(--text-muted);
     font-size: var(--text-md);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .row :global(svg) {
     flex: none;
@@ -271,7 +276,6 @@
   }
   fieldset .setting {
     margin: 0 20px;
-    border-bottom: 1px solid var(--border);
   }
   .switch {
     flex: none;

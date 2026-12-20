@@ -57,9 +57,6 @@
     margin: 0;
     padding: 0;
   }
-  li {
-    border-bottom: 1px solid var(--border);
-  }
   a {
     min-height: 48px;
     display: flex;

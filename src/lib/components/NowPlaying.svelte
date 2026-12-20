@@ -5,11 +5,11 @@
   The queue joins it on the right in the queue pull request.
 -->
 <script lang="ts">
-  import { app } from "../app.svelte";
+  import { app, clock } from "../app.svelte";
   import Icon from "./Icon.svelte";
   import PhoneNowPlaying from "./PhoneNowPlaying.svelte";
   import QueuePanel from "./QueuePanel.svelte";
-  import Seek from "./Seek.svelte";
+  import Waveform from "./Waveform.svelte";
   import Transport from "./Transport.svelte";
   import Volume from "./Volume.svelte";
 
@@ -95,7 +95,19 @@
           {#if albumLine}<p class="album clamp" title={albumLine}>{albumLine}</p>{/if}
           {#if chips.length}<p class="about">{chips.join(" · ")}</p>{/if}
         </div>
-        <Seek />
+        <div class="time">
+          <span class="clock">{clock(app.position)}</span>
+          <Waveform
+            value={app.position}
+            max={s.duration}
+            seed={s.trackId || s.title}
+            label="Position"
+            valueText="{clock(app.position)} of {clock(s.duration)}"
+            bars={96}
+            onchange={(x) => app.seek(x)}
+          />
+          <span class="clock end">{s.duration > 0 ? clock(s.duration) : ""}</span>
+        </div>
         <div class="transport"><Transport size="lg" /></div>
         <div class="vol"><Volume /></div>
       </div>
@@ -124,8 +136,24 @@
     margin: 0;
     padding: 0;
     border: none;
-    background: var(--bg);
+    background: linear-gradient(to bottom, var(--ambient), var(--ambient-deep));
     color: var(--text);
+  }
+  .time {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .clock {
+    flex: none;
+    min-width: 2.75em;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .end {
+    text-align: right;
   }
   dialog:focus {
     outline: none;
@@ -222,6 +250,9 @@
     display: flex;
   }
   .up-next :global(.queue) {
+    /* Never wider than its column, however long a song's name is. */
+    min-width: 0;
+    width: 100%;
     flex: 1;
   }
   /* The Up next button in the header: only when Up next can't sit beside
