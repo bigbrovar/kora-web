@@ -71,8 +71,8 @@ The pictures use a made-up library, not real albums.
 2. Its web address, the one you open the LMS web interface with, for
    example `http://192.168.1.20:9000`. If that page does not open in your
    browser, fix that first: Kora Web will not work either.
- Kora Web is a small web server of its own that
-sits next to LMS; nothing is installed into LMS.
+
+Kora Web is a small web server of its own that sits next to LMS; nothing is installed into LMS.
 
 In every method below, `LMS_URL` is the address of your LMS web port, as
 seen from the machine that runs Kora Web.
