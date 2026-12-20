@@ -143,8 +143,6 @@
     color: var(--text);
     box-shadow: var(--shadow);
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
   }
   fieldset {
     margin: 0;

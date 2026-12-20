@@ -157,7 +157,6 @@
     gap: 1.25rem;
     overflow-x: auto;
     padding-bottom: 0.5rem;
-    scrollbar-width: thin;
   }
   .artist {
     flex: none;
