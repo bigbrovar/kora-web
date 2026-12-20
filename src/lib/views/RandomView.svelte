@@ -37,10 +37,10 @@
 
 <div class="toolbar">
   <p class="intro">A handful of albums picked at random from your library.</p>
-  <button class="secondary" onclick={shuffle} disabled={loading}>
+  <button class="k-btn small" onclick={shuffle} disabled={loading}>
     <Icon name="dice" size={18} />{loading ? "Picking…" : "Shuffle again"}
   </button>
-  <button class="secondary" onclick={() => app.randomMix()}><Icon name="shuffle" size={18} />Play a random mix</button>
+  <button class="k-btn small" onclick={() => app.randomMix()}><Icon name="shuffle" size={18} />Play a random mix</button>
 </div>
 
 {#if error}
@@ -75,24 +75,6 @@
     color: var(--text-muted);
     font-size: var(--text-sm);
   }
-  .secondary {
-    height: 2.5rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0 1rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
-    background: none;
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
-  .secondary:hover:not(:disabled) {
-    background: var(--hover);
-  }
-  .secondary:disabled {
-    color: var(--text-muted);
-  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
@@ -117,14 +99,6 @@
   }
   .error {
     color: var(--danger);
-  }
-  .retry {
-    margin-left: 0.5rem;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid currentColor;
-    border-radius: var(--radius);
-    background: none;
-    color: inherit;
   }
   @media (max-width: 720px) {
     .toolbar {

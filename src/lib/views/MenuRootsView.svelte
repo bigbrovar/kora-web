@@ -61,8 +61,7 @@
   .art {
     display: block;
     border-radius: var(--radius);
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--raised);
     transition: transform 0.15s;
   }
   .art :global(.cover) {
@@ -91,14 +90,6 @@
   .error {
     color: var(--danger);
     margin-top: 1.5rem;
-  }
-  .retry {
-    margin-left: 0.5rem;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid currentColor;
-    border-radius: var(--radius);
-    background: none;
-    color: inherit;
   }
   @media (max-width: 720px) {
     .tiles {

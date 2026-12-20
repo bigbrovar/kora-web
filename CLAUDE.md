@@ -161,10 +161,14 @@ phone), `PhoneMenu`, `PlaybackSheet`, `MusicView` (`#/music`); long lists
 are rows on a phone (`phone.svelte.ts`, `Rows`, `ArtistRow`), Radio and
 Apps stay tiles.
 
-Still to do: shared parts (one button, one row, one page header, one
-section heading) used by every screen. Today 20 or so files each style
-their own, with different heights and sizes: that was the measured cause
-of the inconsistency he complained about. Then a look at every screen.
+Shared parts live in `src/app.css` and every screen uses them: `.k-btn`
+(with `primary`, `icon`, `small`), `.k-actions` (a page's row of actions),
+`.k-heading` (a section's heading) and `.retry`. Don't style a button or a
+section heading inside a component: that is how the app became
+inconsistent (20 or so files each had their own). Rows are `AlbumRow`,
+`ArtistRow`, `LinkRow` and `MenuRow`; page headers are the album page's
+shape (`AlbumView`, `CollectionHeader`). Still to do: one shared row and
+one shared page header in place of those separate ones.
 
 Quality bar: keyboard and screen reader friendly, no clipped text, controls
 that look clickable, works on a phone (390px) as well as desktop, light and

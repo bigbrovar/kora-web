@@ -123,9 +123,9 @@
         {/if}
         <p class="meta">{meta}</p>
         {#if about}<p class="meta">{about}</p>{/if}
-        <div class="actions">
-          <button class="primary" onclick={() => album && app.play(album)}><Icon name="play" size={18} />Play</button>
-          <button class="secondary" aria-label="More for {album.title}" aria-haspopup="menu" onclick={openAlbumMenu}>
+        <div class="actions k-actions">
+          <button class="k-btn primary" onclick={() => album && app.play(album)}><Icon name="play" size={18} />Play</button>
+          <button class="k-btn icon" aria-label="More for {album.title}" aria-haspopup="menu" onclick={openAlbumMenu}>
             <Icon name="more" size={20} />
           </button>
         </div>
@@ -135,7 +135,7 @@
     <div class="body">
       <div class="songs">
         {#each discs as d (d.disc)}
-          {#if discs.length > 1}<h2 class="disc">Disc {d.disc}</h2>{/if}
+          {#if discs.length > 1}<h2 class="disc k-heading">Disc {d.disc}</h2>{/if}
           <ol aria-label={discs.length > 1 ? `Disc ${d.disc}` : "Songs"}>
             {#each d.rows as { t, index } (t.id)}
               {@const current = app.status.trackId === t.id}
@@ -170,7 +170,7 @@
       <aside>
         {#if credits.length}
           <section class="panel" aria-labelledby="h-credits">
-            <h2 id="h-credits">Credits</h2>
+            <h2 id="h-credits" class="k-heading">Credits</h2>
             <dl>
               {#each credits as c (c.role)}
                 <dt>{c.role}</dt>
@@ -182,7 +182,7 @@
         {/if}
         {#if more.length}
           <section aria-labelledby="h-more">
-            <h2 id="h-more">More by {album.subtitle}</h2>
+            <h2 id="h-more" class="k-heading">More by {album.subtitle}</h2>
             {#if album.extra.artistId}<a class="all-by" href="#/artist/{album.extra.artistId}">See all</a>{/if}
             {#if phone.on}
               <Rows items={more.map((m) => ({ ...m, subtitle: m.extra.year ? String(m.extra.year) : "" }))} />
@@ -253,31 +253,6 @@
     gap: 0.625rem;
     margin-top: 1rem;
   }
-  .actions button {
-    height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: var(--radius);
-  }
-  .primary {
-    flex: 1;
-    max-width: 20rem;
-    border: none;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-  .secondary {
-    flex: none;
-    width: 2.75rem;
-    border: 1px solid var(--border-strong);
-    background: none;
-  }
-  .secondary:hover {
-    background: var(--hover);
-  }
 
   .body {
     margin-top: 1rem;
@@ -304,7 +279,6 @@
   li {
     display: flex;
     align-items: center;
-    border-bottom: 1px solid var(--border);
   }
   .song {
     flex: 1;

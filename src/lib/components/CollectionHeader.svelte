@@ -34,35 +34,41 @@
     {#each tiles as src (src)}<img {src} alt="" />{:else}<span class="none"><Icon name={icon} size={56} /></span>{/each}
   </div>
   <div class="info">
-    <p class="meta">{meta}</p>
     <h1>{item.title}</h1>
-    <div class="actions">
-      <button class="primary" onclick={() => app.play(item)}><Icon name="play" size={18} />Play</button>
-      <button class="secondary" onclick={() => app.shufflePlay(item)}><Icon name="shuffle" size={18} />Shuffle</button>
-      <button class="secondary" onclick={() => app.play(item, "add")}>Add to queue</button>
+    <p class="meta">{meta}</p>
+    <div class="actions k-actions">
+      <button class="k-btn primary" onclick={() => app.play(item)}><Icon name="play" size={18} />Play</button>
+      <button class="k-btn icon" aria-label="Shuffle" title="Shuffle" onclick={() => app.shufflePlay(item)}>
+        <Icon name="shuffle" size={20} />
+      </button>
+      <button class="k-btn icon" aria-label="Add to queue" title="Add to queue" onclick={() => app.play(item, "add")}>
+        <Icon name="list" size={20} />
+      </button>
     </div>
   </div>
 </header>
 {/if}
 
 <style>
+  /* The same shape as an album's page: a rounded cover beside the name
+     and a quiet line, then the actions under both. */
   .head {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    gap: 2.5rem;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    align-items: end;
+    margin-top: 0.5rem;
   }
   .cover {
-    width: 14rem;
+    grid-row: 1 / span 2;
+    width: 100%;
     aspect-ratio: 1;
-    flex: none;
     display: grid;
-    border-radius: var(--radius);
+    place-items: center;
     overflow: hidden;
+    border-radius: 8px;
     background: var(--raised);
+    color: var(--text-muted);
   }
   .cover.mosaic {
     grid-template-columns: 1fr 1fr;
@@ -73,89 +79,54 @@
     object-fit: cover;
     display: block;
   }
-  .none {
-    display: grid;
-    place-items: center;
-    color: var(--accent-text);
-  }
   .info {
-    flex: 1;
-    min-width: 16rem;
+    display: contents;
+  }
+  h1 {
+    grid-column: 2;
+    align-self: end;
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .meta {
+    grid-column: 2;
+    align-self: start;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+  .actions {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
   }
   .line {
+    grid-column: 2;
     display: block;
-    width: min(24rem, 80%);
-    height: 3.25rem;
-    margin-top: 0.75rem;
-    border-radius: 8px;
+    width: min(14rem, 60%);
+    height: 1.25rem;
+    border-radius: 4px;
     background: var(--raised);
   }
   .line.short {
-    width: 9rem;
-    height: 1.25rem;
+    width: 6rem;
+    height: 0.875rem;
   }
-  .meta {
-    margin: 0;
-    color: var(--text-2);
-    font-size: var(--text-sm);
-  }
-  h1 {
-    margin: 0.375rem 0 0;
-    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-  .actions {
-    display: flex;
-    gap: 0.75rem;
-    margin-top: 1.375rem;
-    flex-wrap: wrap;
-  }
-  .actions button {
-    height: 3rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0 1.25rem;
-    border-radius: var(--radius);
-    font-weight: 500;
-  }
-  .primary {
-    padding: 0 1.625rem !important;
-    border: none;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600 !important;
-  }
-  .primary:hover {
-    filter: brightness(1.06);
-  }
-  .secondary {
-    border: 1px solid color-mix(in srgb, var(--text) 32%, transparent);
-    background: color-mix(in srgb, var(--bg) 25%, transparent);
-  }
-  .secondary:hover {
-    background: var(--hover);
-  }
-
-  @media (max-width: 720px) {
+  @media (min-width: 64rem) {
     .head {
-      gap: 1.25rem;
-      margin-top: 0.5rem;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      column-gap: 1.75rem;
     }
     .cover {
-      width: 9.5rem;
+      grid-row: 1 / span 3;
     }
-    .info {
-      min-width: 100%;
+    h1 {
+      font-size: var(--text-xl);
     }
     .actions {
-      margin-top: 1rem;
-    }
-    .actions button {
-      height: 2.75rem;
-      padding: 0 1rem;
+      grid-column: 2;
+      align-self: end;
     }
   }
 </style>

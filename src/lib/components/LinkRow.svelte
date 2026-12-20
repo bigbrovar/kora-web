@@ -27,7 +27,6 @@
     align-items: center;
     gap: 0.5rem;
     height: 100%;
-    border-bottom: 1px solid var(--border);
   }
   .row:hover {
     background: var(--hover);
@@ -58,14 +57,14 @@
     place-items: center;
     border-radius: 8px;
     background: var(--raised);
-    color: var(--accent-text);
+    color: var(--text-muted);
   }
   .title {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 500;
+    font-weight: 600;
   }
   .play {
     flex: none;

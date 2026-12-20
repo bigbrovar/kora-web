@@ -83,6 +83,78 @@ a {
   color: inherit;
 }
 
+/* ---- Shared parts. Every screen uses these, so a button or a heading is
+   the same object everywhere. Don't restyle them inside a component. */
+
+/* A button: 44px, rounded. "primary" is the one main action of a page (a
+   white fill); "quiet" is everything else (a soft translucent fill); add
+   "icon" for a square one holding only an icon. */
+.k-btn {
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.125rem;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-btn:hover {
+  background: var(--selected);
+}
+.k-btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.k-btn.primary:hover {
+  filter: brightness(0.92);
+}
+.k-btn.icon {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+}
+.k-btn.small {
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  font-size: var(--text-sm);
+}
+.k-btn:disabled {
+  opacity: 0.45;
+}
+/* A page's actions: the main one takes the room, up to a sensible width. */
+.k-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+.k-actions > .primary {
+  flex: 1;
+  max-width: 20rem;
+}
+/* The heading of a section of a page: small, bold and quiet. */
+.k-heading {
+  margin: 1.75rem 0 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+/* "Try again" after an error. */
+.retry {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: inherit;
+  font-size: var(--text-sm);
+}
+
 /* Scrollbars: a slim, rounded, translucent thumb with no track, so they
    sit quietly on the colour. It brightens while the pointer is on it. */
 ::-webkit-scrollbar {
