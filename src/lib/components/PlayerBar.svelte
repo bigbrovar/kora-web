@@ -5,9 +5,9 @@
   it has the menu button and a thin progress line on top instead.
 -->
 <script lang="ts">
-  import { app } from "../app.svelte";
+  import { app, clock } from "../app.svelte";
   import Icon from "./Icon.svelte";
-  import Seek from "./Seek.svelte";
+  import Waveform from "./Waveform.svelte";
   import Transport from "./Transport.svelte";
   import Volume from "./Volume.svelte";
 
@@ -45,7 +45,19 @@
 
   <div class="center">
     <Transport />
-    <div class="seek"><Seek /></div>
+    <div class="seek">
+      <span class="clock">{clock(app.position)}</span>
+      <Waveform
+        value={app.position}
+        max={s.duration}
+        seed={s.trackId || s.title}
+        label="Position"
+        valueText="{clock(app.position)} of {clock(s.duration)}"
+        bars={80}
+        onchange={(x) => app.seek(x)}
+      />
+      <span class="clock end">{s.duration > 0 ? clock(s.duration) : ""}</span>
+    </div>
   </div>
 
   <div class="right">
@@ -86,8 +98,7 @@
     min-height: 4.5rem;
     padding: 0.5rem 1.5rem;
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-    border-top: 1px solid var(--border);
-    background: var(--bg);
+    background: rgba(0, 0, 0, 0.22);
   }
   .progress {
     display: none;
@@ -156,8 +167,22 @@
     min-width: 0;
   }
   .seek {
+    --wave-height: 1.75rem;
     width: 100%;
     max-width: 36rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .clock {
+    flex: none;
+    min-width: 2.75em;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .end {
+    text-align: right;
   }
   .right {
     display: flex;

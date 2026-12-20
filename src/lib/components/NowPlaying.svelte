@@ -136,23 +136,6 @@
     margin: 0;
     padding: 0;
     border: none;
-    /* The colours of the artwork (ambient.ts), with light text on them
-       whatever the theme. */
-    --text: #ffffff;
-    --text-2: rgba(255, 255, 255, 0.86);
-    --text-muted: rgba(255, 255, 255, 0.72);
-    --border: rgba(255, 255, 255, 0.16);
-    --border-strong: rgba(255, 255, 255, 0.3);
-    --raised: rgba(255, 255, 255, 0.12);
-    --hover: rgba(255, 255, 255, 0.1);
-    --selected: rgba(255, 255, 255, 0.16);
-    --play-bg: #ffffff;
-    --play-fg: #111111;
-    --accent: #ffffff;
-    --on-accent: #111111;
-    --accent-text: #ffffff;
-    --playing: #ffffff;
-    --focus: 0 0 0 2px #ffffff;
     background: linear-gradient(to bottom, var(--ambient), var(--ambient-deep));
     color: var(--text);
   }

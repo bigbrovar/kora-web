@@ -1,76 +1,49 @@
-/* Kora's look: one design for every screen size, from first principles
-   (mockup: https://claude.ai/artifact/HreDSzQ2hSnEMbNBkk6iM4). Content
-   first; one typeface (Inter); black, white and greys; amber only for what
-   is playing; no backdrops, shadows or cards. Dark and light follow the
-   system setting. The font is bundled, so nothing loads from the internet. */
+/* Kora's look, in the feel of Plexamp: the whole app sits on the colour of
+   what is playing (taken from its artwork, see ambient.ts), with light
+   text, soft translucent surfaces, rounded covers and no lines. One
+   typeface (Inter). There is no light theme: the colour is the theme.
+   The font is bundled, so nothing loads from the internet. */
 @import "@fontsource-variable/inter/index.css";
 
 :root {
-  color-scheme: light dark;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --raised: #f3f3f3;
-  --hover: rgba(0, 0, 0, 0.05);
-  --selected: rgba(0, 0, 0, 0.07);
-  --border: #e4e4e4;
-  --border-strong: #cfcfcf;
-  --text: #111111;
-  --text-2: #333333;
-  --text-muted: #6b6b6b;
-  /* The main action is a fill in the text colour. */
-  --accent: #111111;
-  --on-accent: #ffffff;
-  --accent-text: #111111;
-  --accent-ring: rgba(0, 0, 0, 0.18);
-  /* The one accent: only for what is playing. */
-  --playing: #b45309;
-  --play-bg: #111111;
-  --play-fg: #ffffff;
-  --ok: #2e7d32;
-  --warn: #9a5b00;
-  --danger: #b3261e;
-  /* Only for things that float over the page (menus, sheets). */
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08);
-  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
-  --radius: 8px;
-  /* The colour of what is playing, set from its artwork (ambient.ts). */
+  color-scheme: dark;
+  /* The colour of what is playing and a deep shade of it (ambient.ts). */
   --ambient: #3d3d3d;
   --ambient-deep: #161616;
+  /* Solid, for things that float over the page (menus, sheets). */
+  --bg: var(--ambient-deep);
+  --surface: color-mix(in srgb, var(--ambient) 45%, #121212);
+  /* Translucent, so they take the colour under them. */
+  --raised: rgba(255, 255, 255, 0.1);
+  --hover: rgba(255, 255, 255, 0.08);
+  --selected: rgba(255, 255, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --text: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.86);
+  --text-muted: rgba(255, 255, 255, 0.7);
+  /* The main action is a white fill; what is playing is white and bold. */
+  --accent: #ffffff;
+  --on-accent: #111111;
+  --accent-text: #ffffff;
+  --accent-ring: rgba(255, 255, 255, 0.3);
+  --playing: #ffffff;
+  --play-bg: #ffffff;
+  --play-fg: #111111;
+  --ok: #8fd694;
+  --warn: #f0b860;
+  --danger: #ffb4ab;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3);
+  --focus: 0 0 0 2px #ffffff;
+  --radius: 10px;
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font);
-
   /* Four sizes. Never below 12px: small text must stay legible. */
   --text-xs: 0.8125rem;
   --text-sm: 0.8125rem;
   --text-md: 0.9375rem;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111111;
-    --surface: #111111;
-    --raised: #1e1e1e;
-    --hover: rgba(255, 255, 255, 0.06);
-    --selected: rgba(255, 255, 255, 0.1);
-    --border: #2c2c2c;
-    --border-strong: #444444;
-    --text: #f2f2f2;
-    --text-2: #d4d4d4;
-    --text-muted: #a0a0a0;
-    --accent: #f2f2f2;
-    --on-accent: #111111;
-    --accent-text: #f2f2f2;
-    --accent-ring: rgba(255, 255, 255, 0.25);
-    --playing: #f0a63a;
-    --play-bg: #f2f2f2;
-    --play-fg: #111111;
-    --ok: #8fd694;
-    --warn: #f0b860;
-    --danger: #f2a7a1;
-    --shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.4);
-  }
 }
 
 *,
@@ -82,7 +55,7 @@
 html,
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--ambient-deep);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--text-md);

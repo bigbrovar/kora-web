@@ -231,6 +231,8 @@
     box-shadow: none;
   }
   .shell {
+    /* The colour of what is playing, from top to a deep shade of it. */
+    background: linear-gradient(to bottom, var(--ambient), var(--ambient-deep) 85%);
     height: 100dvh;
     display: grid;
     grid-template-columns: 14.5rem minmax(0, 1fr);
@@ -248,10 +250,6 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding: 1.375rem 2.5rem 2.5rem;
-    /* A soft wash of what is playing, fading into the page. It stays put
-       while the page scrolls under it. */
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--ambient) 42%, var(--bg)), var(--bg) 24rem);
-    transition: background 0.6s;
   }
   .shell > :global(footer) {
     grid-area: bar;

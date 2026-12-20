@@ -92,7 +92,6 @@
   .bar {
     flex: none;
     padding: 0.5rem;
-    border-top: 1px solid var(--border);
   }
   .open {
     width: 100%;
@@ -137,13 +136,15 @@
     margin: 0;
     max-height: min(32rem, 70dvh);
     overflow: auto;
-    padding: 0.5rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius);
+    padding: 0.625rem;
+    border: none;
+    border-radius: 16px;
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow);
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
   }
   fieldset {
     margin: 0;
@@ -161,8 +162,8 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    min-height: 2.5rem;
-    padding: 0.375rem 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.625rem;
     border-radius: var(--radius);
     cursor: pointer;
   }
@@ -175,7 +176,18 @@
     width: 1.125rem;
     height: 1.125rem;
     margin: 0;
-    accent-color: var(--accent);
+    appearance: none;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    background: none;
+  }
+  input:checked {
+    border-color: var(--text);
+    background: radial-gradient(circle, var(--text) 0 42%, transparent 48%);
+  }
+  label:has(input:checked) {
+    background: var(--selected);
+    font-weight: 600;
   }
   .hint {
     margin: 0.5rem 0.5rem 0.25rem;

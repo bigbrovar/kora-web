@@ -53,7 +53,7 @@
   .sidebar {
     padding: 1.5rem 0.875rem;
     overflow-y: auto;
-    border-right: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.14);
   }
   .brand {
     display: flex;

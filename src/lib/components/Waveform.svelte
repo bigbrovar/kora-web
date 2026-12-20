@@ -89,7 +89,7 @@
     position: relative;
     flex: 1;
     min-width: 0;
-    height: 3rem;
+    height: var(--wave-height, 3rem);
     border-radius: 6px;
   }
   /* Out of the flow, so its drawing size never widens the layout. */

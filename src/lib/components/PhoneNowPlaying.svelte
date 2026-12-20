@@ -139,12 +139,7 @@
 </div>
 
 <style>
-  /* Always light text on the artwork's colour, whatever the theme. */
   .np {
-    --text: #ffffff;
-    --text-muted: rgba(255, 255, 255, 0.72);
-    --border: rgba(255, 255, 255, 0.16);
-    --raised: rgba(255, 255, 255, 0.12);
     --slider-line: 3px;
     --slider-fill: #ffffff;
     --track: rgba(255, 255, 255, 0.28);
@@ -155,9 +150,6 @@
     background: linear-gradient(to bottom, var(--ambient), var(--ambient-deep));
     color: var(--text);
     transition: background 0.6s;
-  }
-  .np :global(:focus-visible) {
-    box-shadow: 0 0 0 2px #ffffff;
   }
   header {
     flex: none;
