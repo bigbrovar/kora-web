@@ -1,15 +1,18 @@
 <!--
-  Now Playing on a phone: a close chevron and the player at the top (it
-  opens the player and playback sheet); the cover; the song, the artist
-  and album; a thin time bar; previous, play/pause and next; volume only
-  for a player whose volume LMS controls; and "Up next" further down the
-  same scroll. Shown inside the Now Playing dialog.
+  Now Playing on a phone, in the colours of the artwork (see ambient.ts):
+  a close chevron and the player at the top (it opens the player and
+  playback sheet); the cover; the time bar as a waveform with the times
+  beside it; the artist, the song and the album, centred; previous,
+  play/pause and next; volume only for a player whose volume LMS controls;
+  and "Up next" further down the same scroll. Shown inside the Now
+  Playing dialog.
 -->
 <script lang="ts">
   import { app, clock } from "../app.svelte";
   import { queue } from "../queue.svelte";
   import Icon from "./Icon.svelte";
   import Slider from "./Slider.svelte";
+  import Waveform from "./Waveform.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -18,6 +21,8 @@
   const empty = $derived(s.count === 0);
   const art = $derived(s.art.replace("cover_300x300_o", "cover_800x800_o"));
   let brokenArt = $state("");
+  // The file's format and quality, when the server knows it.
+  const about = $derived(s.details?.quality ?? "");
 
   // The queue: the songs after the one playing, with their place in it.
   $effect(() => {
@@ -56,37 +61,35 @@
       {/if}
     </div>
 
-    <div class="text">
-      <h2 id="np-title">{s.title || (empty ? "Nothing playing" : "")}</h2>
-      {#if s.artist || s.album}
-        <p>{[s.artist, s.album].filter(Boolean).join(" · ")}</p>
-      {/if}
-    </div>
-
     <div class="time">
-      <Slider
+      <span class="clock">{clock(app.position)}</span>
+      <Waveform
         value={app.position}
         max={s.duration}
-        step={1}
+        seed={s.trackId || s.title}
         label="Position"
         valueText="{clock(app.position)} of {clock(s.duration)}"
         onchange={(x) => app.seek(x)}
       />
-      <div class="clock" aria-hidden="true">
-        <span>{clock(app.position)}</span>
-        <span>{s.duration > 0 ? clock(s.duration) : ""}</span>
-      </div>
+      <span class="clock end">{s.duration > 0 ? clock(s.duration) : ""}</span>
+    </div>
+
+    <div class="text">
+      {#if s.artist}<p class="artist">{s.artist}</p>{/if}
+      <h2 id="np-title">{s.title || (empty ? "Nothing playing" : "")}</h2>
+      {#if s.album}<p class="album">{s.album}</p>{/if}
+      {#if about}<p class="about">{about}</p>{/if}
     </div>
 
     <div class="transport">
       <button aria-label="Previous song" disabled={empty} onclick={() => app.previous()}>
-        <Icon name="previous" size={28} />
+        <Icon name="previous" size={30} />
       </button>
       <button class="play" aria-label={playing ? "Pause" : "Play"} disabled={empty} onclick={() => app.togglePlay()}>
-        <Icon name={playing ? "pause" : "play"} size={28} />
+        <Icon name={playing ? "pause" : "play"} size={40} />
       </button>
       <button aria-label="Next song" disabled={empty} onclick={() => app.next()}>
-        <Icon name="next" size={28} />
+        <Icon name="next" size={30} />
       </button>
     </div>
 
@@ -136,14 +139,25 @@
 </div>
 
 <style>
+  /* Always light text on the artwork's colour, whatever the theme. */
   .np {
+    --text: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.72);
+    --border: rgba(255, 255, 255, 0.16);
+    --raised: rgba(255, 255, 255, 0.12);
     --slider-line: 3px;
-    --slider-fill: var(--text);
+    --slider-fill: #ffffff;
+    --track: rgba(255, 255, 255, 0.28);
+    --thumb: #ffffff;
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background: linear-gradient(to bottom, var(--ambient), var(--ambient-deep));
     color: var(--text);
+    transition: background 0.6s;
+  }
+  .np :global(:focus-visible) {
+    box-shadow: 0 0 0 2px #ffffff;
   }
   header {
     flex: none;
@@ -167,6 +181,7 @@
     height: 2.75rem;
     display: grid;
     place-items: center;
+    border-radius: 50%;
   }
   .source {
     min-width: 0;
@@ -175,6 +190,7 @@
     display: flex;
     align-items: center;
     gap: 0.3em;
+    border-radius: var(--radius);
     font-size: var(--text-sm);
   }
   .on {
@@ -193,7 +209,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    padding: 0.75rem 2rem calc(1.5rem + env(safe-area-inset-bottom));
+    padding: 0.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
   }
   .scroll::-webkit-scrollbar {
     display: none;
@@ -208,9 +224,10 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: 10px;
     background: var(--raised);
     color: var(--text-muted);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
   }
   .cover img {
     width: 100%;
@@ -218,59 +235,70 @@
     object-fit: cover;
     display: block;
   }
-  .text {
-    margin-top: 1.75rem;
-  }
-  h2 {
-    margin: 0;
-    font-size: 1.375rem;
-    line-height: 1.25;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .text p {
-    margin: 0.25rem 0 0;
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .time {
     margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
   }
   .clock {
-    display: flex;
-    justify-content: space-between;
+    flex: none;
+    min-width: 2.5em;
     color: var(--text-muted);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
   }
-  .transport {
+  .end {
+    text-align: right;
+  }
+  .text {
     margin-top: 0.75rem;
+    text-align: center;
+  }
+  .text p,
+  h2 {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .artist,
+  .album {
+    color: var(--text-muted);
+  }
+  h2 {
+    margin: 0.125rem 0;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
+  .about {
+    margin-top: 0.5rem !important;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    opacity: 0.8;
+  }
+  .transport {
+    margin-top: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 2.25rem;
+    gap: 2.5rem;
   }
   .transport button {
-    width: 3rem;
-    height: 3rem;
+    width: 3.5rem;
+    height: 3.5rem;
     display: grid;
     place-items: center;
     border-radius: 50%;
   }
-  .transport .play {
-    width: 4.25rem;
-    height: 4.25rem;
-    background: var(--play-bg);
-    color: var(--play-fg);
+  .transport button:active {
+    background: var(--raised);
   }
   .transport button:disabled {
     opacity: 0.35;
   }
   .volume {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -283,7 +311,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--border);
   }
   h3 {
     margin: 0;
@@ -305,9 +332,6 @@
     margin: 0;
     padding: 0;
   }
-  li {
-    border-bottom: 1px solid var(--border);
-  }
   li button {
     width: 100%;
     height: 3.75rem;
@@ -319,9 +343,9 @@
   }
   .thumb {
     flex: none;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 4px;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 6px;
     overflow: hidden;
     background: var(--raised);
   }
@@ -338,12 +362,15 @@
     flex-direction: column;
   }
   .title,
-  .artist {
+  .names .artist {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .artist,
+  .title {
+    font-weight: 600;
+  }
+  .names .artist,
   .dur,
   .more {
     color: var(--text-muted);

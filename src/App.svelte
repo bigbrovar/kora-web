@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import { app, OWN_PAGES, ROUTES } from "./lib/app.svelte";
+  import { setAmbient } from "./lib/ambient";
   import Icon from "./lib/components/Icon.svelte";
   import Nav from "./lib/components/Nav.svelte";
   import NowPlaying from "./lib/components/NowPlaying.svelte";
@@ -41,6 +42,9 @@
   const section = $derived(ROUTES.find((r) => r.id === app.route) ?? ROUTES[0]);
   const ownTitle = $derived(OWN_PAGES[app.where.page] ?? "");
   const detail = $derived(!ownTitle && app.where.page !== app.where.section);
+
+  // The page takes the colour of what is playing, from its artwork.
+  $effect(() => setAmbient(app.status.art));
 
   // Keyboard shortcuts: see lib/shortcuts.ts ("?" lists them).
   function onKey(e: KeyboardEvent) {
@@ -244,6 +248,10 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding: 1.375rem 2.5rem 2.5rem;
+    /* A soft wash of what is playing, fading into the page. It stays put
+       while the page scrolls under it. */
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ambient) 42%, var(--bg)), var(--bg) 24rem);
+    transition: background 0.6s;
   }
   .shell > :global(footer) {
     grid-area: bar;
