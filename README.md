@@ -9,6 +9,12 @@ LMS bridges.
 It is the web version of [Kora](https://github.com/bigbrovar/Kora), a GTK
 desktop app.
 
+> **You need a working Lyrion Music Server first.** Kora Web is only a
+> remote: it has no music library and plays nothing by itself. If you do
+> not have LMS yet, install it and set up at least one player before you
+> install Kora Web. Start at [lyrion.org](https://lyrion.org/) and follow
+> [Getting Started with LMS](https://lyrion.org/getting-started/).
+
 ![The Albums page on a desktop](docs/screenshots/albums.png)
 
 ![Now Playing on a desktop, with the queue](docs/screenshots/now-playing.png)
@@ -55,8 +61,17 @@ The pictures use a made-up library, not real albums.
 
 ## Install
 
-You need a running LMS (Kora Web is used daily with LMS 9) and its web address, for example
-`http://192.168.1.20:9000`. Kora Web is a small web server of its own that
+**Before you start**, you need:
+
+1. A working [Lyrion Music Server](https://lyrion.org/) with your music
+   scanned and at least one player connected. If you do not have one,
+   install it first:
+   [Getting Started with LMS](https://lyrion.org/getting-started/). Kora
+   Web is used daily with LMS 9.
+2. Its web address, the one you open the LMS web interface with, for
+   example `http://192.168.1.20:9000`. If that page does not open in your
+   browser, fix that first: Kora Web will not work either.
+ Kora Web is a small web server of its own that
 sits next to LMS; nothing is installed into LMS.
 
 In every method below, `LMS_URL` is the address of your LMS web port, as
