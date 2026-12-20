@@ -1,21 +1,30 @@
 <!--
   An artist in a list (the phone shows lists, not grids): a small round
-  portrait, or their initial on the same colour as the grid's card, and
-  the name. Opens the artist.
+  portrait, or the cover of one of their albums, or their initial on the
+  same colour as the grid's card; and the name. Opens the artist.
 -->
 <script lang="ts">
+  import { artistCover } from "../artistArt";
   import type { Item } from "../lms";
   import { initialOf, tintFor } from "./ArtistCard.svelte";
   import Icon from "./Icon.svelte";
 
   let { artist }: { artist: Item } = $props();
   let failed = $state(false);
+  let cover = $state("");
+  $effect(() => {
+    const id = artist.id;
+    cover = "";
+    if (!artist.art) void artistCover(id).then((u) => id === artist.id && (cover = u));
+  });
+  // A small picture is enough for a row.
+  const src = $derived(artist.art || cover.replace("cover_300x300", "cover_100x100"));
 </script>
 
 <a href="#/artist/{artist.id}" class="row">
   <span class="face" style="--tint: {tintFor(artist.title)}">
-    {#if artist.art && !failed}
-      <img src={artist.art} alt="" decoding="async" onerror={() => (failed = true)} />
+    {#if src && !failed}
+      <img {src} alt="" decoding="async" onerror={() => (failed = true)} />
     {:else}
       <span aria-hidden="true">{initialOf(artist.title)}</span>
     {/if}

@@ -47,6 +47,8 @@
 
   const portrait = $derived(artist?.extra.portraitId ? app.lms.library.portraitUrl(artist.extra.portraitId, 300) : "");
   let brokenPortrait = $state(false);
+  // No portrait on the server: the cover of one of their albums.
+  const face = $derived(portrait || [...albums, ...appearsOn].find((a) => a.art)?.art || "");
   const years = $derived.by(() => {
     const ys = [...albums, ...appearsOn].map((a) => Number(a.extra.year)).filter((y) => y > 0);
     if (!ys.length) return "";
@@ -76,8 +78,8 @@
   {:else if artist}
     <header class="head">
       <span class="face" style="--tint: {tintFor(artist.title)}">
-        {#if portrait && !brokenPortrait}
-          <img src={portrait} alt="" onerror={() => (brokenPortrait = true)} />
+        {#if face && !brokenPortrait}
+          <img src={face} alt="" onerror={() => (brokenPortrait = true)} />
         {:else}
           <span aria-hidden="true">{initialOf(artist.title)}</span>
         {/if}

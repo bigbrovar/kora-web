@@ -81,7 +81,10 @@ album (id 3), composer and track-artist roles, and artist portraits.
   artistalbum, yearalbum, random, and others.
 - Artist portraits: `/contributor/<portraitid>/image_<W>x<H>_o` (tag `4` on
   artists and albums). They only exist with LMS 9's picture scan and images
-  in the music folders; the app falls back to a cover mosaic.
+  in the music folders; his server has none, so an artist without one
+  borrows the cover of one of their albums (`src/lib/artistArt.ts`: one
+  small `albums artist_id:<id>` request per artist, remembered, six at a
+  time), and shows their initial only when they have no album art.
 - Discovery (Slim/Networking/Discovery.pm): send `e` plus tags (4 letters and
   a 0 length byte each, `IPAD NAME JSON VERS`) to UDP 3483; the answer is `E`
   plus tag, length byte, value. `JSON` is the web port as text. The reply
