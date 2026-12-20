@@ -1,9 +1,10 @@
 # Kora Web: notes for Claude
 
 A web client for Lyrion Music Server (LMS), the web version of the GTK desktop
-app Kora (github.com/bigbrovar/Kora). Built for bigbrovar's home network only:
-it runs on his k3s homelab (or a Proxmox pod) at `kora.homelab.org.ng`. It is
-**not** public and has **no Cloudflare deployment or preview**.
+app Kora (github.com/bigbrovar/Kora). Built for bigbrovar's home network, where it
+runs on his k3s homelab. The repository is public (GPL-3.0-or-later) so others
+can run it at home too; the app itself is never exposed to the internet and
+has **no Cloudflare deployment or preview**.
 
 Its job is to play music on the players LMS already knows about (piCorePlayer,
 squeezelite and so on). Playing in the browser is a later nice-to-have. It is
@@ -18,8 +19,7 @@ squeezelite and so on). Playing in the browser is a later nice-to-have. It is
   try it on his machine), and only then the link to merge.
 - Commands for him to run: one at a time, each starting with a `cd` to the
   right folder, and explain what each command does. He treats this as a
-  teaching exercise. His checkout is `~/repo/bigbrovar@gmail.com/kora-web` on
-  flosspad (Fedora).
+  teaching exercise. He works on Fedora.
 - Before giving any guide or set of steps, check it against current
   documentation instead of going from memory.
 - No em dashes in anything you write for him (PR bodies, messages, docs). Use
@@ -53,7 +53,7 @@ npm run build
 
 Mock switches: `--no-cometd`, `--auth user:pass`, `--albums N` (use 5000 to
 test big libraries), `--many-mixes` (a long Don't Stop The Music list, like
-his server's 22), `--long-names` (8 players named like his, and a very long
+his server's 22), `--long-names` (8 players with long names, and a very long
 album, artist and song name, to find clipped text). It has 40 albums and 12 artists by default, a two-disc
 album (id 3), composer and track-artist roles, and artist portraits.
 
@@ -127,7 +127,7 @@ album (id 3), composer and track-artist roles, and artist portraits.
   (`spoton://` is SpotOn) or the website.
 - Volume: status has `use_volume_control` (0 when digital volume control
   is off on a digital output: bit-perfect, volume fixed at 100, the
-  amplifier sets the level). His squeezelite "volumio" is like that; the
+  amplifier sets the level). One of his squeezelite players is like that; the
   AirPlay/UPnP bridges are 1. The app shows no volume for 0.
 - `playlistcontrol` honours `play_index` with `playlist_id`, `genre_id` and
   `year` (load only).
@@ -225,8 +225,10 @@ Not yet tested in Safari or Firefox.
      address.
    - A PR to his `infra-ansible` repo adding the name to the AdGuard Home
      split DNS.
-   - A "Run without Docker" section in the README: Caddy from the distro
-     packages, `dist/` copied to a folder, a systemd unit.
+   - Done 20 Dec 2026: the README's Install section (Docker, Compose,
+     Kubernetes, without Docker). The Caddyfile takes the app folder from
+     `KORA_ROOT` (default `/srv`) for running outside the container. The
+     service steps were written from Caddy's docs, not run.
 3. **Later**: play in this browser, with Media Session controls.
 
 ## Testing notes

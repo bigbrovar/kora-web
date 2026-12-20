@@ -794,11 +794,11 @@ if __name__ == "__main__":
             add_album(big.choice(artists), big)
     # --long-names: names as long as a real setup's, to find clipped text.
     if "--long-names" in argv:
-        for pid, name, model in [("aa:aa:32:9a:55:3b", "volumio", "RaopBridge"),
-                                 ("aa:aa:ba:d1:92:d0", "Denon-AVR-X1700H", "RaopBridge"),
-                                 ("bb:bb:78:b9:f8:de", "Denon AVR-X1700H", "UPnPBridge"),
-                                 ("aa:aa:1b:e5:3d:9b", "bobolas-MacBook-Pro-104", "RaopBridge"),
-                                 ("bb:bb:be:81:12:64", "[LG] webOS TV OLED77C66LA", "UPnPBridge")]:
+        for pid, name, model in [("02:00:00:00:00:a1", "bedroom", "RaopBridge"),
+                                 ("02:00:00:00:00:a2", "Living-Room-AVR-X1000", "RaopBridge"),
+                                 ("02:00:00:00:00:b1", "Living Room AVR-X1000", "UPnPBridge"),
+                                 ("02:00:00:00:00:a3", "someones-MacBook-Pro-104", "RaopBridge"),
+                                 ("02:00:00:00:00:b2", "[TV] Living Room OLED77 Example", "UPnPBridge")]:
             players[pid] = Player(pid, name, model)
         longest = {"id": len(artists) + 1,
                    "artist": "The Royal Philharmonic Orchestra and Chorus of the Academy of St Martin in the Fields"}
